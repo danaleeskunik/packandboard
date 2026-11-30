@@ -131,7 +131,7 @@
     return main;
   }
   /* local emergency numbers by the trip's country (2026-11-30, Dana: a Korea trip showed Japan's numbers left from the base app).
-     Used only when the trip carries no emergency numbers of its own. A country not listed gets no local card (never another country's);
+     Added after the agency's own numbers (a number already there is not repeated). A country not listed gets no local card (never another country's);
      the Foreign Ministry situation room and the Israeli embassy are added by add_app_fixes.py. Re-check a new country before adding it. */
   var EU112 = [['emg', '112']];
   var LOCAL = [
@@ -188,7 +188,7 @@
       packingHtml: trip.packing.map(function (g, i) { return packGroup(g.group, g.items, i); }).join(''),
       tipsHtml: nz(trip.tips.map(function (t) { return itemBlock(t.title, t.text); }).join('')),
       transitHtml: nz(trip.transit.map(function (t) { return itemBlock(t.title, t.text); }).join('')),
-      emergencyHtml: nz((trip.emergency.length ? trip.emergency : localNumbers(trip)).map(function (e) { return phoneCard(e.tel, e.label); }).join('')),
+      emergencyHtml: nz(trip.emergency.concat(localNumbers(trip).filter(function (x) { return !trip.emergency.some(function (e) { return String(e.tel).replace(/\D/g, '') === x.tel; }); })).map(function (e) { return phoneCard(e.tel, e.label); }).join('')),   /* the agency's numbers, then the country's own */
       appsHtml: trip.apps.length ? trip.apps.map(function (g) { return appsGroup(g.group, g.links.map(function (l) { return [l.name, l.url]; })); }).join('') : appsGroup(),
       restaurantsHtml: nz(trip.food.map(function (g, i) { return foodGroup(g, th.day[i % th.day.length]); }).join('')),
       attractionsHtml: nz(trip.checklist.map(function (g, i) { return checkGroup(g, i); }).join('')),
