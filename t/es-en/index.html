@@ -130,6 +130,37 @@
     LANG = 'he';
     return main;
   }
+  /* local emergency numbers by the trip's country (2026-11-30, Dana: a Korea trip showed Japan's numbers left from the base app).
+     Used only when the trip carries no emergency numbers of its own. A country not listed gets no local card (never another country's);
+     the Foreign Ministry situation room and the Israeli embassy are added by add_app_fixes.py. Re-check a new country before adding it. */
+  var EU112 = [['emg', '112']];
+  var LOCAL = [
+    [/korea|קוריאה/i, [['police', '112'], ['amb', '119'], ['tour', '1330']]],
+    [/japan|יפן/i, [['police', '110'], ['amb', '119']]],
+    [/thailand|תאילנד/i, [['police', '191'], ['amb', '1669'], ['tpol', '1155']]],
+    [/vietnam|וייטנאם|ויאטנם/i, [['police', '113'], ['amb', '115'], ['fire', '114']]],
+    [/argentin|ארגנטינה/i, [['police', '911'], ['amb', '107']]],
+    [/chile|צ'?׳?ילה/i, [['police', '133'], ['amb', '131']]],
+    [/brazil|ברזיל/i, [['police', '190'], ['amb', '192']]],
+    [/uzbek|אוזבקיסטן/i, [['police', '102'], ['amb', '103']]],
+    [/united states|usa|ארצות הברית|ארה"ב|canada|קנדה|mexico|מקסיקו/i, [['emg', '911']]],
+    [/united kingdom|uk|england|scotland|אנגליה|בריטניה|סקוטלנד|לונדון/i, [['emg', '999'], ['emg', '112']]],
+    [/china|סין/i, [['police', '110'], ['amb', '120']]],
+    [/egypt|מצרים/i, [['police', '122'], ['amb', '123']]],
+    [/australia|אוסטרליה/i, [['emg', '000']]],
+    [/new zealand|ניו זילנד/i, [['emg', '111']]],
+    [/romania|רומניה|georgia|גאורגיה|גרוזיה|portugal|פורטוגל|spain|ספרד|italy|איטליה|france|צרפת|greece|יוון|germany|גרמניה|croatia|קרואטיה|albania|אלבניה|montenegro|מונטנגרו|netherlands|הולנד|austria|אוסטריה|czech|צ'כיה|צ׳כיה|poland|פולין|hungary|הונגריה|ireland|אירלנד|iceland|איסלנד|norway|נורווגיה|sweden|שוודיה|denmark|דנמרק|finland|פינלנד|switzerland|שוויץ|belgium|בלגיה|slovenia|סלובניה|bulgaria|בולגריה|cyprus|קפריסין|turkey|טורקיה|tanzania|טנזניה|india|הודו/i, EU112]
+  ];
+  var LBL = { police: ['משטרה', 'Police', 'Policía'], amb: ['אמבולנס וכיבוי אש', 'Ambulance and fire', 'Ambulancia y bomberos'], fire: ['כיבוי אש', 'Fire', 'Bomberos'],
+    tour: ['מוקד תיירים 24/7 (אנגלית)', 'Tourist line 24/7 (English)', 'Línea para turistas 24/7 (inglés)'], tpol: ['משטרת תיירים', 'Tourist police', 'Policía turística'],
+    emg: ['חירום: משטרה, אמבולנס, כיבוי', 'Emergency: police, ambulance, fire', 'Emergencias: policía, ambulancia, bomberos'] };
+  function localNumbers(trip) {
+    var s = ((trip.destination && trip.destination.country) || '') + ' ' + (trip.title || '');
+    for (var i = 0; i < LOCAL.length; i++) if (LOCAL[i][0].test(s)) return LOCAL[i][1].map(function (x) { var l = LBL[x[0]]; return { label: LANG === 'en' ? l[1] : LANG === 'es' ? l[2] : l[0], tel: x[1] }; });
+    return [];
+  }
+  /* an empty section still replaces the base app's content (a comment is enough), so no Japan text is left in an API trip */
+  function nz(h) { return h || '<!-- none -->'; }
   function buildOne(trip, brand, sharedTheme) {
     LANG = L[trip.language] ? trip.language : 'he';
     ['transit', 'food', 'checklist', 'apps', 'tips', 'packing', 'emergency', 'bookings', 'flights'].forEach(function (k) { if (!Array.isArray(trip[k])) trip[k] = []; });
@@ -153,14 +184,14 @@
       flBackDatetime: fb ? fb.when : '', flBackNum: fb ? fb.num : '', flBackRoute: fb ? fb.route : '', flBackLanding: fb ? fb.landing : '', flBackISO: fb ? fb.iso : '',
       heroBookingRef: '', daysNote: trip.note ? '<div data-noprint data-dir-flip style="background:var(--blue-100);color:var(--blue-600);border-radius:12px;padding:12px 16px;margin:16px 0;font:var(--fw-bold) var(--text-13-5)/1.5 var(--font-ui);text-align:start">' + bold(trip.note) + '</div>' : '',
       pillsHtml: pills, legendHtml: legend, cityMap: cityMap, daysHtml: days, bookingsHtml: bookings,
-      weatherHtml: wxPairs.map(function (p) { return weatherCard(p[0], p[1]); }).join(''),
+      weatherHtml: nz(wxPairs.map(function (p) { return weatherCard(p[0], p[1]); }).join('')),
       packingHtml: trip.packing.map(function (g, i) { return packGroup(g.group, g.items, i); }).join(''),
-      tipsHtml: trip.tips.map(function (t) { return itemBlock(t.title, t.text); }).join(''),
-      transitHtml: trip.transit.map(function (t) { return itemBlock(t.title, t.text); }).join(''),
-      emergencyHtml: trip.emergency.map(function (e) { return phoneCard(e.tel, e.label); }).join(''),
+      tipsHtml: nz(trip.tips.map(function (t) { return itemBlock(t.title, t.text); }).join('')),
+      transitHtml: nz(trip.transit.map(function (t) { return itemBlock(t.title, t.text); }).join('')),
+      emergencyHtml: nz((trip.emergency.length ? trip.emergency : localNumbers(trip)).map(function (e) { return phoneCard(e.tel, e.label); }).join('')),
       appsHtml: trip.apps.length ? trip.apps.map(function (g) { return appsGroup(g.group, g.links.map(function (l) { return [l.name, l.url]; })); }).join('') : appsGroup(),
-      restaurantsHtml: trip.food.map(function (g, i) { return foodGroup(g, th.day[i % th.day.length]); }).join(''),
-      attractionsHtml: trip.checklist.map(function (g, i) { return checkGroup(g, i); }).join(''),
+      restaurantsHtml: nz(trip.food.map(function (g, i) { return foodGroup(g, th.day[i % th.day.length]); }).join('')),
+      attractionsHtml: nz(trip.checklist.map(function (g, i) { return checkGroup(g, i); }).join('')),
     };
     var dest = { name: trip.title, stamp: ((trip.destination && trip.destination.country) || '').slice(0, 3).toUpperCase(), navy900: th.navy900, navy800: th.navy800, navy700: th.navy700, currency: currency(trip.currency),
       tiles: th.tiles, heroWatermark: WATERMARK, blue600: th.blue600, blue100: th.blue100, surfaceCanvas: th.surfaceCanvas, surfaceCard: th.surfaceCard, surfaceSunken: th.surfaceSunken, surfaceMuted: th.surfaceMuted,
@@ -2964,6 +2995,9 @@ hydrateFromSupabase();
   };
   function keysFor(d){
     d=String(d||'');
+    /* API trips (one page for every trip, CURRENT_DESTINATION 'api'): the country comes from the trip itself (2026-11-30: a Korea trip showed Tokyo's embassy) */
+    if(d==='api'){ var r=(window.__PAB&&window.__PAB.raw)||{}, c=((r.destination&&r.destination.country)||'')+' '+(r.title||''), M=[[/korea|קוריאה/i,'korea'],[/japan|יפן/i,'japan'],[/thailand|תאילנד/i,'thailand'],[/ital|איטליה/i,'italy'],[/france|צרפת/i,'france'],[/united kingdom|england|london|אנגליה|בריטניה|לונדון/i,'uk'],[/albania|אלבניה/i,'albania'],[/portugal|פורטוגל/i,'portugal'],[/tanzania|טנזניה/i,'tanzania'],[/vietnam|וייטנאם/i,'vietnam'],[/argentin|ארגנטינה/i,'argentina'],[/chile|צ'?׳?ילה/i,'chile'],[/brazil|ברזיל/i,'brazil']], out=[];
+      M.forEach(function(x){ if(x[0].test(c)) out.push(x[1]); }); return out; }
     if(/^japan/.test(d)) return ['japan']; if(/^thailand/.test(d)) return ['thailand']; if(/^(italy|milano)/.test(d)) return ['italy'];
     if(/^korea/.test(d)) return ['korea']; if(/^normandy/.test(d)) return ['france']; if(/^paris-london/.test(d)) return ['france','uk'];
     if(/^albania/.test(d)) return ['albania']; if(/^portugal/.test(d)) return ['portugal']; if(/^geo-tanzania|^aw-tanzania/.test(d)) return ['tanzania']; if(/^geo-vietnam/.test(d)) return ['vietnam']; if(/^pegasus-southamerica/.test(d)) return ['argentina','chile','brazil']; if(/^neta-usa-west/.test(d)) return ['usawest']; return [];
