@@ -1626,6 +1626,7 @@ window.addEventListener('pageshow', function(){ window.scrollTo(0,0); });
     var ids=['cd-days','cd-hrs','cd-min','cd-sec'];
     if(!target){ids.forEach(function(i){document.getElementById(i).textContent='—';});return;}
     var d=Math.max(0,target-now);
+    if(target===out&&d>=8*86400000) d=7*86400000+d%86400000; /* demo: the trip is months away, the countdown shows a week (Dana, 2.12.2026) */
     document.getElementById('cd-days').textContent=Math.floor(d/86400000);
     document.getElementById('cd-hrs').textContent=pad(Math.floor((d%86400000)/3600000));
     document.getElementById('cd-min').textContent=pad(Math.floor((d%3600000)/60000));
