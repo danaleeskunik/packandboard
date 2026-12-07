@@ -25,14 +25,14 @@
 <meta name="theme-color" content="#F7F2E8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Miriam+Libre:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800&family=Miriam+Libre:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#F7F2E8; --surface:#FFFFFF; --sunken:#EFE8D8; --line:#E2D9C4;
   --ink:#1F2A24; --ink2:#4B5A51; --ink3:#5F6B63;
   --brand:#1F5E48; --brand-dark:#17352A; --brand-tint:#E3F0E8;
   --th:#2F8F6B; --it:#3B7FBF; --jp:#D6293F;
-  --font-display:'Miriam Libre','Heebo',serif; --font-ui:'Heebo',system-ui,sans-serif;
+  --font-display:'Heebo',system-ui,sans-serif; --font-ui:'Heebo',system-ui,sans-serif;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -41,11 +41,11 @@ img{max-width:100%;height:auto;display:block}
 a{color:inherit}
 .wrap{max-width:1080px;margin:0 auto;padding-inline:22px}
 section{padding-block:72px}
-h1,h2,h3{font-family:var(--font-display);color:var(--brand-dark);margin:0;text-wrap:balance}
+h1,h2,h3{font-family:var(--font-display);font-weight:300;color:var(--brand-dark);margin:0;text-wrap:balance}
 h1{font-size:clamp(38px,6vw,60px);line-height:1.1;letter-spacing:-.01em}
 h2{font-size:clamp(28px,4vw,38px);line-height:1.2;margin-bottom:14px}
-h3{font-size:21px;line-height:1.3;margin-bottom:6px}
-.eyebrow{font:700 13px/1 var(--font-ui);letter-spacing:.12em;color:var(--ink3);margin-bottom:16px}
+h3{font-size:21px;line-height:1.3;margin-bottom:6px;font-weight:400}
+.eyebrow{font:700 13px/1 var(--font-ui);letter-spacing:.02em;color:var(--ink3);margin-bottom:16px}
 .lede{font-size:clamp(18px,2.2vw,21px);color:var(--ink2);max-width:46ch}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 26px;border-radius:999px;border:0;font:700 17px/1 var(--font-ui);text-decoration:none;cursor:pointer}
 .btn-primary{background:var(--brand);color:#fff}
@@ -65,10 +65,10 @@ h3{font-size:21px;line-height:1.3;margin-bottom:6px}
 /* gallery */
 .gallery-intro{max-width:56ch;margin-bottom:34px;color:var(--ink2)}
 .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
-.shot{background:var(--surface);border-radius:22px;padding:14px 14px 18px;box-shadow:0 1px 2px rgba(31,42,36,.06),0 14px 30px -20px rgba(31,42,36,.35)}
-.shot img{width:100%;border-radius:14px;aspect-ratio:4/5;object-fit:cover;object-position:top}
+.shot{margin:0}
+.shot img{width:100%;border-radius:16px;aspect-ratio:4/5;object-fit:cover;object-position:top}
 .shot figcaption{margin-top:14px;padding-inline:4px}
-.shot b{display:block;font-family:var(--font-display);font-size:19px;color:var(--brand-dark)}
+.shot b{display:block;font-family:var(--font-display);font-weight:400;font-size:19px;color:var(--brand-dark)}
 .shot span{font-size:15px;color:var(--ink2)}
 
 /* steps */
@@ -82,17 +82,31 @@ h3{font-size:21px;line-height:1.3;margin-bottom:6px}
 .features{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 40px;margin-top:28px;padding:0;list-style:none}
 .features li{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--line)}
 .features svg{flex:0 0 22px;margin-top:4px;color:var(--brand)}
-.features b{display:block;font-weight:700}
+.features b{display:block;font-weight:500}
 .features span{font-size:15px;color:var(--ink2)}
 
-/* demos */
-.demos-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:28px}
-.demo{display:flex;flex-direction:column;gap:6px;background:var(--surface);border-radius:20px;padding:22px 22px 20px;text-decoration:none;box-shadow:0 1px 2px rgba(31,42,36,.06);border-top:6px solid var(--c)}
+/* demos: one card per demo, the demo's own gradient, stamp and illustration */
+.demos-head{display:flex;align-items:flex-end;justify-content:space-between;gap:28px}
+.demos-head h2{font-family:var(--font-ui);font-weight:300;font-size:clamp(34px,5vw,54px);line-height:1.05;letter-spacing:-.01em;color:var(--ink);margin:0}
+.demos-head p{color:var(--ink2);font-size:15px;line-height:1.6;max-width:36ch;margin:0}
+.demos-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:30px}
+.demo{display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:#F5F4EF;text-decoration:none;color:var(--ink);box-shadow:0 1px 2px rgba(31,42,36,.06);transition:transform .2s ease,box-shadow .2s ease}
 .demo:hover{transform:translateY(-2px);box-shadow:0 14px 28px -18px rgba(31,42,36,.4)}
-.demo b{font-family:var(--font-display);font-size:23px;color:var(--brand-dark)}
-.demo span{color:var(--ink2);font-size:15px}
-.demo em{font-style:normal;font-weight:700;font-size:15px;color:color-mix(in srgb,var(--c) 78%,#000);margin-top:8px}
-.demos-note{margin-top:16px;font-size:14px;color:var(--ink3)}
+.demo:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
+.demo-art{position:relative;aspect-ratio:368/292;background:radial-gradient(rgba(255,255,255,.13) 1px,transparent 1.6px) 0 0/16px 16px,var(--g)}
+.demo-art svg{position:absolute;left:-1px;right:-1px;bottom:-1px;width:calc(100% + 2px);height:auto;display:block}
+.demo-stamp{position:absolute;top:18px;inset-inline-start:18px;width:54px;height:54px;display:flex;align-items:center;justify-content:center;border-radius:50%;color:#fff;font-family:var(--font-ui);font-weight:400;font-size:16px;line-height:1;border:1.5px solid rgba(255,255,255,.85);box-shadow:inset 0 0 0 4px transparent,inset 0 0 0 5.5px rgba(255,255,255,.55)}
+.demo-body{padding:16px 22px 20px}
+.demo b{display:block;font-family:var(--font-ui);font-weight:300;font-size:30px;line-height:1.2;color:var(--ink)}
+.demo-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:6px}
+.demo span{color:var(--ink2);font-size:14px}
+.demo em{font-style:normal;font-weight:400;font-size:14px;color:var(--cd);white-space:nowrap}
+.demos-note{margin-top:18px;font-size:13px;color:var(--ink3)}
+@media (max-width:860px){
+  .demos-head{flex-direction:column;align-items:flex-start;gap:12px}
+  .demos-grid{gap:16px}
+  .demo-art{aspect-ratio:16/11}
+}
 
 /* audience */
 .aud-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:26px}
@@ -104,8 +118,8 @@ h3{font-size:21px;line-height:1.3;margin-bottom:6px}
 .plan{background:var(--surface);border-radius:20px;padding:28px 28px 26px;display:flex;flex-direction:column;box-shadow:inset 0 0 0 1px var(--line)}
 .plan h3{margin:0 0 6px}
 .plan .lead{margin:0;color:var(--ink2)}
-.plan .amount{display:flex;align-items:baseline;gap:8px;margin:18px 0 14px;font:800 44px/1 var(--font-ui);color:var(--brand-dark)}
-.plan .amount small{font:600 16px/1 var(--font-ui);color:var(--ink2)}
+.plan .amount{display:flex;align-items:baseline;gap:8px;margin:18px 0 14px;font:300 56px/1 var(--font-ui);letter-spacing:-.01em;color:var(--brand-dark)}
+.plan .amount small{font:400 16px/1 var(--font-ui);color:var(--ink2)}
 .plan ul{list-style:none;margin:0 0 22px;padding:0;display:flex;flex-direction:column;gap:11px}
 .plan li{display:flex;gap:10px;align-items:flex-start}
 .plan li svg{flex:none;margin-top:3px;color:var(--brand)}
@@ -115,7 +129,7 @@ h3{font-size:21px;line-height:1.3;margin-bottom:6px}
 /* faq */
 .faq{max-width:760px;margin-top:22px}
 details{border-bottom:1px solid var(--line);padding:18px 0}
-summary{cursor:pointer;font-weight:700;font-size:18px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary{cursor:pointer;font-weight:500;font-size:18px;list-style:none;display:flex;justify-content:space-between;gap:16px}
 summary::-webkit-details-marker{display:none}
 summary::after{content:"+";font-size:24px;line-height:1;color:var(--brand)}
 details[open] summary::after{content:"–"}
@@ -156,6 +170,7 @@ section[id]{scroll-margin-top:72px}
 .btn-wa:hover{background:var(--brand-dark)}
 .btn-wa svg{width:21px;height:21px}
 @media(max-width:480px){.brand svg{height:25px}}
+@media(max-width:374px){.hdr-in{padding-inline:14px;gap:8px}.hdr-actions{gap:5px}.hdr-actions .btn-sm{padding:0 11px}.brand{min-width:0;flex-shrink:1}.brand svg{height:22px}.price .btn,.plan .btn{padding-inline:14px;white-space:nowrap;font-size:15px}}
 
 
 /* agents page */
@@ -177,8 +192,8 @@ section[id]{scroll-margin-top:72px}
 .tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:26px}
 .tier{background:var(--surface);border-radius:20px;padding:26px 24px;box-shadow:inset 0 0 0 1px var(--line)}
 .tier h3{margin:0 0 10px}
-.tier .amount{font:800 38px/1.1 var(--font-ui);color:var(--brand-dark)}
-.tier .amount small{font:600 16px/1 var(--font-ui);color:var(--ink2)}
+.tier .amount{font:300 48px/1.1 var(--font-ui);color:var(--brand-dark)}
+.tier .amount small{font:400 16px/1 var(--font-ui);color:var(--ink2)}
 .first-free{margin:22px 0 0;font:700 19px/1.4 var(--font-ui);color:var(--brand-dark)}
 .demos-note a{color:var(--brand)}
 summary{min-height:44px;align-items:center}
@@ -268,7 +283,11 @@ footer a{display:inline-block;padding:12px 6px}
     <h2>איך זה נראה בשטח</h2>
     
     <p style="color:var(--ink2);max-width:56ch;margin:0 0 0">אפשר לפתוח דוגמאות חיות ולנסות. כל יעד מקבל צבעים ואיור משלו.</p>
-    <div class="demos-grid"><a class="demo" style="--c:var(--th)" href="/thailand/?lang=he"><b>תאילנד</b><span>בנגקוק, צ׳יאנג מאי, קו סמוי</span><em>פתיחה ←</em></a><a class="demo" style="--c:var(--it)" href="/italy/?lang=he"><b>איטליה</b><span>רומא, פירנצה, טוסקנה</span><em>פתיחה ←</em></a><a class="demo" style="--c:var(--jp)" href="/japan/?lang=he"><b>יפן</b><span>טוקיו, קיוטו, הקונה</span><em>פתיחה ←</em></a></div>
+    <div class="demos-grid">
+      <a class="demo" style="--g:radial-gradient(130% 120% at 88% 0%,#67B189,#3F8B65 55%,#2C6449);--cd:#1F5E45" href="/thailand/?lang=he" aria-label="תאילנד: בנגקוק, צ׳יאנג מאי, קו סמוי. פתיחת הדוגמה"><div class="demo-art" aria-hidden="true"><div class="demo-stamp">ไทย</div><svg viewBox="0 0 400 130" aria-hidden="true" focusable="false"><circle cx="205" cy="50" r="28" fill="#EEF4EF"/><polygon points="0,130 70,60 130,90 190,50 250,90 310,55 400,80 400,130" fill="#A2C48E"/><polygon points="0,130 60,90 130,108 190,80 250,108 320,85 400,102 400,130" fill="#6A9E5E"/><g stroke="#2E5C3E" stroke-width="4" stroke-linecap="round" fill="none"><line x1="28" y1="130" x2="28" y2="104"/><path d="M28 104 q-14,-8 -20,-2"/><path d="M28 104 q14,-8 20,-2"/><path d="M28 104 q-10,-14 -4,-20"/><path d="M28 104 q10,-14 4,-20"/><line x1="374" y1="130" x2="374" y2="98"/><path d="M374 98 q-14,-8 -20,-2"/><path d="M374 98 q14,-8 20,-2"/><path d="M374 98 q-10,-14 -4,-20"/><path d="M374 98 q10,-14 4,-20"/></g><g fill="#22503C"><rect x="200" y="58" width="10" height="18" rx="2"/><path d="M175 90 Q205 55 235 90 L235 100 Q205 108 175 100 Z"/><rect x="165" y="100" width="80" height="12" rx="3"/><rect x="152" y="112" width="106" height="18" rx="3"/></g></svg></div><div class="demo-body"><b>תאילנד</b><div class="demo-row"><span>בנגקוק, צ׳יאנג מאי, קו סמוי</span><em>פתיחה ←</em></div></div></a>
+      <a class="demo" style="--g:radial-gradient(130% 120% at 88% 0%,#6CAADA,#3F7DB8 55%,#2A5A8E);--cd:#1F4F7E" href="/italy/?lang=he" aria-label="איטליה: רומא, פירנצה, טוסקנה. פתיחת הדוגמה"><div class="demo-art" aria-hidden="true"><div class="demo-stamp">IT</div><svg viewBox="0 0 400 130" aria-hidden="true" focusable="false"><circle cx="205" cy="52" r="28" fill="#EEF3F8"/><polygon points="0,130 70,70 130,95 190,60 250,95 310,68 400,88 400,130" fill="#9AA88A"/><polygon points="0,130 60,95 130,112 190,85 250,112 320,90 400,108 400,130" fill="#66804A"/><g fill="#3B4A2A"><path d="M14 130 C7 98 7 66 14 46 C21 66 21 98 14 130 Z"/><path d="M380 130 C374 104 374 78 380 62 C386 78 386 104 380 130 Z"/></g><g fill="#1F3F66"><rect x="190" y="64" width="30" height="66"/><polygon points="182,65 205,42 228,65"/></g><rect x="200" y="82" width="10" height="16" fill="#7FB2E0"/></svg></div><div class="demo-body"><b>איטליה</b><div class="demo-row"><span>רומא, פירנצה, טוסקנה</span><em>פתיחה ←</em></div></div></a>
+      <a class="demo" style="--g:radial-gradient(130% 120% at 88% 0%,#DF5A68,#CC3846 55%,#A3222F);--cd:#9A1E2B" href="/japan/?lang=he" aria-label="יפן: טוקיו, קיוטו, הקונה. פתיחת הדוגמה"><div class="demo-art" aria-hidden="true"><div class="demo-stamp">日本</div><svg viewBox="0 0 400 130" aria-hidden="true" focusable="false"><circle cx="205" cy="55" r="30" fill="#F6EEEF"/><polygon points="0,130 70,55 120,90 170,40 230,90 290,50 340,85 400,60 400,130" fill="#9AA88A"/><polygon points="0,130 60,85 130,105 190,70 250,105 320,80 400,100 400,130" fill="#66804A"/><g fill="#4A5C36"><circle cx="30" cy="98" r="5"/><circle cx="22" cy="104" r="6"/><circle cx="38" cy="104" r="6"/><circle cx="372" cy="92" r="5"/><circle cx="364" cy="98" r="6"/><circle cx="380" cy="98" r="6"/></g><g stroke="#7A1420" stroke-width="7" fill="none" stroke-linecap="square"><line x1="168" y1="80" x2="168" y2="130"/><line x1="242" y1="80" x2="242" y2="130"/><line x1="158" y1="82" x2="252" y2="82" stroke-width="9"/><line x1="163" y1="96" x2="247" y2="96" stroke-width="5"/></g></svg></div><div class="demo-body"><b>יפן</b><div class="demo-row"><span>טוקיו, קיוטו, הקונה</span><em>פתיחה ←</em></div></div></a>
+    </div>
     <p class="demos-note">התוכן בדוגמאות הוא דוגמה בלבד, כולל מספרי ההזמנה.</p>
   </div>
 </section>
