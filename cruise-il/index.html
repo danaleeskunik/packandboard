@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
+<!-- pab-demo-cd --><script>
+window.PAB_DEMO_NOW=function(out){ var n=new Date(); if(!out||isNaN(out.getTime())) return n;
+  var mid=new Date(n.getFullYear(),n.getMonth(),n.getDate()); return new Date(out.getTime()-8*864e5+(n-mid)); };
+</script><!-- /pab-demo-cd -->
 <!-- pab-prepaint --><style>html:not(.pab-ready) body{visibility:hidden}html:not(.pab-ready){background:#F6F0E8}</style><script>(function(){function go(){requestAnimationFrame(function(){document.documentElement.classList.add("pab-ready")})}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();setTimeout(function(){document.documentElement.classList.add("pab-ready")},2500)})();</script><!-- /pab-prepaint -->
 
 <meta charset="utf-8">
@@ -1277,7 +1281,7 @@ function getCurrentTripDayNumber(){
     var backISO = (demo && demo.flBackISO) ? demo.flBackISO : '2026-10-11T19:55:00+09:00';
     var out = new Date(outISO), back = new Date(backISO), now = new Date();
     if(isNaN(out.getTime()) || isNaN(back.getTime())) return null;
-    if(now < out || now > back) return null;
+    if(window.PAB_DEMO_NOW || now < out || now > back) return null;
     var outMid = new Date(out.getFullYear(), out.getMonth(), out.getDate());
     var nowMid = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     var n = Math.floor((nowMid - outMid) / 86400000) + 1;
@@ -1512,9 +1516,9 @@ window.addEventListener('pageshow', function(){ window.scrollTo(0,0); });
     full.style.marginTop=flExpanded?'14px':'0';
     card.style.padding=flExpanded?'16px 22px 20px':'10px 16px';
   }
-  window.toggleFlightCard=function(){ flExpanded=!flExpanded; renderFlightCard(new Date()); };
+  window.toggleFlightCard=function(){ flExpanded=!flExpanded; renderFlightCard(window.PAB_DEMO_NOW?window.PAB_DEMO_NOW(out):new Date()); };
   function tick(){
-    var now=new Date(), target=null, label=UI_STRINGS.cdLabelDone[CURRENT_LANG];
+    var now=(window.PAB_DEMO_NOW?window.PAB_DEMO_NOW(out):new Date()), target=null, label=UI_STRINGS.cdLabelDone[CURRENT_LANG];
     renderFlightCard(now);
     if(now<out){target=out;label=UI_STRINGS.cdLabelOutbound[CURRENT_LANG];}
     else if(now<back){target=back;label=UI_STRINGS.cdLabelReturn[CURRENT_LANG];}
@@ -1609,7 +1613,7 @@ function updateDayMarker(sel){
       var demo=(typeof TRIP_DEMOS!=='undefined'&&typeof CURRENT_DESTINATION!=='undefined')?TRIP_DEMOS[CURRENT_DESTINATION]:null;
       var backISO=(demo&&demo.flBackISO)?demo.flBackISO:'2026-10-11T19:55:00+09:00';
       var back=new Date(backISO);
-      n=(!isNaN(back.getTime())&&new Date()>back)?total:1;
+      n=(!window.PAB_DEMO_NOW&&!isNaN(back.getTime())&&new Date()>back)?total:1;
     }
     if(n<1) n=1; if(total&&n>total) n=total;
     var f=total>1?(n-1)/(total-1):0;
