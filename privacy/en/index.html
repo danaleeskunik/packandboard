@@ -37,7 +37,7 @@ th{color:var(--ink2);font-weight:700;font-size:13.5px}
 <div class="wrap">
 <a class="back" href="/en/"><span aria-hidden="true">←</span> Back to Pack &amp; Board</a>
 <h1>Privacy Policy</h1>
-<p class="updated">Last updated: 24 November 2026 · <a href="/privacy/" lang="he" dir="rtl">עברית</a></p>
+<p class="updated">Last updated: 8 December 2026 · <a href="/privacy/" lang="he" dir="rtl">עברית</a></p>
 
 <p>Pack &amp; Board builds personal digital trip guides, on the web and in the Pack &amp; Board iPhone app. This page explains what information we use, why, where it is kept, and how to ask us to delete it.</p>
 
@@ -59,18 +59,22 @@ th{color:var(--ink2);font-weight:700;font-size:13.5px}
 <tr><td><b>Visits to the website and the example guides</b>: which pages were opened, device type, approximate country and city, and where you came from</td><td>Google Analytics, to see whether the site works. No name, phone number or email address. Ad personalisation is off. The personal trip guides have no analytics.</td></tr>
 <tr><td><b>Trip details</b> you send us: destination, dates, flights, hotels, bookings and plans</td><td>Only to build your personal guide. Please don't send card numbers, passports or passwords. They are not needed.</td></tr>
 <tr><td><b>Files you upload on the upload page</b>: documents, emails, screenshots and text about the trip</td><td>Kept privately on Cloudflare, and only we can see them. Used to build your guide. We may send them to an AI tool provider (Anthropic) to read them. You can delete any file yourself and ask for full deletion. Files are deleted after the trip.</td></tr>
+<tr><td><b>Text in the guide's translator</b>: what you typed, or the text read from a photo you took</td><td>Sent to Google Translate to translate it. If it is not available, the text goes to MyMemory. The text in a photo is read on your phone, and the photo is not sent. Better not to type personal details in the translator.</td></tr>
 <tr><td><b>Clicks on partner links</b> on the website's home pages: that you came from us to a booking site (for example Booking or GetYourGuide)</td><td>Travelpayouts, so that we earn a commission if you book. Your price does not change. No name, phone number or trip details are sent. This script is not in the personal guides or in the app.</td></tr>
 <tr><td><b>Messages to us</b> on WhatsApp or by email</td><td>To answer you and arrange the work.</td></tr>
 </tbody></table></div>
 
 <h2>Where the information is kept</h2>
 <ul>
-<li><b>Supabase</b>: the guide's messages and the chat, and the list of phones that allowed notifications in the app.</li>
+<li><b>Supabase</b>: documents uploaded to the guide, the trip's data and the guide's data, the guide's messages and the chat, and the list of phones that allowed notifications in the app.</li>
 <li><b>Apple</b> (Apple Push Notification service): delivers the notifications to the iPhone.</li>
 <li><b>Google</b> (Google Analytics): website visit statistics.</li>
-<li><b>Cloudflare</b>: web notification sign-ups, the latest update for each trip, and the files uploaded on the upload page.</li>
+<li><b>Cloudflare</b>: web notification sign-ups, the latest update for each trip, the files uploaded on the upload page, and changes made to the itinerary. For trips created through partners (API), the trip's data is stored on Cloudflare, not as pages on GitHub.</li>
+<li><b>Anthropic</b> (an AI tool): reads the files you uploaded, or that your travel agent sent us, to build the guide from them. Sometimes it also translates lines of the itinerary.</li>
+<li><b>Translation services</b> (<bdi>Google Translate</bdi>, with <bdi>MyMemory</bdi> as a backup): translate the text you type in the guide's translator.</li>
 <li><b>Travelpayouts</b>: the travel-service links on the website's home pages.</li>
-<li><b>GitHub Pages</b>: the website and the guides are hosted there. Personal guides are encrypted and open only with their link.</li>
+<li><b>GitHub Pages</b>: the whole website is hosted there, including the personal guides. A personal guide is stored there encrypted (AES-256). The key is in the link you received. It is not sent to the server and is not stored on the site.</li>
+<li><b>Maps, weather and exchange rates</b>: maps (<bdi>Google Maps</bdi>) receive the name or address of the place you tapped. The weather forecast (<bdi>Open-Meteo</bdi>) receives only a city's location. Exchange rates (<bdi>Frankfurter</bdi>) receive only a currency code.</li>
 <li>These services work mostly outside Israel, so information may be transferred to and kept on servers abroad.</li>
 </ul>
 
@@ -85,10 +89,23 @@ th{color:var(--ink2);font-weight:700;font-size:13.5px}
 </ul>
 
 <h2>How long we keep it</h2>
-<p>We keep trip details only while the guide is active or until you ask us to delete them. Google Analytics statistics are kept according to its settings.</p>
+<p>A guide built from 1 December 2026 is deleted after the trip ends, usually about a month after the last day. You can ask for a different period: a week, three months, or no deletion. A guide built before then is kept until you ask us to delete it.</p>
+<p><b>What is deleted from our servers:</b> the trip's details, the documents and files that were uploaded, the guide's messages and the chat, the notification sign-ups and the changes made to the itinerary. From then on, the link shows only a notice that the trip has ended.</p>
+<p><b>What stays:</b></p>
+<ul>
+<li>A copy of the itinerary on our computer (see below).</li>
+<li>The guide's source file and the materials you sent us stay on Pack &amp; Board's computer. They are not public and not on the website. We delete them on request.</li>
+<li>Earlier versions of the website on GitHub. There too the guide is encrypted.</li>
+<li>Drafts your travel agent saved in the itinerary builder. The agent manages them.</li>
+<li>Google Analytics statistics, according to its settings.</li>
+</ul>
+
+<h2>A copy of the itinerary before deletion</h2>
+<p>Before we delete a guide, we also keep a tidy copy of the itinerary: the days, the places and the tips. The copy is kept only on Pack &amp; Board's own computer. It is not on the website, it is not public and it is not in our backups. We keep it so there is a record of the itineraries we built.</p>
+<p>The copy has no uploaded documents or files, and no private link. Lines that may hold a personal detail, such as a hotel, a flight or a phone number, are marked and checked by us. You can ask us not to keep a copy, or to delete a copy we already kept.</p>
 
 <h2>Deletion and requests</h2>
-<p>You can ask at any time to see what information we have about you, to correct it or to delete it: your guide, your trip details, your messages and your notification sign-up. Write to us and we will handle it promptly. The trips saved in the app are deleted from the phone by pressing and holding a trip, or by deleting the app.</p>
+<p>You can ask at any time to see what information we have about you, to correct it or to delete it: your guide, your trip details, the materials you sent, the itinerary copy, your messages and your notification sign-up. Write to us and we will handle it promptly. The trips saved in the app are deleted from the phone by pressing and holding a trip, or by deleting the app.</p>
 
 <h2>Children</h2>
 <p>Pack &amp; Board is not aimed at children under 13 and does not knowingly collect information about them.</p>
