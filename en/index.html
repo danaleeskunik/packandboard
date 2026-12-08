@@ -28,154 +28,247 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800&family=Miriam+Libre:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{
-  --bg:#F7F2E8; --surface:#FFFFFF; --sunken:#EFE8D8; --line:#E2D9C4;
-  --ink:#1F2A24; --ink2:#4B5A51; --ink3:#5F6B63;
-  --brand:#1F5E48; --brand-dark:#17352A; --brand-tint:#E3F0E8;
-  --th:#2F8F6B; --it:#3B7FBF; --jp:#D6293F;
-  --font-display:'Heebo',system-ui,sans-serif; --font-ui:'Heebo',system-ui,sans-serif;
-}
+/* Pack & Board home, v3 (Claude Design, 7.12.2026): stone background, light Heebo, navy action colour, lime dots */
+:root{--stone:#D8D8D3;--paper:#EDEDE8;--ink:#0C0C05;--ink2:#4A4C44;--brand:#1E2F4A;--lime:#9AB051;--line:rgba(12,12,5,.12);--line2:rgba(12,12,5,.32);
+--dots:radial-gradient(rgba(255,255,255,.13) 1px,transparent 1.6px) 0 0/16px 16px;
+--dots-ink:radial-gradient(rgba(12,12,5,.07) 1px,transparent 1.6px) 0 0/16px 16px}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-ui);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
-img{max-width:100%;height:auto;display:block}
-a{color:inherit}
-.wrap{max-width:1080px;margin:0 auto;padding-inline:22px}
-section{padding-block:72px}
-h1,h2,h3{font-family:var(--font-display);font-weight:300;color:var(--brand-dark);margin:0;text-wrap:balance}
-h3{font-weight:400}
-h1{font-size:clamp(38px,6vw,60px);line-height:1.1;letter-spacing:-.01em}
-h2{font-size:clamp(28px,4vw,38px);line-height:1.2;margin-bottom:14px}
-h3{font-size:21px;line-height:1.3;margin-bottom:6px}
-.eyebrow{font:700 13px/1 var(--font-ui);letter-spacing:.12em;color:var(--ink3);margin-bottom:16px}
-.lede{font-size:clamp(18px,2.2vw,21px);color:var(--ink2);max-width:46ch}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 26px;border-radius:999px;border:0;font:700 17px/1 var(--font-ui);text-decoration:none;cursor:pointer}
-.btn-primary{background:var(--brand);color:#fff}
-.btn-primary:hover{background:var(--brand-dark)}
-.btn-ghost{background:transparent;color:var(--brand-dark);box-shadow:inset 0 0 0 2px var(--line)}
-.btn-ghost:hover{box-shadow:inset 0 0 0 2px var(--brand)}
-.btn:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #7FB7A0;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--stone);color:var(--ink);font-family:Heebo,system-ui,sans-serif;font-weight:400;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+h1,h2,h3{font-weight:300;margin:0}
+.wrap{max-width:1280px;margin:0 auto;padding:0 32px}
+
+/* header */
+.site-hdr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:26px 0}
+.brand{display:inline-flex;direction:ltr;line-height:0;min-height:44px;align-items:center}
+.brand svg{display:block;height:30px;width:auto}
+.acts{display:flex;align-items:center;gap:10px}
+.lang{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;font-size:14px;color:var(--ink)}
+.lang:hover{border-color:var(--line2)}
+.ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--ink);flex:none}
+.ib:hover{border-color:var(--line2)}
+.ib svg{width:20px;height:20px}
+.ib.wa{background:var(--brand);border-color:var(--brand);color:#fff}
+
+/* small labels */
+.eyebrow{display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:500;letter-spacing:.06em;color:var(--ink2)}
+.eyebrow::before,.eyebrow::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--lime);flex:none}
+.lbl,.crow .n{font-size:12px;letter-spacing:.12em;font-weight:500;color:var(--brand);display:flex;align-items:center;gap:8px}
+.lbl::before,.crow .n::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--lime)}
+.lbl{justify-content:flex-end}
+html[dir=ltr] .lbl{justify-content:flex-start}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:12px;min-height:48px;padding-block:0;padding-inline:24px 8px;border-radius:999px;background:var(--brand);color:#fff;font-size:16px;font-weight:400}
+.btn:hover{background:#16233A}
+.btn i{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;flex:none}
+.btn i svg{width:16px;height:16px}
+.ghost{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;border:1px solid var(--line2);color:var(--ink);font-size:16px;font-weight:500}
+.ghost:hover{background:rgba(12,12,5,.04)}
+.ghost svg{width:18px;height:18px}
 
 /* hero */
-.hero{padding-top:56px;padding-bottom:40px}
-.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center}
-.hero .lede{margin:22px 0 30px}
-.cta-row{display:flex;gap:12px;flex-wrap:wrap}
-.hero-shot{justify-self:center;width:min(100%,430px);border-radius:28px;box-shadow:0 40px 70px -30px rgba(23,53,42,.45),0 10px 24px -12px rgba(23,53,42,.25)}
-.hero-note{margin-top:18px;font-size:14px;color:var(--ink3)}
+.hero{display:grid;grid-template-columns:5fr 7fr;gap:28px;padding:40px 0 0;align-items:stretch}
+.hero-text{display:flex;flex-direction:column;justify-content:space-between;padding:8px 0 4px}
+.hero h1{font-size:clamp(54px,6vw,76px);line-height:1.02;letter-spacing:-.025em;margin:28px 0 0}
+.lede{font-size:18px;line-height:1.6;color:var(--ink2);max-width:40ch;margin:32px 0 0;font-weight:300}
+.cta{display:flex;align-items:center;gap:18px;margin-top:40px;flex-wrap:wrap}
+.note{font-size:13.5px;line-height:1.55;color:var(--ink2);max-width:44ch;margin:28px 0 0;padding-top:20px;border-top:1px solid var(--line)}
+/* three phones: drawn at 700x640 and scaled to the column, so no phone is ever cut at the sides */
+.fanbox{container-type:inline-size;min-width:0}
+.fan{--u:min(1px,calc(100cqw / 700));position:relative;width:100%;height:calc(640 * var(--u));-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
+.dv{position:absolute;left:50%;padding:calc(10 * var(--u));border-radius:calc(40 * var(--u));background:rgba(255,255,255,.6);-webkit-backdrop-filter:blur(18px) saturate(1.1);backdrop-filter:blur(18px) saturate(1.1);border:1px solid rgba(255,255,255,.95);box-shadow:0 24px 48px rgba(12,12,5,.14)}
+.dv img{width:100%;height:auto;border-radius:calc(30 * var(--u))}
+.dv.c{width:calc(280 * var(--u));margin-left:calc(-140 * var(--u));top:calc(52 * var(--u));z-index:2}
+.dv.l{width:calc(236 * var(--u));margin-left:calc(-284 * var(--u));top:calc(148 * var(--u));transform:rotate(-7deg);transform-origin:50% 100%}
+.dv.r{width:calc(236 * var(--u));margin-left:calc(48 * var(--u));top:calc(148 * var(--u));transform:rotate(7deg);transform-origin:50% 100%}
 
-/* gallery */
-.gallery-intro{max-width:56ch;margin-bottom:34px;color:var(--ink2)}
-.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
-.shot{margin:0}
-.shot img{width:100%;border-radius:16px;aspect-ratio:4/5;object-fit:cover;object-position:top}
-.shot figcaption{margin-top:14px;padding-inline:2px}
-.shot b{display:block;font-family:var(--font-display);font-weight:400;font-size:19px;color:var(--brand-dark)}
-.shot span{font-size:15px;color:var(--ink2)}
+/* sections */
+.sec{padding:96px 0 0}
+.sec h2{font-size:clamp(44px,4.4vw,56px);letter-spacing:-.02em;line-height:1.05;margin:0 0 32px}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:28px}
+.sec-head h2{margin:0}
+.sec-head .eyebrow+h2{margin-top:18px}
+.sec-head p{font-size:15px;line-height:1.6;color:var(--ink2);max-width:34ch;margin:0}
+.sec .intro{font-size:16px;line-height:1.6;color:var(--ink2);max-width:56ch;margin:-12px 0 32px}
 
-/* steps */
-.steps{background:var(--sunken)}
-.steps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:30px}
-.step{background:var(--surface);border-radius:20px;padding:26px 24px}
-.step .num{display:inline-flex;width:38px;height:38px;border-radius:50%;background:var(--brand-tint);color:var(--brand);font:800 17px/1 var(--font-ui);align-items:center;justify-content:center;margin-bottom:14px}
-.step p{margin:0;color:var(--ink2);font-size:16px}
+/* what's inside */
+.cwrap{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,35vw,440px);gap:clamp(32px,5vw,64px);align-items:stretch}
+.clist{display:flex;flex-direction:column;border-bottom:1px solid var(--line)}
+.crow{display:grid;grid-template-columns:44px minmax(0,1fr) 40px;align-items:center;column-gap:12px;padding:20px 0;border:0;border-top:1px solid var(--line);background:none;font:inherit;color:inherit;text-align:start;cursor:pointer;min-height:44px;width:100%}
+.crow b{display:block;font-weight:300;font-size:30px;letter-spacing:-.02em;line-height:1.15}
+.crow .d{display:block;font-size:14.5px;color:var(--ink2);margin-top:4px}
+.crow i{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--ink2);transition:background .2s,color .2s}
+.crow i svg{width:16px;height:16px}
+.crow:hover i{background:rgba(12,12,5,.06)}
+.crow.on b{font-weight:400}
+.crow.on i{background:var(--brand);color:#fff}
+.cstage{border-radius:28px;background:var(--dots-ink),var(--paper);overflow:hidden;display:flex;justify-content:center;align-items:center;padding:36px 24px}
+.cstage .ph{width:min(290px,100%);padding:11px;border-radius:42px;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.95);box-shadow:0 24px 48px rgba(12,12,5,.12)}
+.cstage img{width:100%;height:auto;border-radius:31px}
+.cstage img[hidden]{display:none}
+
+/* how it works */
+.steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+.stp{border-top:1px solid var(--line);padding-top:20px}
+.stp h3{font-size:28px;letter-spacing:-.01em;line-height:1.15;margin:14px 0 8px}
+.stp p{font-size:15px;line-height:1.6;color:var(--ink2);margin:0;max-width:34ch}
 
 /* features */
-.features{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 40px;margin-top:28px;padding:0;list-style:none}
-.features li{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--line)}
-.features svg{flex:0 0 22px;margin-top:4px;color:var(--brand)}
-.features b{display:block;font-weight:500}
-.features span{font-size:15px;color:var(--ink2)}
+.fpanel{border-radius:28px;background:var(--dots-ink),var(--paper);padding:12px 32px}
+.flist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:56px;list-style:none;margin:0;padding:0}
+.flist li{display:grid;grid-template-columns:210px minmax(0,1fr);gap:16px;align-items:center;padding:18px 0;border-top:1px solid var(--line)}
+.flist li:nth-child(-n+2){border-top:0}
+.flist b{font-weight:500;font-size:16px;display:flex;align-items:center;gap:12px}
+.flist b svg{width:22px;height:22px;color:var(--brand);flex:none}
+.flist span{font-size:14.5px;line-height:1.5;color:var(--ink2)}
 
-/* demos: one card per demo, the demo's own gradient, stamp and illustration */
-.demos-head{display:flex;align-items:flex-end;justify-content:space-between;gap:28px}
-.demos-head h2{font-family:var(--font-ui);font-weight:300;font-size:clamp(34px,5vw,54px);line-height:1.05;letter-spacing:-.01em;color:var(--ink);margin:0}
-.demos-head p{color:var(--ink2);font-size:15px;line-height:1.6;max-width:36ch;margin:0}
-.demos-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:30px}
-.demo{display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:#F5F4EF;text-decoration:none;color:var(--ink);box-shadow:0 1px 2px rgba(31,42,36,.06);transition:transform .2s ease,box-shadow .2s ease}
-.demo:hover{transform:translateY(-2px);box-shadow:0 14px 28px -18px rgba(31,42,36,.4)}
-.demo:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
-.demo-art{position:relative;aspect-ratio:368/292;background:radial-gradient(rgba(255,255,255,.13) 1px,transparent 1.6px) 0 0/16px 16px,var(--g)}
-.demo-art svg{position:absolute;left:-1px;right:-1px;bottom:-1px;width:calc(100% + 2px);height:auto;display:block}
-.demo-stamp{position:absolute;top:18px;inset-inline-start:18px;width:54px;height:54px;display:flex;align-items:center;justify-content:center;border-radius:50%;color:#fff;font-family:var(--font-ui);font-weight:400;font-size:16px;line-height:1;border:1.5px solid rgba(255,255,255,.85);box-shadow:inset 0 0 0 4px transparent,inset 0 0 0 5.5px rgba(255,255,255,.55)}
-.demo-body{padding:16px 22px 20px}
-.demo b{display:block;font-family:var(--font-ui);font-weight:300;font-size:30px;line-height:1.2;color:var(--ink)}
-.demo-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:6px}
-.demo span{color:var(--ink2);font-size:14px}
-.demo em{font-style:normal;font-weight:400;font-size:14px;color:var(--cd);white-space:nowrap}
-.demos-note{margin-top:18px;font-size:13px;color:var(--ink3)}
-@media (max-width:860px){
-  .demos-head{flex-direction:column;align-items:flex-start;gap:12px}
-  .demos-grid{gap:16px}
-  .demo-art{aspect-ratio:16/11}
-}
+/* live demos */
+.demo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.dtile{display:flex;flex-direction:column;height:330px;border-radius:20px;overflow:hidden;background:var(--paper);transition:transform .2s,box-shadow .2s}
+.dtile:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(12,12,5,.08)}
+.dtile .art{flex:1;position:relative;min-height:0;overflow:hidden;background:var(--dots-ink),var(--paper)}
+.dtile .stamp{position:absolute;top:20px;inset-inline-start:20px;width:58px;height:58px;font-size:17px;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid}
+.g-th .stamp{color:#0F4A38;border-color:#1F7A5C}
+.g-it .stamp{color:#123F60;border-color:#1F6FA8}
+.g-jp .stamp{color:#7A1420;border-color:#D6293F}
+.dtile .land{position:absolute;left:-1px;right:-1px;bottom:-1px;aspect-ratio:400/140}
+.dtile .land svg{width:100%;height:100%;display:block}
+.dtile .info{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:20px 22px 22px;border-top:1px solid var(--line)}
+.dtile .info b{display:block;font-weight:300;font-size:30px;letter-spacing:-.02em;line-height:1.1}
+.dtile .info span{display:block;font-size:14px;color:var(--ink2);margin-top:8px}
+.dtile .open{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500;flex:none;min-height:24px;color:var(--cd)}
+.dtile .open svg{width:16px;height:16px}
+.foot{font-size:13.5px;line-height:1.55;color:var(--ink2);margin:20px 0 0}
 
-/* audience */
-.aud-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:26px}
-.aud{background:var(--surface);border-radius:20px;padding:26px 26px 24px}
-.aud p{margin:0;color:var(--ink2)}
-
-/* pricing */
-.price-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:26px}
-.plan{background:var(--surface);border-radius:20px;padding:28px 28px 26px;display:flex;flex-direction:column;box-shadow:inset 0 0 0 1px var(--line)}
-.plan h3{margin:0 0 6px}
-.plan .lead{margin:0;color:var(--ink2)}
-.plan .amount{display:flex;align-items:baseline;gap:8px;margin:18px 0 14px;font:300 56px/1 var(--font-ui);letter-spacing:-.01em;color:var(--brand-dark)}
-.plan .amount small{font:400 16px/1 var(--font-ui);color:var(--ink2)}
-.plan ul{list-style:none;margin:0 0 22px;padding:0;display:flex;flex-direction:column;gap:11px}
-.plan li{display:flex;gap:10px;align-items:flex-start}
-.plan li svg{flex:none;margin-top:3px;color:var(--brand)}
+/* who / pricing */
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card2{border-radius:28px;background:var(--dots-ink),var(--paper);padding:32px;display:flex;flex-direction:column}
+.card2 h3{font-size:30px;letter-spacing:-.02em;line-height:1.15}
+.card2 .lead{font-size:15.5px;line-height:1.6;color:var(--ink2);margin:12px 0 0;max-width:46ch}
+.tl{margin-top:auto;padding-top:20px;display:inline-flex;gap:8px;align-items:center;color:var(--brand);font-weight:500;font-size:15px;min-height:44px;align-self:flex-start}
+.tl svg{width:16px;height:16px}
+.tl:hover{text-decoration:underline;text-underline-offset:4px}
+.amount{font-size:64px;font-weight:300;letter-spacing:-.03em;line-height:1;margin:28px 0 20px;display:flex;align-items:baseline;gap:12px}
+.amount small{font-size:14px;color:var(--ink2);letter-spacing:0;font-weight:400}
+.plan ul{list-style:none;margin:0 0 28px;padding:0}
+.plan li{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.5}
+.plan li::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--lime);flex:none;margin-top:9px}
 .plan .btn{margin-top:auto;align-self:flex-start}
-.price-note{margin:22px 0 0;color:var(--ink2);max-width:62ch}
+.pnote{font-size:14px;color:var(--ink2);margin:20px 0 0}
+.pnote a{border-bottom:1px solid var(--line2);color:var(--ink)}
 
-/* faq */
-.faq{max-width:760px;margin-top:22px}
-details{border-bottom:1px solid var(--line);padding:18px 0}
-summary{cursor:pointer;font-weight:500;font-size:18px;list-style:none;display:flex;justify-content:space-between;gap:16px}
-summary::-webkit-details-marker{display:none}
-summary::after{content:"+";font-size:24px;line-height:1;color:var(--brand)}
-details[open] summary::after{content:"–"}
-details p{margin:12px 0 0;color:var(--ink2)}
+/* FAQ */
+.faqw{display:grid;grid-template-columns:380px minmax(0,1fr);gap:40px;align-items:start}
+.faqw h2{margin:0}
+.faq{border-bottom:1px solid var(--line)}
+.faq details{border-top:1px solid var(--line)}
+.faq summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 0;font-size:24px;font-weight:300;letter-spacing:-.01em;cursor:pointer;min-height:44px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:24px;font-weight:300;color:var(--ink2);width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:50%;flex:none;border:1px solid var(--line)}
+.faq details[open] summary::after{content:"\2212";background:var(--brand);border-color:var(--brand);color:#fff}
+.faq p{margin:0 0 24px;font-size:15.5px;line-height:1.7;color:var(--ink2);max-width:68ch}
 
 /* contact */
-.contact{background:var(--brand-dark);color:#EAF3EE}
-.contact h2{color:#fff}
-.contact p{color:#CFE0D6;max-width:50ch}
-.contact .btn-primary{background:#fff;color:var(--brand-dark)}
-.contact .btn-primary:hover{background:var(--brand-tint)}
-.contact .btn-ghost{color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
-.contact-note{margin-top:14px;font-size:14px;color:#9DB8A9}
-@media(max-width:560px){.contact .cta-row{flex-direction:column}.contact .btn{width:100%}}
-footer{padding:28px 0 40px;font-size:14px;color:var(--ink3)}
+.ctap{border-radius:28px;background:var(--dots),var(--brand);color:#fff;padding:72px 48px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.sec .ctap h2{font-size:44px;max-width:20ch;margin:0}
+.ctap p{font-size:17px;color:rgba(255,255,255,.86);margin:16px 0 0}
+.ctar{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:32px}
+.ctap .btn{background:#F7F7F3;color:var(--ink)}
+.ctap .btn:hover{background:#fff}
+.ctap .btn i{background:var(--lime);color:var(--ink)}
+.ctap .ghost{border-color:rgba(255,255,255,.45);color:#fff;font-weight:400}
+.ctap .ghost:hover{background:rgba(255,255,255,.08)}
+.ctap .contact-note:empty{display:none}
 
-@media (max-width:860px){
-  section{padding-block:52px}
-  .hero-grid{grid-template-columns:1fr;gap:34px}
-  .hero-shot{order:-1;width:min(86%,360px)}
-  .gallery,.steps-grid,.demos-grid,.aud-grid,.features,.price-grid{grid-template-columns:1fr}
-  .gallery{gap:18px}
+/* footer */
+.ftr{margin-top:96px;border-top:1px solid var(--line);padding:32px 0 64px;font-size:13px;line-height:1.7;color:var(--ink2)}
+.ftr .brand svg{height:22px}
+.ftr p{margin:14px 0 0;max-width:110ch}
+.ftr p a{border-bottom:1px solid var(--line2);color:var(--ink)}
+
+/* phone (the v3 phone mock) */
+@media(max-width:860px){
+.wrap{padding:0 16px}
+.site-hdr{padding:18px 0}
+.brand svg{height:25px}
+.acts{gap:6px}
+.lang{padding:0 12px}
+.hero{grid-template-columns:minmax(0,1fr);padding:12px 0 0;gap:28px}
+.hero h1{font-size:46px;margin-top:20px}
+.lede{font-size:16.5px;margin-top:20px}
+.cta{margin-top:28px;gap:12px}
+.fanbox{max-width:560px;margin:0 auto;width:100%}
+.sec{padding:64px 0 0}
+.sec h2{font-size:38px;margin-bottom:24px}
+.sec-head{flex-direction:column;align-items:flex-start}
+.sec .intro{font-size:15px;margin-top:-8px}
+.cwrap{grid-template-columns:minmax(0,1fr);gap:0}
+.crow{grid-template-columns:36px minmax(0,1fr) 36px;column-gap:8px;padding:16px 0}
+.crow b{font-size:24px}
+.crow .d{font-size:13.5px}
+.cstage{border-radius:22px;padding:24px 16px;margin:2px 0 22px}
+.cstage .ph{width:230px;border-radius:34px;padding:8px}
+.cstage img{border-radius:26px}
+.steps3,.two{grid-template-columns:minmax(0,1fr)}
+.steps3{gap:24px}
+.stp h3{font-size:24px}
+.fpanel{padding:8px 18px;border-radius:22px}
+.flist{grid-template-columns:minmax(0,1fr)}
+.flist li{grid-template-columns:minmax(0,1fr);gap:6px;padding:14px 0}
+.flist li:nth-child(2){border-top:1px solid var(--line)}
+.flist span{padding-inline-start:34px}
+.demo-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+.dtile{height:260px}
+.dtile .info{padding:16px 18px 18px}
+.dtile .info b{font-size:25px}
+.dtile .stamp{top:14px;inset-inline-start:14px;width:48px;height:48px;font-size:14px}
+.card2{padding:22px;border-radius:22px}
+.card2 h3{font-size:25px}
+.amount{font-size:52px}
+.plan .btn{align-self:stretch;justify-content:space-between}
+.faqw{grid-template-columns:minmax(0,1fr);gap:24px}
+.faq summary{font-size:20px;padding:16px 0}
+.faq p{font-size:15px}
+.ctap{padding:40px 20px;border-radius:22px}
+.sec .ctap h2{font-size:30px}
+.ctap p{font-size:15.5px}
+.ctar{flex-direction:column;align-self:stretch}
+.ctar .btn,.ctar .ghost{justify-content:center}
+.ctar .btn{padding:0 24px}
+.ftr{margin-top:64px}
 }
-@media (min-width:600px) and (max-width:860px){ .gallery{grid-template-columns:repeat(2,1fr)} }
-@media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} .demo:hover{transform:none} }
+@media(max-width:374px){
+.wrap{padding:0 12px}
+.site-hdr{gap:8px}
+.brand svg{height:19px}
+.acts{gap:4px}
+.lang{padding:0 9px;font-size:13px}
 
-.site-hdr{position:sticky;top:0;z-index:30;background:rgba(247,242,232,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.hdr-in{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:11px}
-.brand{display:inline-flex;direction:ltr;line-height:0;text-decoration:none}
-.brand svg{display:block;height:30px;width:auto}
-.hdr-actions{display:flex;align-items:center;gap:8px}
-section[id]{scroll-margin-top:72px}
-.btn-sm{min-height:40px;padding:0 16px;font-size:15px}
-.btn-icon{min-height:40px;width:40px;padding:0;color:var(--brand-dark);box-shadow:inset 0 0 0 2px var(--line)}
-.btn-icon:hover{box-shadow:inset 0 0 0 2px var(--brand)}
-.btn-icon svg{width:19px;height:19px}
-.btn-wa{box-shadow:none;color:#fff;background:var(--brand)}
-.btn-wa:hover{background:var(--brand-dark)}
-.btn-wa svg{width:21px;height:21px}
-@media(max-width:480px){.brand svg{height:25px}}
-/* narrow phones (under 375): tighter header so the logo, the language button and the 3 icons fit without sideways scroll */
-@media(max-width:374px){.hdr-in{padding-inline:14px;gap:8px}.hdr-actions{gap:5px}.hdr-actions .btn-sm{padding:0 11px}.brand{min-width:0;flex-shrink:1}.brand svg{height:22px}.price .btn,.plan .btn{padding-inline:14px;white-space:nowrap;font-size:15px}}
+.hero h1{font-size:40px}
+.cta .btn,.cta .ghost{width:100%;justify-content:space-between}
+.cta .ghost{justify-content:center}
+}
+html[lang=en] .hero h1{font-size:clamp(46px,5vw,64px);letter-spacing:-.02em}
+html[lang=en] .sec .ctap h2{max-width:24ch}
+/* design-review 7.12 */
+.ctap p{text-wrap:balance}
+.nw{white-space:nowrap}
+@media(min-width:861px){html[lang=en] .hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(min-width:861px) and (max-width:1100px){
+.flist{grid-template-columns:minmax(0,1fr)}
+.flist li:nth-child(2){border-top:1px solid var(--line)}
+.dtile .info span{font-size:13px}
+}
+@media(max-width:860px){
+.sec-head{gap:16px}
+.fan{--u:min(1px,calc(100cqw / 650))}
+}
 
-.eyebrow{text-transform:uppercase}
 </style>
 <script nowprocket data-noptimize="1" data-cfasync="false" data-wpfc-render="false" seraph-accel-crit="1" data-no-defer="1" data-cmp-ab="2">
   (function () {
@@ -188,132 +281,141 @@ section[id]{scroll-margin-top:72px}
 </script>
 </head>
 <body id="top">
-
+<div class="wrap">
 <header class="site-hdr">
-  <div class="wrap hdr-in">
-    <a class="brand" href="#top" aria-label="Pack &amp; Board"><svg viewBox="0 0 1100 262" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pack &amp; Board"><text x="0" y="190" font-family="Miriam Libre,serif" font-weight="700" font-size="150" letter-spacing="-3" style="fill:#17352A">Pack</text><g transform="translate(374 14) scale(1.9)"><text x="48" y="100" text-anchor="middle" font-family="Miriam Libre,serif" font-weight="700" font-size="100" style="fill:#2F7FC8">&amp;</text><path d="M72 44 L108 26 L92 62 L85 51 Z" style="fill:#17352A"/><path d="M85 51 L108 26" style="stroke:#F7F2E8" stroke-width="2.6" stroke-linecap="round" fill="none"/></g><text x="625" y="190" font-family="Miriam Libre,serif" font-weight="700" font-size="150" letter-spacing="-3" style="fill:#17352A">Board</text></svg></a>
-    <div class="hdr-actions">
-      <a class="btn btn-ghost btn-sm" href="/" lang="he" hreflang="he">עברית</a>
-      <a class="btn btn-primary btn-icon btn-wa" id="hdr-wa" href="#contact" data-contact aria-label="Send a WhatsApp message" title="Send a WhatsApp message"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></a>
-      <a class="btn btn-ghost btn-icon" id="hdr-mail" href="#contact" aria-label="Send an email" title="Send an email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></a>
-<a class="btn btn-ghost btn-icon" id="hdr-ig" href="https://www.instagram.com/pack_and_board/" target="_blank" rel="noopener" aria-label="Instagram pack_and_board" title="Instagram pack_and_board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg></a>
-    </div>
-  </div>
+  <a class="brand" href="#top" aria-label="Pack &amp; Board"><svg viewBox="0 0 1100 262" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pack &amp; Board"><text x="0" y="190" font-family="Miriam Libre,serif" font-weight="700" font-size="150" letter-spacing="-3" style="fill:#17352A">Pack</text><g transform="translate(374 14) scale(1.9)"><text x="48" y="100" text-anchor="middle" font-family="Miriam Libre,serif" font-weight="700" font-size="100" style="fill:#2F7FC8">&amp;</text><path d="M72 44 L108 26 L92 62 L85 51 Z" style="fill:#17352A"/><path d="M85 51 L108 26" style="stroke:#F7F2E8" stroke-width="2.6" stroke-linecap="round" fill="none"/></g><text x="625" y="190" font-family="Miriam Libre,serif" font-weight="700" font-size="150" letter-spacing="-3" style="fill:#17352A">Board</text></svg></a>
+  <nav class="acts" aria-label="Contact and language">
+    <a class="lang" href="/" lang="he" hreflang="he">עברית</a>
+    <a class="ib wa" id="hdr-wa" href="#contact" data-contact aria-label="Send a WhatsApp message" title="Send a WhatsApp message"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></a>
+    <a class="ib" id="hdr-mail" href="#contact" aria-label="Send an email" title="Send an email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></a>
+    <a class="ib" id="hdr-ig" href="https://www.instagram.com/pack_and_board/" target="_blank" rel="noopener" aria-label="Instagram pack_and_board" title="Instagram pack_and_board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg></a>
+  </nav>
 </header>
 
 <main>
 <section class="hero">
-  <div class="wrap hero-grid">
+  <div class="hero-text">
     <div>
       <div class="eyebrow">A personal digital trip guide</div>
       <h1>Your trip, everything you need in your pocket</h1>
       <p class="lede">Day by day with maps, bookings and flights, weather, currency conversion, and translation with read-aloud. In Hebrew and English, in the colors of your destination, and it opens with a tap on a link.</p>
-      <div class="cta-row">
-        <a class="btn btn-primary" href="#contact" data-contact>Want one for your trip?</a>
-        <a class="btn btn-ghost" href="#demos">See a live demo</a>
+      <div class="cta">
+        <a class="btn" href="#contact" data-contact>Want one for your trip? <i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></a>
+        <a class="ghost" href="#demos">See a live demo</a>
       </div>
-      <p class="hero-note">Opens from a link, with no download from the app store, and you can add it to your home screen like an app.</p>
     </div>
-    <img class="hero-shot" src="/assets/en-hero-day.jpg" width="1000" height="1350" alt="The day-by-day screen of the guide: a day picker, a day plan and a map">
+    <p class="note">Opens from a link, with no download from the app store, and you can add it to your home screen like an app.</p>
   </div>
-</section>
-
-<section id="inside" style="padding-top:36px">
-  <div class="wrap">
-    <h2>What’s inside</h2>
-    <p class="gallery-intro">Every trip is built just for you, with your plan, your bookings and your tips. This is how it looks on a phone:</p>
-    <div class="gallery">
-      <figure class="shot" style="margin:0"><img src="/assets/en-home.jpg" loading="lazy" width="1000" height="1250" alt="The home screen with a countdown and flights"><figcaption><b>Countdown and flights</b><span>Every detail from the moment you start packing.</span></figcaption></figure>
-      <figure class="shot" style="margin:0"><img src="/assets/en-day-picker.jpg" loading="lazy" width="1000" height="1250" alt="A day picker and a day plan"><figcaption><b>Day by day</b><span>Pick a day and see its plan.</span></figcaption></figure>
-      <figure class="shot" style="margin:0"><img src="/assets/en-day-map.jpg" loading="lazy" width="1000" height="1250" alt="A day with places and a link to the map"><figcaption><b>Directions for every stop</b><span>Places and links straight to Google Maps.</span></figcaption></figure>
-      <figure class="shot" style="margin:0"><img src="/assets/en-weather.jpg" loading="lazy" width="1000" height="1250" alt="Weather forecasts for several cities"><figcaption><b>Weather for every city</b><span>A forecast for the days of the trip, in every city on the route.</span></figcaption></figure>
-      <figure class="shot" style="margin:0"><img src="/assets/en-converter.jpg" loading="lazy" width="1000" height="1250" alt="A currency converter"><figcaption><b>Currency conversion</b><span>A live exchange rate, in one tap.</span></figcaption></figure>
-      <figure class="shot" style="margin:0"><img src="/assets/en-options.jpg" loading="lazy" width="1000" height="1250" alt="The menu of options in the guide"><figcaption><b>And much more</b><span>Packing, emergency numbers, documents, tips, a translator and more.</span></figcaption></figure>
+  <div class="fanbox">
+    <div class="fan">
+      <div class="dv l"><img src="/assets/v3/en-hero-italy.webp" srcset="/assets/v3/en-hero-italy-sm.webp 390w, /assets/v3/en-hero-italy.webp 780w" sizes="(max-width:860px) 130px, 240px" width="780" height="1690" fetchpriority="high" alt="The home screen of an Italy trip guide"></div>
+      <div class="dv c"><img src="/assets/v3/en-hero-japan.webp" srcset="/assets/v3/en-hero-japan-sm.webp 390w, /assets/v3/en-hero-japan.webp 780w" sizes="(max-width:860px) 150px, 280px" width="780" height="1690" fetchpriority="high" alt="The home screen of a Japan trip guide"></div>
+      <div class="dv r"><img src="/assets/v3/en-hero-thailand.webp" srcset="/assets/v3/en-hero-thailand-sm.webp 390w, /assets/v3/en-hero-thailand.webp 780w" sizes="(max-width:860px) 130px, 240px" width="780" height="1690" fetchpriority="high" alt="The home screen of a Thailand trip guide"></div>
     </div>
   </div>
 </section>
 
-<section class="steps">
-  <div class="wrap">
-    <h2>How it works</h2>
-    <div class="steps-grid">
-      <div class="step"><div class="num">1</div><h3>Tell us about the trip</h3><p>Destination, dates, hotels, flights and the plan you have so far.</p></div>
-      <div class="step"><div class="num">2</div><h3>The guide is built for you</h3><p>In the colors of the destination, with exactly your details.</p></div>
-      <div class="step"><div class="num">3</div><h3>You get a link</h3><p>Open it on a phone, add it to the home screen, and send it to everyone traveling with you.</p></div>
+<section class="sec" id="inside">
+  <div class="sec-head">
+    <div><div class="eyebrow">This is how it looks on a phone</div><h2>What’s inside</h2></div>
+    <p>Every trip is built just for you, with your plan, your bookings and your tips.</p>
+  </div>
+  <div class="cwrap">
+    <div class="clist" role="group" aria-label="What’s inside">
+      <button type="button" class="crow on" id="crow-01" aria-pressed="true" aria-controls="cshot-01"><span class="n" dir="ltr">01</span><span class="ct"><b>Countdown and flights</b><span class="d">Every detail from the moment you start packing.</span></span><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></button><button type="button" class="crow" id="crow-02" aria-pressed="false" aria-controls="cshot-02"><span class="n" dir="ltr">02</span><span class="ct"><b>Day by day</b><span class="d">Pick a day and see its plan.</span></span><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></button><button type="button" class="crow" id="crow-03" aria-pressed="false" aria-controls="cshot-03"><span class="n" dir="ltr">03</span><span class="ct"><b>Directions for every stop</b><span class="d">Places, navigation and links straight to Google Maps.</span></span><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></button><button type="button" class="crow" id="crow-04" aria-pressed="false" aria-controls="cshot-04"><span class="n" dir="ltr">04</span><span class="ct"><b>Weather for every city</b><span class="d">A forecast for the days of the trip, in every city on the route.</span></span><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></button><button type="button" class="crow" id="crow-05" aria-pressed="false" aria-controls="cshot-05"><span class="n" dir="ltr">05</span><span class="ct"><b>Currency conversion</b><span class="d">A live exchange rate to shekels and the local currency, in one tap.</span></span><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></button><button type="button" class="crow" id="crow-06" aria-pressed="false" aria-controls="cshot-06"><span class="n" dir="ltr">06</span><span class="ct"><b>And much more</b><span class="d">Packing, emergency numbers, documents, tips, a translator and more.</span></span><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></button>
     </div>
+    <div class="cstage" id="cstage" aria-live="polite"><div class="ph"><img id="cshot-01" src="/assets/v3/en-inside-01-italy-home.webp" width="780" height="1690" alt="The home screen of the Italy guide, with a countdown and flights"><img id="cshot-02" src="/assets/v3/en-inside-02-japan-days.webp" width="780" height="1690" loading="lazy" alt="The day picker of the Japan guide, with the plan of one day" hidden><img id="cshot-03" src="/assets/v3/en-inside-03-italy-map.webp" width="780" height="1690" loading="lazy" alt="A day in the Italy guide with its places and a map" hidden><img id="cshot-04" src="/assets/v3/en-inside-04-thailand-weather.webp" width="780" height="1690" loading="lazy" alt="Weather forecasts for the cities of the Thailand guide" hidden><img id="cshot-05" src="/assets/v3/en-inside-05-japan-currency.webp" width="780" height="1690" loading="lazy" alt="A currency converter between yen, dollars and shekels" hidden><img id="cshot-06" src="/assets/v3/en-inside-06-thailand-packing.webp" width="780" height="1690" loading="lazy" alt="The packing list of the Thailand guide" hidden></div></div>
   </div>
 </section>
 
-<section>
-  <div class="wrap">
-    <h2>Everything you need on a trip, in one place</h2>
-    <ul class="features">
-      <li><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><div><b>Day by day</b><span>A day picker, a detailed plan and a map.</span></div></li>
-      <li><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg><div><b>Bookings and flights</b><span>Hotels, transfers and a countdown.</span></div></li>
-      <li><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l4 4-4 4"/><path d="M21 7H7"/><path d="M7 13l-4 4 4 4"/><path d="M3 17h14"/></svg><div><b>Currency conversion</b><span>Even for a trip through two countries.</span></div></li>
-      <li><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg><div><b>Translation with read-aloud</b><span>Type or photograph text, and hear it in the local language.</span></div></li>
-      <li><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15a4 4 0 0 1 0-8 5 5 0 0 1 9.6-1A4 4 0 0 1 17 15H6z"/><path d="M8 18v2M12 18v2M16 18v2"/></svg><div><b>Weather</b><span>For every city on the route.</span></div></li>
-      <li><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Packing list</b><span>Tick items off and add your own.</span></div></li>
-      <li><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg><div><b>Emergency numbers</b><span>Police, ambulance, embassy and insurance.</span></div></li>
-      <li><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><div><b>Documents and confirmations</b><span>Tickets and insurance, available on the phone.</span></div></li>
-    </ul>
+<section class="sec steps">
+  <h2>How it works</h2>
+  <div class="steps3">
+    <div class="stp"><div class="lbl">01</div><h3>Tell us about the trip</h3><p>Destination, dates, hotels, flights and the plan you have so far.</p></div>
+    <div class="stp"><div class="lbl">02</div><h3>The guide is built for you</h3><p>In the colors of the destination, with exactly your details.</p></div>
+    <div class="stp"><div class="lbl">03</div><h3>You get a link</h3><p>Open it on a phone, add it to the home screen, and send it to everyone traveling with you.</p></div>
   </div>
 </section>
 
-<section id="demos" style="background:var(--sunken)">
-  <div class="wrap">
-    <div class="demos-head">
-      <h2>Live demos</h2>
-      <p>Open any one, tap around and try it. The demos open in English, and each destination gets its own colors and illustration.</p>
-    </div>
-    <div class="demos-grid">
-      <a class="demo" style="--g:radial-gradient(130% 120% at 12% 0%,#67B189,#3F8B65 55%,#2C6449);--cd:#1F5E45" href="/thailand/?lang=en" aria-label="Thailand: Bangkok, Chiang Mai, Koh Samui. Open the demo"><div class="demo-art" aria-hidden="true"><div class="demo-stamp">ไทย</div><svg viewBox="0 0 400 130" aria-hidden="true" focusable="false"><circle cx="205" cy="50" r="28" fill="#EEF4EF"/><polygon points="0,130 70,60 130,90 190,50 250,90 310,55 400,80 400,130" fill="#A2C48E"/><polygon points="0,130 60,90 130,108 190,80 250,108 320,85 400,102 400,130" fill="#6A9E5E"/><g stroke="#2E5C3E" stroke-width="4" stroke-linecap="round" fill="none"><line x1="28" y1="130" x2="28" y2="104"/><path d="M28 104 q-14,-8 -20,-2"/><path d="M28 104 q14,-8 20,-2"/><path d="M28 104 q-10,-14 -4,-20"/><path d="M28 104 q10,-14 4,-20"/><line x1="374" y1="130" x2="374" y2="98"/><path d="M374 98 q-14,-8 -20,-2"/><path d="M374 98 q14,-8 20,-2"/><path d="M374 98 q-10,-14 -4,-20"/><path d="M374 98 q10,-14 4,-20"/></g><g fill="#22503C"><rect x="200" y="58" width="10" height="18" rx="2"/><path d="M175 90 Q205 55 235 90 L235 100 Q205 108 175 100 Z"/><rect x="165" y="100" width="80" height="12" rx="3"/><rect x="152" y="112" width="106" height="18" rx="3"/></g></svg></div><div class="demo-body"><b>Thailand</b><div class="demo-row"><span>Bangkok, Chiang Mai, Koh Samui</span><em>Open →</em></div></div></a>
-      <a class="demo" style="--g:radial-gradient(130% 120% at 12% 0%,#6CAADA,#3F7DB8 55%,#2A5A8E);--cd:#1F4F7E" href="/italy/?lang=en" aria-label="Italy: Rome, Florence, Tuscany. Open the demo"><div class="demo-art" aria-hidden="true"><div class="demo-stamp">IT</div><svg viewBox="0 0 400 130" aria-hidden="true" focusable="false"><circle cx="205" cy="52" r="28" fill="#EEF3F8"/><polygon points="0,130 70,70 130,95 190,60 250,95 310,68 400,88 400,130" fill="#9AA88A"/><polygon points="0,130 60,95 130,112 190,85 250,112 320,90 400,108 400,130" fill="#66804A"/><g fill="#3B4A2A"><path d="M14 130 C7 98 7 66 14 46 C21 66 21 98 14 130 Z"/><path d="M380 130 C374 104 374 78 380 62 C386 78 386 104 380 130 Z"/></g><g fill="#1F3F66"><rect x="190" y="64" width="30" height="66"/><polygon points="182,65 205,42 228,65"/></g><rect x="200" y="82" width="10" height="16" fill="#7FB2E0"/></svg></div><div class="demo-body"><b>Italy</b><div class="demo-row"><span>Rome, Florence, Tuscany</span><em>Open →</em></div></div></a>
-      <a class="demo" style="--g:radial-gradient(130% 120% at 12% 0%,#DF5A68,#CC3846 55%,#A3222F);--cd:#9A1E2B" href="/japan/?lang=en" aria-label="Japan: Tokyo, Kyoto, Hakone. Open the demo"><div class="demo-art" aria-hidden="true"><div class="demo-stamp">日本</div><svg viewBox="0 0 400 130" aria-hidden="true" focusable="false"><circle cx="205" cy="55" r="30" fill="#F6EEEF"/><polygon points="0,130 70,55 120,90 170,40 230,90 290,50 340,85 400,60 400,130" fill="#9AA88A"/><polygon points="0,130 60,85 130,105 190,70 250,105 320,80 400,100 400,130" fill="#66804A"/><g fill="#4A5C36"><circle cx="30" cy="98" r="5"/><circle cx="22" cy="104" r="6"/><circle cx="38" cy="104" r="6"/><circle cx="372" cy="92" r="5"/><circle cx="364" cy="98" r="6"/><circle cx="380" cy="98" r="6"/></g><g stroke="#7A1420" stroke-width="7" fill="none" stroke-linecap="square"><line x1="168" y1="80" x2="168" y2="130"/><line x1="242" y1="80" x2="242" y2="130"/><line x1="158" y1="82" x2="252" y2="82" stroke-width="9"/><line x1="163" y1="96" x2="247" y2="96" stroke-width="5"/></g></svg></div><div class="demo-body"><b>Japan</b><div class="demo-row"><span>Tokyo, Kyoto, Hakone</span><em>Open →</em></div></div></a>
-    </div>
-    <p class="demos-note">The content in the demos is sample content only, including the booking numbers.</p>
+<section class="sec">
+  <h2>Everything you need on a trip, in one place</h2>
+  <div class="fpanel"><ul class="flist"><li><b><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Day by day</b><span>A day picker, a detailed plan and a map.</span></li><li><b><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>Bookings and flights</b><span>Hotels, transfers and a countdown.</span></li><li><b><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l4 4-4 4"/><path d="M21 7H7"/><path d="M7 13l-4 4 4 4"/><path d="M3 17h14"/></svg>Currency conversion</b><span>Even for a trip through two countries.</span></li><li><b><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>Translation with read-aloud</b><span>Type or photograph text, and hear it in the local language.</span></li><li><b><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15a4 4 0 0 1 0-8 5 5 0 0 1 9.6-1A4 4 0 0 1 17 15H6z"/><path d="M8 18v2M12 18v2M16 18v2"/></svg>Weather</b><span>For every city on the route.</span></li><li><b><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Packing list</b><span>Tick items off and add your own.</span></li><li><b><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>Emergency numbers</b><span>Police, ambulance, embassy and insurance.</span></li><li><b><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>Documents and confirmations</b><span>Tickets and insurance, available on the phone.</span></li></ul></div>
+</section>
+
+<section class="sec" id="demos">
+  <div class="sec-head">
+    <h2>Live demos</h2>
+    <p>Open any one, tap around and try it. The demos open in English, and each destination gets its own colors and illustration.</p>
+  </div>
+  <div class="demo-grid">
+    <a class="demo dtile g-th" style="--cd:#0F4A38" href="/thailand/?lang=en" aria-label="Thailand: Bangkok, Chiang Mai, Koh Samui. Open the demo"><div class="art" aria-hidden="true"><div class="stamp">ไทย</div><div class="land"><svg viewBox="0 0 400 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="205" cy="50" r="28" fill="#1F7A5C" opacity="1"></circle><polygon points="0,130 70,60 130,90 190,50 250,90 310,55 400,80 400,130" fill="#9BC08A"></polygon><polygon points="0,130 60,90 130,108 190,80 250,108 320,85 400,102 400,130" fill="#5E9A5C"></polygon><g stroke="#2E5C3E" stroke-width="4" stroke-linecap="round" fill="none"><line x1="28" y1="130" x2="28" y2="104"></line><path d="M28 104 q-14,-8 -20,-2"></path><path d="M28 104 q14,-8 20,-2"></path><path d="M28 104 q-10,-14 -4,-20"></path><path d="M28 104 q10,-14 4,-20"></path><line x1="374" y1="130" x2="374" y2="98"></line><path d="M374 98 q-14,-8 -20,-2"></path><path d="M374 98 q14,-8 20,-2"></path><path d="M374 98 q-10,-14 -4,-20"></path><path d="M374 98 q10,-14 4,-20"></path></g><g fill="#0F4A38"><rect x="200" y="58" width="10" height="18" rx="2"></rect><path d="M175 90 Q205 55 235 90 L235 100 Q205 108 175 100 Z"></path><rect x="165" y="100" width="80" height="12" rx="3"></rect><rect x="152" y="112" width="106" height="18" rx="3"></rect></g></svg></div></div><div class="info"><div><b>Thailand</b><span>Bangkok, Chiang Mai, Koh Samui</span></div><div class="open" aria-hidden="true">Open <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></div></a><a class="demo dtile g-it" style="--cd:#123F60" href="/italy/?lang=en" aria-label="Italy: Rome, Florence, Tuscany. Open the demo"><div class="art" aria-hidden="true"><div class="stamp">IT</div><div class="land"><svg viewBox="0 0 400 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="205" cy="52" r="28" fill="#1F6FA8" opacity="1"></circle><polygon points="0,130 70,70 130,95 190,60 250,95 310,68 400,88 400,130" fill="#8FA07A"></polygon><polygon points="0,130 60,95 130,112 190,85 250,112 320,90 400,108 400,130" fill="#5F7A45"></polygon><g fill="#3B4A2A"><path d="M26 130 C19 98 19 66 26 46 C33 66 33 98 26 130 Z"></path><path d="M370 130 C364 104 364 78 370 62 C376 78 376 104 370 130 Z"></path></g><g fill="#123F60"><rect x="190" y="64" width="30" height="50"></rect><polygon points="184,64 205,42 226,64"></polygon><rect x="200" y="80" width="10" height="16" fill="#5CA8DB"></rect></g></svg></div></div><div class="info"><div><b>Italy</b><span>Rome, Florence, Tuscany</span></div><div class="open" aria-hidden="true">Open <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></div></a><a class="demo dtile g-jp" style="--cd:#7A1420" href="/japan/?lang=en" aria-label="Japan: Tokyo, Kyoto, Hakone. Open the demo"><div class="art" aria-hidden="true"><div class="stamp">日本</div><div class="land"><svg viewBox="0 0 400 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="205" cy="55" r="30" fill="#D6293F" opacity="1"></circle><polygon points="0,130 70,55 120,90 170,40 230,90 290,50 340,85 400,60 400,130" fill="#8FA07A"></polygon><polygon points="0,130 60,85 130,105 190,70 250,105 320,80 400,100 400,130" fill="#5F7A45"></polygon><g fill="#4A5C36"><circle cx="30" cy="98" r="5"></circle><circle cx="22" cy="104" r="6"></circle><circle cx="38" cy="104" r="6"></circle><circle cx="372" cy="92" r="5"></circle><circle cx="364" cy="98" r="6"></circle><circle cx="380" cy="98" r="6"></circle></g><g stroke="#7A1420" stroke-width="7" fill="none" stroke-linecap="square"><line x1="168" y1="80" x2="168" y2="130"></line><line x1="242" y1="80" x2="242" y2="130"></line><line x1="158" y1="82" x2="252" y2="82" stroke-width="9"></line><line x1="163" y1="96" x2="247" y2="96" stroke-width="5"></line></g></svg></div></div><div class="info"><div><b>Japan</b><span>Tokyo, Kyoto, Hakone</span></div><div class="open" aria-hidden="true">Open <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></div></a>
+  </div>
+  <p class="foot">The content in the demos is sample content only, including the booking numbers.</p>
+</section>
+
+<section class="sec">
+  <h2>Who it’s for</h2>
+  <div class="two">
+    <div class="card2"><h3>Families, couples and groups</h3><p class="lead">You’re organizing a trip yourselves and want everything in one place, without digging through emails and screenshots.</p></div>
+    <div class="card2"><h3>Travel agencies and trip planners</h3><p class="lead">Want to give clients a polished experience based on the itinerary you’ve already written. Write to us and we’ll talk.</p></div>
   </div>
 </section>
 
-<section>
-  <div class="wrap">
-    <h2>Who it’s for</h2>
-    <div class="aud-grid">
-      <div class="aud"><h3>Families, couples and groups</h3><p>You’re organizing a trip yourselves and want everything in one place, without digging through emails and screenshots.</p></div>
-      <div class="aud"><h3>Travel agencies and trip planners</h3><p>Want to give clients a polished experience based on the itinerary you’ve already written. Write to us and we’ll talk.</p></div>
-    </div>
-  </div>
-</section>
-
-<section style="padding-top:20px">
-  <div class="wrap">
+<section class="sec">
+  <div class="faqw">
     <h2>Frequently asked questions</h2>
     <div class="faq">
-      <details><summary>Do I need to install anything?</summary><p>No. The guide opens in a browser from a link, with no download from the app store, and you can add it to your phone’s home screen so it looks like an app.</p></details>
+      <details open><summary>Do I need to install anything?</summary><p>No. The guide opens in a browser from a link, with no download from the app store, and you can add it to your phone’s home screen so it looks like an app.</p></details>
       <details><summary>Does it work without internet?</summary><p>Mostly, yes. Open the guide once while you have a connection and tap &quot;Save for the trip&quot;. Then the days, bookings, documents, emergency numbers and packing list open on the plane and wherever there is no signal. Maps, the weather forecast, exchange rates and translation need a connection: we keep the last forecast and rate and show them with their date, as approximate. On iPhone, add the guide to your home screen so the saved copy is not deleted.</p></details>
       <details><summary>Who can see our details?</summary><p>Anyone who has the link. There is no sign-up or password, so send the link only to the people traveling with you.</p></details>
-          </div>
+    </div>
   </div>
 </section>
 
-<section id="contact" class="contact">
-  <div class="wrap">
+<section class="sec" id="contact">
+  <div class="ctap">
     <h2>Want a personal digital trip guide for your next trip?</h2>
     <p>Tell us where you’re going and when, and we’ll get back to you.</p>
-    <div class="cta-row" style="margin-top:22px">
-      <a class="btn btn-primary" id="cta-wa" href="#contact">Message us on WhatsApp</a>
-      <a class="btn btn-ghost" id="cta-mail" href="#contact">Send an email</a>
-      <a class="btn btn-ghost" id="cta-ig" href="https://www.instagram.com/pack_and_board/" target="_blank" rel="noopener"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg>Follow us on Instagram</a>
+    <div class="ctar">
+      <a class="btn" id="cta-wa" href="#contact">Message us on WhatsApp <i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></a>
+      <a class="ghost" id="cta-mail" href="#contact">Send an email</a>
+      <a class="ghost" id="cta-ig" href="https://www.instagram.com/pack_and_board/" target="_blank" rel="noopener"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg>Follow us on Instagram</a>
     </div>
     <p class="contact-note" id="contact-note"></p>
   </div>
 </section>
 </main>
 
-<footer>
-  <div class="wrap"><b>Pack &amp; Board</b> · digital trip guides built for you<br>The images and examples on this site are for demonstration. Personal details are hidden.<br>This site uses Google Analytics to measure visits anonymously. Some links to travel services are affiliate links: if you book through them we may earn a small commission, at no extra cost to you. <a href="https://www.instagram.com/pack_and_board/" target="_blank" rel="noopener">Instagram</a> · <a href="/privacy/">Privacy policy</a> · <a href="/en/accessibility/">Accessibility statement</a></div>
+<footer class="ftr">
+  <a class="brand" href="#top" aria-label="Pack &amp; Board"><svg viewBox="0 0 1100 262" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pack &amp; Board"><text x="0" y="190" font-family="Miriam Libre,serif" font-weight="700" font-size="150" letter-spacing="-3" style="fill:#17352A">Pack</text><g transform="translate(374 14) scale(1.9)"><text x="48" y="100" text-anchor="middle" font-family="Miriam Libre,serif" font-weight="700" font-size="100" style="fill:#2F7FC8">&amp;</text><path d="M72 44 L108 26 L92 62 L85 51 Z" style="fill:#17352A"/><path d="M85 51 L108 26" style="stroke:#F7F2E8" stroke-width="2.6" stroke-linecap="round" fill="none"/></g><text x="625" y="190" font-family="Miriam Libre,serif" font-weight="700" font-size="150" letter-spacing="-3" style="fill:#17352A">Board</text></svg></a>
+  <p>Digital trip guides built for you<br>The images and examples on this site are for demonstration. Personal details are hidden.<br>This site uses Google Analytics to measure visits anonymously. Some links to travel services are affiliate links: if you book through them we may earn a small commission, at no extra cost to you.</p>
+  <p><a href="https://www.instagram.com/pack_and_board/" target="_blank" rel="noopener">Instagram</a> · <a href="/privacy/">Privacy policy</a> · <a href="/en/accessibility/">Accessibility statement</a></p>
 </footer>
+</div>
 
+<script>
+/* "What's inside": one row at a time. Desktop: the screen sits beside the list. Phone: it opens under the chosen row. */
+(function(){
+  var rows=[].slice.call(document.querySelectorAll('.crow')), stage=document.getElementById('cstage'), list=document.querySelector('.clist'), wrap=document.querySelector('.cwrap');
+  if(!rows.length||!stage) return;
+  var narrow=window.matchMedia('(max-width:860px)'), still=window.matchMedia('(prefers-reduced-motion: reduce)');
+  var cur=0, timer=null, stopped=false, paused=false, seen=false;
+  function place(){ if(narrow.matches){ rows[cur].after(stage); } else if(stage.parentNode!==wrap){ wrap.appendChild(stage); } }
+  function show(k){
+    cur=k;
+    rows.forEach(function(r,i){ var on=i===k; r.classList.toggle('on',on); r.setAttribute('aria-pressed',on?'true':'false'); var im=document.getElementById(r.getAttribute('aria-controls')); if(im){ im.hidden=!on; if(on) im.removeAttribute('loading'); } });
+    place();
+  }
+  rows.forEach(function(r,i){ r.addEventListener('click',function(){ stopped=true; var y=r.getBoundingClientRect().top; show(i); if(narrow.matches){ var d=r.getBoundingClientRect().top-y; if(d) window.scrollBy(0,d); } }); });
+  function tick(){ if(stopped||paused||!seen||narrow.matches||still.matches||document.hidden) return; show((cur+1)%rows.length); }
+  wrap.addEventListener('mouseenter',function(){ paused=true; }); wrap.addEventListener('mouseleave',function(){ paused=false; });
+  wrap.addEventListener('focusin',function(){ paused=true; }); wrap.addEventListener('focusout',function(){ paused=false; });
+  if('IntersectionObserver' in window){ new IntersectionObserver(function(e){ seen=e[0].isIntersecting; },{threshold:.35}).observe(wrap); } else { seen=true; }
+  timer=setInterval(tick,4500);
+  (narrow.addEventListener?narrow.addEventListener('change',place):narrow.addListener(place));
+  show(0);
+})();
+</script>
 <script>
 /* Contact details: fill in ONE or BOTH, then the buttons work. Leave empty to show a "coming soon" note instead.
    Example: whatsapp: '972501234567' (international format, digits only), email: 'name@example.com' */
