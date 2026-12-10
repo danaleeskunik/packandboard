@@ -159,11 +159,92 @@
     for (var i = 0; i < LOCAL.length; i++) if (LOCAL[i][0].test(s)) return LOCAL[i][1].map(function (x) { var l = LBL[x[0]]; return { label: LANG === 'en' ? l[1] : LANG === 'es' ? l[2] : l[0], tel: x[1] }; });
     return [];
   }
+  /* the translator's language, by the trip's country (Dana 2026-12-10: a translator in EVERY trip, always). code = Google Translate,
+     ocr = Tesseract (photo of text), names = the language in he / en / es. A country not listed: English. */
+  var TRL = [
+    [/korea|קוריאה/i, 'ko', 'kor', ['קוריאנית', 'Korean', 'coreano']],
+    [/japan|יפן/i, 'ja', 'jpn', ['יפנית', 'Japanese', 'japonés'], true],
+    [/thailand|תאילנד/i, 'th', 'tha', ['תאית', 'Thai', 'tailandés']],
+    [/vietnam|וייטנאם|ויאטנם/i, 'vi', 'vie', ['וייטנאמית', 'Vietnamese', 'vietnamita']],
+    [/china|סין/i, 'zh-CN', 'chi_sim', ['סינית', 'Chinese', 'chino']],
+    [/argentin|ארגנטינה|chile|צ'?׳?ילה|mexico|מקסיקו|spain|ספרד|\bperu\b|colombia|קולומביה|bolivia|בוליביה|ecuador|אקוודור|uruguay|אורוגוואי|costa rica|קוסטה ריקה/i, 'es', 'spa', ['ספרדית', 'Spanish', 'español']],
+    [/brazil|ברזיל|portugal|פורטוגל/i, 'pt', 'por', ['פורטוגזית', 'Portuguese', 'portugués']],
+    [/italy|איטליה/i, 'it', 'ita', ['איטלקית', 'Italian', 'italiano']],
+    [/france|צרפת/i, 'fr', 'fra', ['צרפתית', 'French', 'francés']],
+    [/germany|גרמניה|austria|אוסטריה|switzerland|שוויץ/i, 'de', 'deu', ['גרמנית', 'German', 'alemán']],
+    [/greece|יוון|cyprus|קפריסין/i, 'el', 'ell', ['יוונית', 'Greek', 'griego']],
+    [/romania|רומניה/i, 'ro', 'ron', ['רומנית', 'Romanian', 'rumano']],
+    [/georgia|גאורגיה|גרוזיה/i, 'ka', 'kat', ['גאורגית', 'Georgian', 'georgiano']],
+    [/croatia|קרואטיה/i, 'hr', 'hrv', ['קרואטית', 'Croatian', 'croata']],
+    [/albania|אלבניה/i, 'sq', 'sqi', ['אלבנית', 'Albanian', 'albanés']],
+    [/netherlands|הולנד/i, 'nl', 'nld', ['הולנדית', 'Dutch', 'neerlandés']],
+    [/czech|צ'כיה|צ׳כיה/i, 'cs', 'ces', ['צ׳כית', 'Czech', 'checo']],
+    [/poland|פולין/i, 'pl', 'pol', ['פולנית', 'Polish', 'polaco']],
+    [/hungary|הונגריה/i, 'hu', 'hun', ['הונגרית', 'Hungarian', 'húngaro']],
+    [/slovenia|סלובניה/i, 'sl', 'slv', ['סלובנית', 'Slovenian', 'esloveno']],
+    [/bulgaria|בולגריה/i, 'bg', 'bul', ['בולגרית', 'Bulgarian', 'búlgaro']],
+    [/turkey|טורקיה/i, 'tr', 'tur', ['טורקית', 'Turkish', 'turco']],
+    [/iceland|איסלנד/i, 'is', 'isl', ['איסלנדית', 'Icelandic', 'islandés']],
+    [/norway|נורווגיה/i, 'no', 'nor', ['נורווגית', 'Norwegian', 'noruego']],
+    [/sweden|שוודיה/i, 'sv', 'swe', ['שוודית', 'Swedish', 'sueco']],
+    [/denmark|דנמרק/i, 'da', 'dan', ['דנית', 'Danish', 'danés']],
+    [/finland|פינלנד/i, 'fi', 'fin', ['פינית', 'Finnish', 'finés']],
+    [/uzbek|אוזבקיסטן/i, 'uz', 'uzb', ['אוזבקית', 'Uzbek', 'uzbeko']],
+    [/egypt|מצרים|jordan|ירדן|morocco|מרוקו/i, 'ar', 'ara', ['ערבית', 'Arabic', 'árabe']],
+    [/india|הודו/i, 'hi', 'hin', ['הינדית', 'Hindi', 'hindi']],
+    [/tanzania|טנזניה|kenya/i, 'sw', 'swa', ['סווהילית', 'Swahili', 'suajili']],
+    [/indonesia|אינדונזיה|bali|באלי/i, 'id', 'ind', ['אינדונזית', 'Indonesian', 'indonesio']],
+    [/russia|רוסיה/i, 'ru', 'rus', ['רוסית', 'Russian', 'ruso']]
+  ];
+  var TR_EN = [null, 'en', 'eng', ['אנגלית', 'English', 'inglés']];
+  function trLang(trip) {
+    var s = ((trip.destination && trip.destination.country) || '') + ' ' + (trip.title || '');
+    for (var i = 0; i < TRL.length; i++) if (TRL[i][0].test(s)) return TRL[i];
+    return TR_EN;
+  }
+  /* the translator's words: Hebrew to the destination's language (the Hebrew page; the es-en page keeps the translator hidden) */
+  function trFields(r) {
+    var n = r[3], li = LANG === 'en' ? 1 : LANG === 'es' ? 2 : 0, home = ['עברית', 'Hebrew', 'hebreo'][li], dst = n[li];
+    if (li === 0) return { translateLabel: 'מתרגם עברית-' + dst, translateDirHeSrc: 'עברית ← ' + dst, translateDirSrcHe: dst + ' ← עברית', translateInputPlaceholderKo: 'הקלידו טקסט, או צלמו כל טקסט ב' + dst + ' למטה' };
+    if (li === 1) return { translateLabel: home + '-' + dst + ' Translator', translateDirHeSrc: home + ' → ' + dst, translateDirSrcHe: dst + ' → ' + home, translateInputPlaceholderKo: 'Type text, or photograph any ' + dst + ' text below' };
+    return { translateLabel: 'Traductor ' + home + '-' + dst, translateDirHeSrc: home + ' → ' + dst, translateDirSrcHe: dst + ' → ' + home, translateInputPlaceholderKo: 'Escribe un texto, o fotografía un texto en ' + dst };
+  }
+  /* Pack & Board's own packing list and tips, for a trip whose partner sent none (Dana 2026-12-10: ours to give, never dependent on the partner) */
+  var DEF_PACK = {
+    he: [['מסמכים וכסף', ['דרכון בתוקף לשישה חודשים לפחות', 'ביטוח נסיעות', 'צילום של הדרכון בטלפון', 'כרטיס אשראי ומעט מזומן במטבע המקומי']],
+      ['אלקטרוניקה', ['מתאם לשקע החשמל המקומי', 'מטען נייד', 'כבלים ומטענים', 'eSIM או חבילת גלישה לחו"ל', 'אוזניות']],
+      ['בגדים וציוד', ['נעלי הליכה נוחות', 'שכבה חמה לערב', 'מעיל גשם קל או מטרייה', 'כובע וקרם הגנה', 'בקבוק מים רב פעמי', 'תיק יום קטן', 'תרופות אישיות ומרשמים']]],
+    en: [['Documents and money', ['Passport valid for at least six months', 'Travel insurance', 'A photo of your passport on your phone', 'A credit card and a little local cash']],
+      ['Electronics', ['Adapter for the local power socket', 'Power bank', 'Cables and chargers', 'eSIM or a roaming plan', 'Headphones']],
+      ['Clothes and gear', ['Comfortable walking shoes', 'A warm layer for the evening', 'A light rain jacket or umbrella', 'Hat and sunscreen', 'Reusable water bottle', 'Small day bag', 'Personal medication and prescriptions']]],
+    es: [['Documentos y dinero', ['Pasaporte válido por al menos seis meses', 'Seguro de viaje', 'Una foto del pasaporte en el móvil', 'Una tarjeta de crédito y algo de efectivo local']],
+      ['Electrónica', ['Adaptador para el enchufe local', 'Batería externa', 'Cables y cargadores', 'eSIM o un plan de datos en el extranjero', 'Auriculares']],
+      ['Ropa y equipo', ['Calzado cómodo para caminar', 'Una capa de abrigo para la noche', 'Chubasquero ligero o paraguas', 'Gorra y protector solar', 'Botella de agua reutilizable', 'Mochila pequeña', 'Medicamentos personales y recetas']]] };
+  var DEF_TIPS = {
+    he: [['לפני הטיסה', 'כדאי לפתוח את המדריך פעם אחת עם אינטרנט. אחרי זה המידע זמין גם בלי קליטה.'],
+      ['גלישה בחו"ל', 'eSIM או חבילת גלישה מהספק שלכם חוסכים חיפוש של Wi-Fi בדרך.'],
+      ['כסף', 'כדאי להודיע לחברת האשראי על הנסיעה, ולשמור מעט מזומן במטבע המקומי לקניות קטנות.'],
+      ['מסמכים', 'צלמו את הדרכון ואת פוליסת הביטוח, ושמרו עותק בטלפון.'],
+      ['עם הקבוצה', 'שמרו את הטלפון של מדריך הקבוצה, והגיעו בזמן לנקודות המפגש.']],
+    en: [['Before the flight', 'Open the guide once with internet. After that it works without reception too.'],
+      ['Data abroad', 'An eSIM or a roaming plan saves looking for Wi-Fi on the way.'],
+      ['Money', 'Tell your card company about the trip, and keep a little local cash for small purchases.'],
+      ['Documents', 'Take a photo of your passport and insurance policy, and keep a copy on your phone.'],
+      ['With the group', 'Save the tour leader\'s phone number, and be on time at the meeting points.']],
+    es: [['Antes del vuelo', 'Abre la guía una vez con internet. Después funciona también sin cobertura.'],
+      ['Datos en el extranjero', 'Una eSIM o un plan de datos evita buscar Wi-Fi por el camino.'],
+      ['Dinero', 'Avisa a tu tarjeta del viaje y lleva algo de efectivo local para compras pequeñas.'],
+      ['Documentos', 'Haz una foto del pasaporte y del seguro, y guarda una copia en el móvil.'],
+      ['Con el grupo', 'Guarda el teléfono del guía y llega a tiempo a los puntos de encuentro.']] };
   /* an empty section still replaces the base app's content (a comment is enough), so no Japan text is left in an API trip */
   function nz(h) { return h || '<!-- none -->'; }
   function buildOne(trip, brand, sharedTheme) {
     LANG = L[trip.language] ? trip.language : 'he';
     ['transit', 'food', 'checklist', 'apps', 'tips', 'packing', 'emergency', 'bookings', 'flights'].forEach(function (k) { if (!Array.isArray(trip[k])) trip[k] = []; });
+    var PL = LANG === 'en' ? 'en' : LANG === 'es' ? 'es' : 'he';
+    if (!trip.packing.length) trip.packing = DEF_PACK[PL].map(function (g) { return { group: g[0], items: g[1].slice() }; });   /* ours when the partner sent none */
+    if (!trip.tips.length) trip.tips = DEF_TIPS[PL].map(function (t) { return { title: t[0], text: t[1] }; });
+    var TR = trLang(trip);
     var th = sharedTheme || makeTheme(pickBase(trip, brand)), cityColor = {}, order = [];
     trip.days.forEach(function (d) { var c = d.region || d.city || trip.title; if (!(c in cityColor)) { cityColor[c] = th.day[order.length % th.day.length]; order.push(c); } });
     var cities = (trip.destination && trip.destination.cities) || [], coords = {}, wxPairs = [];
@@ -193,10 +274,11 @@
       restaurantsHtml: nz(trip.food.map(function (g, i) { return foodGroup(g, th.day[i % th.day.length]); }).join('')),
       attractionsHtml: nz(trip.checklist.map(function (g, i) { return checkGroup(g, i); }).join('')),
     };
+    Object.assign(tripObj, trFields(TR));
     var dest = { name: trip.title, stamp: ((trip.destination && trip.destination.country) || '').slice(0, 3).toUpperCase(), navy900: th.navy900, navy800: th.navy800, navy700: th.navy700, currency: currency(trip.currency),
       tiles: th.tiles, heroWatermark: WATERMARK, blue600: th.blue600, blue100: th.blue100, surfaceCanvas: th.surfaceCanvas, surfaceCard: th.surfaceCard, surfaceSunken: th.surfaceSunken, surfaceMuted: th.surfaceMuted,
       borderCard: th.borderCard, borderHair: th.borderHair, illustrationBg1: th.illustrationBg1, illustrationBg2: th.illustrationBg2, illustration: ILLUSTRATION };
-    return { hideTiles: trip.hide_tiles || [], dest: dest, trip: tripObj, dayCities: dayCities, coords: coords, theme: th, brand: brand, hasWeather: wxPairs.length > 0, hasPacking: trip.packing.length > 0, hasTips: trip.tips.length > 0, hasEmergency: trip.emergency.length > 0 };
+    return { translate: { code: TR[1], tesseract: TR[2], romanize: !!TR[4] }, hideTiles: trip.hide_tiles || [], dest: dest, trip: tripObj, dayCities: dayCities, coords: coords, theme: th, brand: brand, hasWeather: wxPairs.length > 0, hasPacking: trip.packing.length > 0, hasTips: trip.tips.length > 0, hasEmergency: trip.emergency.length > 0 };
   }
 
   root.PAB_RENDER = { build: build, makeTheme: makeTheme, contrast: contrast, esc: esc, bold: bold, currency: currency };
@@ -209,6 +291,16 @@
   if(!m) return stop("הקישור לא שלם. פתחו אותו שוב מההודעה שקיבלתם, כולל כל מה שאחרי הסימן #.");
   var x=new XMLHttpRequest(); x.open('GET',API+'/v1/public/trips/'+m[1],false); x.setRequestHeader('Authorization','Bearer '+m[2]);
   try{ x.send(); }catch(e){ return stop("אין חיבור לשרת. נסו שוב כשיש חיבור."); }
+  if(x.status===410){   /* the trip ended and its data was deleted: the end card, and this trip's saved copy goes (other trips' stay) */
+    window.__PAB_STOP=true; try{ document.title="הטיול הסתיים"; }catch(e){}
+    document.write('<div style="visibility:visible;position:fixed;inset:0;z-index:99999;background:#F7F2E8;color:#1F2A24;font:400 16px/1.6 Heebo,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:40px 16px;text-align:center;overflow:auto"><div style="width:100%;max-width:400px;background:#fff;border:1px solid #E2D9C4;border-radius:20px;padding:32px 24px 24px">'+"<svg viewBox=\"0 0 160 80\" aria-hidden=\"true\" style=\"width:160px;height:80px;display:block;margin:0 auto 14px\"><circle cx=\"80\" cy=\"58\" r=\"24\" fill=\"#EBCB6B\"/><path d=\"M0 80 C30 52 58 52 86 70 C108 56 134 54 160 66 V80 Z\" fill=\"#8FA07A\"/><path d=\"M0 80 C40 64 92 64 160 80 Z\" fill=\"#5F7A45\"/><path d=\"M22 74 C52 66 88 70 122 64\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-dasharray=\"1 6\"/><circle cx=\"124\" cy=\"63.5\" r=\"3.5\" fill=\"#FFFFFF\"/></svg>"+"<div lang=\"he\" dir=\"rtl\"><h1 style=\"margin:6px 0 10px;font:700 24px/1.3 'Miriam Libre',Heebo,system-ui,sans-serif;color:#1F2A24\">הטיול הסתיים</h1><p style=\"margin:0 0 10px;color:#4B5A51\">הקישור הזה כבר לא פעיל. כל המידע והמסמכים של הטיול נמחקו, כדי לשמור על הפרטיות שלכם.</p><p style=\"margin:0;font-size:14px;color:#5F6B63\">צריכים משהו מהטיול? אפשר לפנות למי ששלח לכם את הקישור.</p></div>"+'</div></div>');
+    var id=m[1];
+    try{ caches.keys().then(function(ks){ ks.forEach(function(k){ if(k.indexOf('pab-off:')!==0) return; caches.open(k).then(function(c){ c.keys().then(function(rs){ rs.forEach(function(r){ if(r.url.indexOf('/v1/public/trips/'+id)>-1) c.delete(r); }); }); }); }); }); }catch(e){}
+    try{ for(var i=localStorage.length-1;i>=0;i--){ var lk=localStorage.key(i); if(lk&&new RegExp('(^|[^a-z0-9])'+id+'([^a-z0-9]|$)').test(lk)) localStorage.removeItem(lk); } }catch(e){}
+    window.stop();
+    try{ var fl=document.createElement('link'); fl.rel='stylesheet'; fl.href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Miriam+Libre:wght@700&display=swap"; (document.head||document.documentElement).appendChild(fl); }catch(e){}
+    return;
+  }
   if(x.status!==200) return stop(x.status===404?"הטיול לא נמצא, או שעוד לא אושר לפרסום.":"לא הצלחנו לטעון את הטיול. נסו שוב בעוד רגע.");
   var d; try{ d=JSON.parse(x.responseText); window.__PAB=PAB_RENDER.build(d.trip,d.brand); window.__PAB.firstLang=d.trip.language; window.PAB_WAZE=d.trip.waze===true; window.__PAB.hasProgram=!!d.trip.program;
     window.__PAB.docs=Array.isArray(d.documents)?d.documents:[]; window.__PAB.docBase=API+'/v1/public/trips/'+m[1]+'/documents/'; window.__PAB.rk=m[2];
@@ -549,7 +641,7 @@
 .scroll-fade-start{left:0;background:linear-gradient(to right, var(--surface-card), transparent)}
 .scroll-fade-end{right:0;background:linear-gradient(to left, var(--surface-card), transparent)}
 </style>
-<style>html:not(.pab-has-docs) button[onclick*="'documents'"],button[onclick*="'translate'"]{display:none !important}html.pab-has-docs #doc-input,html.pab-has-docs #doc-input+button{display:none !important}.dest-stamp.geo-stamp{width:auto;height:auto;top:14px;left:16px;border-radius:12px;padding:6px 12px;background:#fff;border:0;box-shadow:0 3px 12px rgba(0,0,0,.18)}.dest-stamp.geo-stamp::before{display:none}.dest-stamp.geo-stamp img{height:38px;width:auto;max-width:200px;display:block}[data-i18n="eyebrow"]{margin-top:30px}.dest-stamp.geo-stamp.dk{padding:0;background:none;box-shadow:none;border-radius:0}.dest-stamp.geo-stamp.dk img{height:34px;max-width:150px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}</style>
+<style>html:not(.pab-has-docs) button[onclick*="'documents'"]{display:none !important}div:has(>[data-i18n="emergencyTodoText"]){display:none !important}html.pab-has-docs #doc-input,html.pab-has-docs #doc-input+button{display:none !important}.dest-stamp.geo-stamp{width:auto;height:auto;top:14px;left:16px;border-radius:12px;padding:6px 12px;background:#fff;border:0;box-shadow:0 3px 12px rgba(0,0,0,.18)}.dest-stamp.geo-stamp::before{display:none}.dest-stamp.geo-stamp img{height:38px;width:auto;max-width:200px;display:block}[data-i18n="eyebrow"]{margin-top:30px}.dest-stamp.geo-stamp.dk{padding:0;background:none;box-shadow:none;border-radius:0}.dest-stamp.geo-stamp.dk img{height:34px;max-width:150px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}</style>
 </head>
 <body>
 
@@ -1519,6 +1611,7 @@ function applyTripDemo(key){
   setHtml('emergency-grid', trField(t,'emergencyHtml'));
   setHtml('restaurants-list', trField(t,'restaurantsHtml'));
   setHtml('attractions-list', trField(t,'attractionsHtml'));
+  if(typeof restorePack === 'function') restorePack();   /* the trip's own list was just written: bring its ticks back */
   if(typeof restoreAttr === 'function') restoreAttr();
   if(typeof renderBudget === 'function') renderBudget();
   /* these 3 home tiles default to display:none in the static markup (see
@@ -2092,7 +2185,7 @@ function showHome(){
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
-var PACK_KEY=tripStorageKey('packing');
+var PACK_KEY='packandboard.packing.'+((window.__PAB&&window.__PAB.tid)||'api');
 function savePack(){
   var o={};
   [].forEach.call(document.querySelectorAll('[data-pack]'),function(el){if(el.checked)o[el.getAttribute('data-pack')]=1;});
@@ -2107,11 +2200,12 @@ function resetPack(){
   saveCustomPackArr(customArr);
   renderCustomPack();
 }
-(function(){
+function restorePack(){
   var s={};
   try{s=JSON.parse(localStorage.getItem(PACK_KEY)||'{}');}catch(e){}
   [].forEach.call(document.querySelectorAll('[data-pack]'),function(el){el.checked=!!s[el.getAttribute('data-pack')];});
-})();
+}
+restorePack();
 
 var ATTR_KEY=tripStorageKey('attractions');
 function saveAttr(){
@@ -2200,13 +2294,13 @@ function renderBudget(){
   if(targetInput && document.activeElement !== targetInput) targetInput.value = loadBudgetTarget();
 }
 
-var PACK_CUSTOM_KEY=tripStorageKey('packing.custom');
+var PACK_CUSTOM_KEY='packandboard.packing.custom.'+((window.__PAB&&window.__PAB.tid)||'api');
 function loadCustomPack(){
   try{return JSON.parse(localStorage.getItem(PACK_CUSTOM_KEY)||'[]');}catch(e){return [];}
 }
 function saveCustomPackArr(arr){
   try{localStorage.setItem(PACK_CUSTOM_KEY,JSON.stringify(arr));}catch(e){}
-  sbUpsertTripData({packing_custom:arr});
+  /* API trip: the added items stay on this phone */
 }
 function renderCustomPack(){
   var arr=loadCustomPack();
@@ -2624,7 +2718,7 @@ function hydrateFromSupabase(){
         try{localStorage.setItem(PACK_KEY, JSON.stringify(row.packing_checked));}catch(e){}
         [].forEach.call(document.querySelectorAll('[data-pack]'),function(el){el.checked=!!row.packing_checked[el.getAttribute('data-pack')];});
       }
-      if(row.packing_custom){
+      if(row.packing_custom && false){
         try{localStorage.setItem(PACK_CUSTOM_KEY, JSON.stringify(row.packing_custom));}catch(e){}
         renderCustomPack();
       }
@@ -2638,7 +2732,7 @@ function hydrateFromSupabase(){
   loadDocsFromSupabase();
 }
 
-var TRANSLATE_LANG = {japan:{code:'ja',tesseract:'jpn',romanize:true}, 'api':{code:'en',tesseract:'eng',romanize:false}};
+var TRANSLATE_LANG = {japan:{code:'ja',tesseract:'jpn',romanize:true}, 'api':(window.__PAB&&window.__PAB.translate)||{code:'en',tesseract:'eng',romanize:false}};
 function currentTranslateLang(){ return TRANSLATE_LANG[CURRENT_DESTINATION] || TRANSLATE_LANG.japan; }
 var translateDirection='he-ja';
 function paintTranslateDirButtons(){
@@ -2990,7 +3084,7 @@ hydrateFromSupabase();
     if(d==='api'){ var r=(window.__PAB&&window.__PAB.raw)||{}, c=((r.destination&&r.destination.country)||'')+' '+(r.title||''), M=[[/korea|קוריאה/i,'korea'],[/japan|יפן/i,'japan'],[/thailand|תאילנד/i,'thailand'],[/ital|איטליה/i,'italy'],[/france|צרפת/i,'france'],[/united kingdom|england|london|אנגליה|בריטניה|לונדון/i,'uk'],[/albania|אלבניה/i,'albania'],[/portugal|פורטוגל/i,'portugal'],[/tanzania|טנזניה/i,'tanzania'],[/vietnam|וייטנאם/i,'vietnam'],[/argentin|ארגנטינה/i,'argentina'],[/chile|צ'?׳?ילה/i,'chile'],[/brazil|ברזיל/i,'brazil']], out=[];
       M.forEach(function(x){ if(x[0].test(c)) out.push(x[1]); }); return out; }
     if(/^japan/.test(d)) return ['japan']; if(/^thailand/.test(d)) return ['thailand']; if(/^(italy|milano)/.test(d)) return ['italy'];
-    if(/^korea/.test(d)) return ['korea']; if(/^normandy/.test(d)) return ['france']; if(/^paris-london/.test(d)) return ['france','uk'];
+    if(/^korea/.test(d)) return ['korea']; if(/^normandy|^avishag-paris/.test(d)) return ['france']; if(/^paris-london/.test(d)) return ['france','uk'];
     if(/^albania/.test(d)) return ['albania']; if(/^portugal/.test(d)) return ['portugal']; if(/^geo-tanzania|^aw-tanzania/.test(d)) return ['tanzania']; if(/^geo-vietnam/.test(d)) return ['vietnam']; if(/^pegasus-southamerica/.test(d)) return ['argentina','chile','brazil']; if(/^neta-usa-west/.test(d)) return ['usawest']; return [];
   }
   function digits(s){ return String(s||'').replace(/\D/g,''); }
@@ -3018,6 +3112,12 @@ hydrateFromSupabase();
   /* 6. the home buttons never touch the screen edge: older demo pages lack the side padding the Japan master keeps around them (Dana, 2026-11-04) */
   (function(){ var nav=document.querySelector('.home-nav'); if(!nav) return; var p=nav.parentElement;
     if(p&&parseFloat(getComputedStyle(p).paddingLeft)<8) nav.style.padding='0 clamp(14px,4vw,24px)'; })();
+  /* 7. packing list: pages built before 2026-12-02 restored the saved ticks before the trip's own list replaced Japan's, so after a reload nothing was
+     ticked and the next tick overwrote the saved list. Runs right after the page's own script, before the server row arrives (the row still wins). */
+  if(typeof PACK_KEY!=='undefined'){
+    var pk={}; try{ pk=JSON.parse(localStorage.getItem(PACK_KEY)||'{}')||{}; }catch(_){}
+    [].forEach.call(document.querySelectorAll('[data-pack]'),function(el){ el.checked=!!pk[el.getAttribute('data-pack')]; });
+  }
   var ss=window.showScreen;
   if(typeof ss==='function') window.showScreen=function(name){ var r=ss.apply(this,arguments); if(name==='emergency') addEmergency(); return r; };
 })();
@@ -3150,6 +3250,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
   function even(){ var nav=document.querySelector('.home-nav'); if(!nav) return;
     var tiles=[].slice.call(nav.querySelectorAll('.home-tile')); tiles.forEach(function(b){ b.classList.remove('pab-wide'); });
     var small=tiles.filter(function(b){ var c=getComputedStyle(b); return c.display!=='none' && c.gridColumn.replace(/\s/g,'')!=='1/-1'; });
+    /* odd: a converter hidden only to keep the count even comes back first (the translator tile, 2026-12-10, made Nomad's and ZocoCamino's count odd) */
+    if(small.length%2 && !document.documentElement.hasAttribute('data-pab-conv')){ var cv=tiles.filter(function(b){ return (b.getAttribute('onclick')||'').indexOf("showScreen('converter')")>-1 && b.style.display==='none'; })[0];
+      var cur=window.__PAB&&window.__PAB.dest&&window.__PAB.dest.currency; if(cv && cur && cur.code && cur.code!=='ILS'){ cv.style.removeProperty('display'); document.documentElement.setAttribute('data-pab-conv',''); return even(); } }
     if(small.length%2) small[small.length-1].classList.add('pab-wide'); }
   var st=document.createElement('style'); st.textContent='.home-nav .home-tile.pab-wide{grid-column:1 / -1}'; document.head.appendChild(st);
   even(); setTimeout(even,300);
@@ -3952,7 +4055,8 @@ body.pab-gs-open{overflow:hidden}
     var off=(navigator.onLine===false);
     document.documentElement.classList.toggle('pab-offline',off);
     bar.hidden=!off;
-    bar.textContent=tx('אין חיבור לאינטרנט. מוצג מה ששמור במכשיר. מפות, תחזית, שערי מטבע ותרגום זמינים רק כשיש חיבור.','No internet. Showing what is saved on this device. Maps, forecast, exchange rates and translation need a connection.');
+    var own=window.PAB_OFFLINE_MSG&&window.PAB_OFFLINE_MSG[lang()];   /* a page with its own wording (the walking tour: no forecast or rates) */
+    bar.textContent=own||tx('אין חיבור לאינטרנט. מוצג מה ששמור במכשיר. מפות, תחזית, שערי מטבע ותרגום זמינים רק כשיש חיבור.','No internet. Showing what is saved on this device. Maps, forecast, exchange rates and translation need a connection.');
     st.textContent='#pab-offline-bar[hidden]{display:none}.pab-offline .day-map-box iframe{display:none}'+
       '.pab-offline .day-map-box::before{content:"'+tx('המפה זמינה כשיש חיבור. אפשר להשתמש בשם המקום שמתחת.','The map needs a connection. The place name below still works.')+'";display:block;padding:20px 16px;text-align:center;background:var(--surface-muted);color:var(--ink-6);font:var(--fw-bold) var(--text-13)/1.5 var(--font-ui)}';
   }

@@ -47,6 +47,15 @@ function staleWhileRevalidate(req) {
   });
 }
 
+/** cache first: the saved copy when there is one, else the network (and keep it) */
+function cacheFirst(req, cacheName) {
+  return caches.open(cacheName).then(function (c) {
+    return c.match(req, { ignoreSearch: true }).then(function (hit) {
+      return hit || fetch(req).then(function (res) { if (res && res.ok) c.put(req, res.clone()).catch(function () {}); return res; });
+    });
+  });
+}
+
 /** "Save for the trip" asks for a fresh copy of the page */
 self.addEventListener('message', function (e) {
   if (e.data && e.data.type === 'save-page') e.waitUntil(caches.open(PAGES).then(function (c) { return c.add(new Request(SCOPE, { cache: 'reload' })); }).catch(function () {}));
@@ -57,6 +66,13 @@ self.addEventListener('fetch', function (e) {
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
   if (req.mode === 'navigate' && url.origin === location.origin && url.href.indexOf(SCOPE) === 0) { e.respondWith(networkFirst(req, PAGES, SCOPE, 4000, 0, true)); return; }
+  // a walking tour's recordings (scripts/add_tour_audio.py): the list is network first; a recording, once played, stays on the phone (cache first).
+  // Only <folder>/audio.json and <folder>/audio/ match, so no other trip is touched. The files are encrypted; the page decrypts them.
+  if (url.origin === location.origin && url.href.indexOf(SCOPE) === 0) {
+    var rest = url.pathname.slice(new URL(SCOPE).pathname.length);
+    if (rest === 'audio.json') { e.respondWith(networkFirst(req, DATA, SCOPE + 'audio.json', 4000, 0, true)); return; }
+    if (rest.indexOf('audio/') === 0) { e.respondWith(cacheFirst(req, DATA)); return; }
+  }
   if (url.pathname.indexOf('/v1/public/trips/') === 0) { e.respondWith(networkFirst(req, DATA, req.url, 4000, MAX_DOC)); return; }   // a trip made through the API: the last copy opens without a connection
   if (url.hostname === DB_HOST) { e.respondWith(networkFirst(req, DATA, req.url, 4000, MAX_DOC)); return; }
   if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com' || (url.origin === location.origin && url.pathname.indexOf('/assets/') === 0)) { e.respondWith(staleWhileRevalidate(req)); return; }
