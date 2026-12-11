@@ -217,6 +217,7 @@ summary{cursor:pointer;font-weight:700;color:var(--brand)}
       if(good(view)){ var two=el('div',null,'two'); two.appendChild(col); var ph=el('div'); var fr=el('div',null,'phone'); var ifr=document.createElement('iframe'); ifr.src=view; ifr.title='הטיול, כמו שהמטיילים יראו אותו'; fr.appendChild(ifr); ph.appendChild(fr); ph.appendChild(el('p','ככה המטיילים יראו את הטיול','phonecap')); two.appendChild(ph); nodes.push(two); }
       else nodes.push(col);
       if(!ok && b.review_reason && b.review_reason.indexOf('set to approve')<0) nodes.push(el('div','סיבה: '+b.review_reason));
+      if(b.guide_read){ var gr=b.guide_read, gp=[]; if(gr.people) gp.push(gr.people===1?'נוסע אחד':gr.people+' נוסעים'); if(gr.suppliers) gp.push(gr.suppliers===1?'ספק אחד':gr.suppliers+' ספקים'); if(gr.hotels) gp.push(gr.hotels===1?'מלון אחד':gr.hotels+' מלונות'); if(gr.day_notes) gp.push(gr.day_notes===1?'הערות ליום אחד':'הערות ל-'+gr.day_notes+' ימים'); if(gp.length) nodes.push(el('div','למסך המדריך נקראו: '+gp.join(', ')+'. רק קישור המדריך מציג אותם.')); }
       if(b.notes && b.notes.length){ nodes.push(el('div','מה שלא היה ברור בקריאה:')); nodes.push(list(b.notes)); }
       if(b.warnings && b.warnings.length){ nodes.push(el('div','אזהרות:')); nodes.push(list(b.warnings)); }
       nodes.push(el('div','מזהה הטיול: '+b.trip_id)); show('ok',nodes);
