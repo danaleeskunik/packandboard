@@ -73,6 +73,9 @@ self.addEventListener('fetch', function (e) {
     if (rest === 'audio.json') { e.respondWith(networkFirst(req, DATA, SCOPE + 'audio.json', 4000, 0, true)); return; }
     if (rest.indexOf('audio/') === 0) { e.respondWith(cacheFirst(req, DATA)); return; }
   }
+  // personal tickets (2026-12-11) are never cached here: the answer depends on headers (the guide's token, the ticket's secret), not only on
+  // the URL. The trip page keeps a saved ticket itself, one cache entry per ticket.
+  if (/^\/v1\/public\/trips\/[^/]+\/tickets?(\/|$)/.test(url.pathname)) return;
   if (url.pathname.indexOf('/v1/public/trips/') === 0) { e.respondWith(networkFirst(req, DATA, req.url, 4000, MAX_DOC)); return; }   // a trip made through the API: the last copy opens without a connection
   if (url.hostname === DB_HOST) { e.respondWith(networkFirst(req, DATA, req.url, 4000, MAX_DOC)); return; }
   if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com' || (url.origin === location.origin && url.pathname.indexOf('/assets/') === 0)) { e.respondWith(staleWhileRevalidate(req)); return; }
