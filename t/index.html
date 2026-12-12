@@ -3737,7 +3737,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
   }
   var BELL='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
   function appName(){ var t=''; try{ t=(P.raw&&P.raw.title)||document.title.split(' · ')[0]; }catch(e){} return t||'Pack & Board'; }
+  /* inside the Pack & Board phone app (Capacitor shell, the same test as add_app_shell.py) the app asks iOS itself: no row at all */
+  function inApp(){ var C=window.Capacitor; return !!(C&&(C.nativePromise||(C.isNativePlatform&&C.isNativePlatform()))); }
   function pushRow(where){
+    if(inApp()) return '';
     var st=pushState();
     if(st==='none') return (GUIDE&&where==='list')?'<p class="pm-note pm-push-none">'+tx('בטלפון הזה אין תמיכה בהתראות.','This phone doesn\'t support notifications.','Este teléfono no admite avisos.')+'</p>':'';
     if(st==='on'&&where==='chat') return '';
