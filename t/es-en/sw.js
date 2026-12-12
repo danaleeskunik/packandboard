@@ -83,24 +83,37 @@ self.addEventListener('fetch', function (e) {
 
 // pab-push
 var PUSH_API = 'https://pab-push.dana-lees.workers.dev';
+/* API trips (/t/, 2026-12-12): the message says its own direction and language (m.dir, m.lang), carries ?open=<screen>&tid=<trip id>,
+   and the phone shows a number on the app icon (setAppBadge). The page keeps its own address (with the key after #) in the cache
+   'pab-t-link' under /__pab_t/<tid>, so a tap opens the trip itself; the key never travels in the notification. Regular trips: as before. */
 self.addEventListener('push', function(e){
   e.waitUntil((async function(){
-    var title = 'עדכון על הטיול', body = 'נפתח עדכון חדש באפליקציה.', url = './';
+    var title = 'עדכון על הטיול', body = 'נפתח עדכון חדש באפליקציה.', url = './', dir = 'rtl', lang = 'he';
     try{
       var sub = await self.registration.pushManager.getSubscription();
       if(sub){
         var r = await fetch(PUSH_API + '/msg', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({endpoint: sub.endpoint})});
-        if(r.ok){ var m = await r.json(); title = m.title || title; body = m.body || body; if(m.url) url = m.url; }
+        if(r.ok){ var m = await r.json(); title = m.title || title; body = m.body || body; if(m.url) url = m.url; if(m.dir === 'ltr') dir = 'ltr'; if(m.lang) lang = m.lang; }
       }
     }catch(err){}
-    await self.registration.showNotification(title, {body: body, icon: '/assets/icon-192.png', badge: '/assets/icon-192.png', dir: 'rtl', lang: 'he', data: {url: url}});
+    if(/[?&]tid=/.test(url)){ try{ var n = (await self.registration.getNotifications()).length + 1; if(self.navigator.setAppBadge) await self.navigator.setAppBadge(n); }catch(err){} }
+    await self.registration.showNotification(title, {body: body, icon: '/assets/icon-192.png', badge: '/assets/icon-192.png', dir: dir, lang: lang, data: {url: url}});
   })());
 });
 self.addEventListener('notificationclick', function(e){
   e.notification.close();
-  var target = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
-  e.waitUntil(self.clients.matchAll({type:'window', includeUncontrolled:true}).then(function(list){
-    for(var i=0;i<list.length;i++){ if(list[i].url.indexOf(self.registration.scope)===0 && 'focus' in list[i]) return list[i].focus(); }
-    return self.clients.openWindow(target);
-  }));
+  var raw = (e.notification.data && e.notification.data.url) || './';
+  e.waitUntil((async function(){
+    var target = new URL(raw, self.registration.scope), tid = target.searchParams.get('tid'), open = target.searchParams.get('open');
+    if(tid){
+      var list = await self.clients.matchAll({type:'window', includeUncontrolled:true});
+      for(var i=0;i<list.length;i++){ if(list[i].url.indexOf(self.registration.scope)===0 && list[i].url.indexOf(tid)>-1 && 'focus' in list[i]){ list[i].postMessage({pabOpen: open, c: target.searchParams.get('c') || ''}); return list[i].focus(); } }
+      try{ var c = await caches.open('pab-t-link'), r = await c.match('/__pab_t/' + tid); if(r){ var saved = new URL(await r.text(), self.registration.scope);
+        saved.searchParams.set('open', open || 'home'); if(target.searchParams.get('c')) saved.searchParams.set('c', target.searchParams.get('c')); return self.clients.openWindow(saved.href); } }catch(err){}
+      return self.clients.openWindow(self.registration.scope);
+    }
+    var all = await self.clients.matchAll({type:'window', includeUncontrolled:true});
+    for(var j=0;j<all.length;j++){ if(all[j].url.indexOf(self.registration.scope)===0 && 'focus' in all[j]) return all[j].focus(); }
+    return self.clients.openWindow(target.href);
+  })());
 });
