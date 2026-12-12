@@ -393,8 +393,8 @@
   --whatsapp-ink: #0A2E17;
 
   /* ---- Orange: tips, warnings, level 3 ---- */
-  --orange-700: #8A4A11; /* tip body copy */
-  --orange-600: #B84E14; /* tip label / icon */
+  --orange-700: #1F3366; /* tip body copy: navy, never orange or brown (pab-style; Dana 2026-12-12) */
+  --orange-600: #2E4A8C; /* tip label / icon: navy, as in every default-palette trip */
   --orange-500: #6FA8D9; /* warning, 4px callout edge */
   --orange-100: #FDEEE6; /* warning surface */
   --orange-50:  #E7F2FB; /* tip surface */
@@ -3110,8 +3110,8 @@ a[style*="text-decoration-color:var(--blue-300)"].pab-nw{white-space:nowrap}
     if(d==='api'){ var r=(window.__PAB&&window.__PAB.raw)||{}, c=((r.destination&&r.destination.country)||'')+' '+(r.title||''), M=[[/korea|קוריאה/i,'korea'],[/japan|יפן/i,'japan'],[/thailand|תאילנד/i,'thailand'],[/ital|איטליה/i,'italy'],[/france|צרפת/i,'france'],[/united kingdom|england|london|אנגליה|בריטניה|לונדון/i,'uk'],[/albania|אלבניה/i,'albania'],[/portugal|פורטוגל/i,'portugal'],[/tanzania|טנזניה/i,'tanzania'],[/vietnam|וייטנאם/i,'vietnam'],[/argentin|ארגנטינה/i,'argentina'],[/chile|צ'?׳?ילה/i,'chile'],[/brazil|ברזיל/i,'brazil']], out=[];
       M.forEach(function(x){ if(x[0].test(c)) out.push(x[1]); }); return out; }
     if(/^japan/.test(d)) return ['japan']; if(/^thailand/.test(d)) return ['thailand']; if(/^(italy|milano)/.test(d)) return ['italy'];
-    if(/^korea/.test(d)) return ['korea']; if(/^normandy|^avishag-paris/.test(d)) return ['france']; if(/^paris-london/.test(d)) return ['france','uk'];
-    if(/^albania/.test(d)) return ['albania']; if(/^portugal/.test(d)) return ['portugal']; if(/^geo-tanzania|^aw-tanzania/.test(d)) return ['tanzania']; if(/^geo-vietnam|^travelqueen-vietnam/.test(d)) return ['vietnam']; if(/^pegasus-southamerica/.test(d)) return ['argentina','chile','brazil']; if(/^neta-usa-west/.test(d)) return ['usawest']; return [];
+    if(/^korea/.test(d)) return ['korea']; if(/^normandy|^avishag-/.test(d)) return ['france']; if(/^paris-london/.test(d)) return ['france','uk'];
+    if(/^albania/.test(d)) return ['albania']; if(/^portugal/.test(d)) return ['portugal']; if(/^[a-z]+-tanzania/.test(d)) return ['tanzania']; if(/^[a-z]+-vietnam/.test(d)) return ['vietnam']; if(/^pegasus-/.test(d)) return ['argentina','chile','brazil']; if(/^neta-usa/.test(d)) return ['usawest'];   /* no full trip keys here: the demo builders refuse a master that names their trip */ return [];
   }
   function digits(s){ return String(s||'').replace(/\D/g,''); }
   /* the same text, with each phone number and each Latin run (an address) in its own <bdi dir="ltr">, so in Hebrew a "+972-…" keeps its plus
@@ -3154,7 +3154,8 @@ a[style*="text-decoration-color:var(--blue-300)"].pab-nw{white-space:nowrap}
   }
   /* 8b. the place links' underline: the trip's own accent (--blue-600, the chips' text colour) lightened toward the card to a mid-tone, contrast 2.5
      against the card (like #77ACA2 on white), so it is equally visible in every palette. When that comes out near-grey (an accent that is almost
-     black, like Avishag's Paris), the trip's own --blue-300 stays as it is. */
+     black, like Avishag's Paris), the trip's own --blue-300 stays as it is if it shows on the card (contrast 1.6 or more, Avishag's latte);
+     otherwise the computed tone is used anyway: a neutral grey is fine, a darkened cream reads tan (no brown). */
   (function(){
     function rgb(v){ var d=document.createElement('i'); d.style.color=v; document.body.appendChild(d); var c=getComputedStyle(d).color; d.remove(); var m=c.match(/[\d.]+/g); return m&&!/color\(/.test(c)?m.slice(0,3).map(Number):null; }
     function lum(c){ return c.map(function(x){ x/=255; return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4); }).reduce(function(s,x,i){ return s+x*[.2126,.7152,.0722][i]; },0); }
@@ -3165,7 +3166,11 @@ a[style*="text-decoration-color:var(--blue-300)"].pab-nw{white-space:nowrap}
       var ac=rgb(R.getPropertyValue('--blue-600').trim())||rgb(R.getPropertyValue('--navy-800').trim()); if(!ac||cr(ac,bg)<2.5) return;
       var lo=0,hi=1,m,c; for(var i=0;i<18;i++){ m=(lo+hi)/2; c=ac.map(function(x,j){ return Math.round(x*m+bg[j]*(1-m)); }); if(cr(c,bg)<2.5) lo=m; else hi=m; }
       c=ac.map(function(x,j){ return Math.round(x*hi+bg[j]*(1-hi)); });
-      if(sat(c)<0.12) return;
+      if(sat(c)<0.12){
+        /* near-grey tone: the trip's own --blue-300 if it shows on the card (1.6 or more); a near-white one (cream, mist) is not darkened, the grey tone stays */
+        var b3=rgb(R.getPropertyValue('--blue-300').trim());
+        if(b3&&cr(b3,bg)>=1.6) return;
+      }
       document.documentElement.style.setProperty('--pab-link-ul','rgb('+c.join(',')+')');
     }catch(_){}
   })();
@@ -3535,6 +3540,25 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
   paint();
   if(typeof window.addEventListener==='function') document.addEventListener('pab:lang',paint);
   document.addEventListener('pab:msgs',function(){ list=(P.msgs||[]).slice(); paint(); });   /* a message sent from the guide screen */
+  /* new messages without reopening the app (2026-12-12): an iPhone home-screen app comes back from memory without reloading, so the page
+     fetches the trip again when it is shown again, and every 60s while it is in front (never while hidden: Cloudflare quotas).
+     A failed fetch (offline) keeps the list on screen, silently. */
+  var busy=false, last=0, timer=null;
+  function refresh(){
+    if(busy||document.visibilityState==='hidden'||Date.now()-last<3000) return; busy=true; last=Date.now();
+    fetch(P.api+'/v1/public/trips/'+P.tid,{headers:{authorization:'Bearer '+P.rk},cache:'no-store'})
+      .then(function(r){ return r.ok?r.text():null; })
+      .then(function(t){ busy=false; if(!t) return; var j=JSON.parse(t); if(!j||!Array.isArray(j.messages)) return;
+        try{ localStorage.setItem('packandboard.t.trip.'+P.tid,P.rk+'\n'+t); }catch(e){}
+        if(JSON.stringify(j.messages)===JSON.stringify(P.msgs||[])) return;
+        P.msgs=j.messages; document.dispatchEvent(new CustomEvent('pab:msgs')); })
+      .catch(function(){ busy=false; });
+  }
+  function poll(){ clearInterval(timer); timer=null; if(document.visibilityState!=='hidden') timer=setInterval(refresh,60000); }
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') refresh(); poll(); });
+  window.addEventListener('pageshow',function(e){ if(e.persisted) refresh(); });
+  window.addEventListener('focus',refresh);
+  poll();
 })();
 </script>
 <style id="pab-gdl-css">

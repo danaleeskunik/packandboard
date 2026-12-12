@@ -393,8 +393,8 @@
   --whatsapp-ink: #0A2E17;
 
   /* ---- Orange: tips, warnings, level 3 ---- */
-  --orange-700: #8A4A11; /* tip body copy */
-  --orange-600: #B84E14; /* tip label / icon */
+  --orange-700: #1F3366; /* tip body copy: navy, never orange or brown (pab-style; Dana 2026-12-12) */
+  --orange-600: #2E4A8C; /* tip label / icon: navy, as in every default-palette trip */
   --orange-500: #6FA8D9; /* warning, 4px callout edge */
   --orange-100: #FDEEE6; /* warning surface */
   --orange-50:  #E7F2FB; /* tip surface */
@@ -3119,8 +3119,8 @@ a[style*="text-decoration-color:var(--blue-300)"].pab-nw{white-space:nowrap}
     if(d==='api'){ var r=(window.__PAB&&window.__PAB.raw)||{}, c=((r.destination&&r.destination.country)||'')+' '+(r.title||''), M=[[/korea|קוריאה/i,'korea'],[/japan|יפן/i,'japan'],[/thailand|תאילנד/i,'thailand'],[/ital|איטליה/i,'italy'],[/france|צרפת/i,'france'],[/united kingdom|england|london|אנגליה|בריטניה|לונדון/i,'uk'],[/albania|אלבניה/i,'albania'],[/portugal|פורטוגל/i,'portugal'],[/tanzania|טנזניה/i,'tanzania'],[/vietnam|וייטנאם/i,'vietnam'],[/argentin|ארגנטינה/i,'argentina'],[/chile|צ'?׳?ילה/i,'chile'],[/brazil|ברזיל/i,'brazil']], out=[];
       M.forEach(function(x){ if(x[0].test(c)) out.push(x[1]); }); return out; }
     if(/^japan/.test(d)) return ['japan']; if(/^thailand/.test(d)) return ['thailand']; if(/^(italy|milano)/.test(d)) return ['italy'];
-    if(/^korea/.test(d)) return ['korea']; if(/^normandy|^avishag-paris/.test(d)) return ['france']; if(/^paris-london/.test(d)) return ['france','uk'];
-    if(/^albania/.test(d)) return ['albania']; if(/^portugal/.test(d)) return ['portugal']; if(/^geo-tanzania|^aw-tanzania/.test(d)) return ['tanzania']; if(/^geo-vietnam|^travelqueen-vietnam/.test(d)) return ['vietnam']; if(/^pegasus-southamerica/.test(d)) return ['argentina','chile','brazil']; if(/^neta-usa-west/.test(d)) return ['usawest']; return [];
+    if(/^korea/.test(d)) return ['korea']; if(/^normandy|^avishag-/.test(d)) return ['france']; if(/^paris-london/.test(d)) return ['france','uk'];
+    if(/^albania/.test(d)) return ['albania']; if(/^portugal/.test(d)) return ['portugal']; if(/^[a-z]+-tanzania/.test(d)) return ['tanzania']; if(/^[a-z]+-vietnam/.test(d)) return ['vietnam']; if(/^pegasus-/.test(d)) return ['argentina','chile','brazil']; if(/^neta-usa/.test(d)) return ['usawest'];   /* no full trip keys here: the demo builders refuse a master that names their trip */ return [];
   }
   function digits(s){ return String(s||'').replace(/\D/g,''); }
   /* the same text, with each phone number and each Latin run (an address) in its own <bdi dir="ltr">, so in Hebrew a "+972-…" keeps its plus
@@ -3163,7 +3163,8 @@ a[style*="text-decoration-color:var(--blue-300)"].pab-nw{white-space:nowrap}
   }
   /* 8b. the place links' underline: the trip's own accent (--blue-600, the chips' text colour) lightened toward the card to a mid-tone, contrast 2.5
      against the card (like #77ACA2 on white), so it is equally visible in every palette. When that comes out near-grey (an accent that is almost
-     black, like Avishag's Paris), the trip's own --blue-300 stays as it is. */
+     black, like Avishag's Paris), the trip's own --blue-300 stays as it is if it shows on the card (contrast 1.6 or more, Avishag's latte);
+     otherwise the computed tone is used anyway: a neutral grey is fine, a darkened cream reads tan (no brown). */
   (function(){
     function rgb(v){ var d=document.createElement('i'); d.style.color=v; document.body.appendChild(d); var c=getComputedStyle(d).color; d.remove(); var m=c.match(/[\d.]+/g); return m&&!/color\(/.test(c)?m.slice(0,3).map(Number):null; }
     function lum(c){ return c.map(function(x){ x/=255; return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4); }).reduce(function(s,x,i){ return s+x*[.2126,.7152,.0722][i]; },0); }
@@ -3174,7 +3175,11 @@ a[style*="text-decoration-color:var(--blue-300)"].pab-nw{white-space:nowrap}
       var ac=rgb(R.getPropertyValue('--blue-600').trim())||rgb(R.getPropertyValue('--navy-800').trim()); if(!ac||cr(ac,bg)<2.5) return;
       var lo=0,hi=1,m,c; for(var i=0;i<18;i++){ m=(lo+hi)/2; c=ac.map(function(x,j){ return Math.round(x*m+bg[j]*(1-m)); }); if(cr(c,bg)<2.5) lo=m; else hi=m; }
       c=ac.map(function(x,j){ return Math.round(x*hi+bg[j]*(1-hi)); });
-      if(sat(c)<0.12) return;
+      if(sat(c)<0.12){
+        /* near-grey tone: the trip's own --blue-300 if it shows on the card (1.6 or more); a near-white one (cream, mist) is not darkened, the grey tone stays */
+        var b3=rgb(R.getPropertyValue('--blue-300').trim());
+        if(b3&&cr(b3,bg)>=1.6) return;
+      }
       document.documentElement.style.setProperty('--pab-link-ul','rgb('+c.join(',')+')');
     }catch(_){}
   })();
@@ -3544,6 +3549,25 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
   paint();
   if(typeof window.addEventListener==='function') document.addEventListener('pab:lang',paint);
   document.addEventListener('pab:msgs',function(){ list=(P.msgs||[]).slice(); paint(); });   /* a message sent from the guide screen */
+  /* new messages without reopening the app (2026-12-12): an iPhone home-screen app comes back from memory without reloading, so the page
+     fetches the trip again when it is shown again, and every 60s while it is in front (never while hidden: Cloudflare quotas).
+     A failed fetch (offline) keeps the list on screen, silently. */
+  var busy=false, last=0, timer=null;
+  function refresh(){
+    if(busy||document.visibilityState==='hidden'||Date.now()-last<3000) return; busy=true; last=Date.now();
+    fetch(P.api+'/v1/public/trips/'+P.tid,{headers:{authorization:'Bearer '+P.rk},cache:'no-store'})
+      .then(function(r){ return r.ok?r.text():null; })
+      .then(function(t){ busy=false; if(!t) return; var j=JSON.parse(t); if(!j||!Array.isArray(j.messages)) return;
+        try{ localStorage.setItem('packandboard.t.trip.'+P.tid,P.rk+'\n'+t); }catch(e){}
+        if(JSON.stringify(j.messages)===JSON.stringify(P.msgs||[])) return;
+        P.msgs=j.messages; document.dispatchEvent(new CustomEvent('pab:msgs')); })
+      .catch(function(){ busy=false; });
+  }
+  function poll(){ clearInterval(timer); timer=null; if(document.visibilityState!=='hidden') timer=setInterval(refresh,60000); }
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') refresh(); poll(); });
+  window.addEventListener('pageshow',function(e){ if(e.persisted) refresh(); });
+  window.addEventListener('focus',refresh);
+  poll();
 })();
 </script>
 <style id="pab-gdl-css">
@@ -4337,62 +4361,6 @@ body.pab-gs-open{overflow:hidden}
   })();
 })();
 </script>
-<!-- pab-a2hs --><style>
-#a2hs-banner{display:flex;align-items:center;gap:12px;background:var(--surface-card);border:1px solid var(--border-card);border-radius:16px;
-  box-shadow:0 2px 8px rgba(0,0,0,.06);padding:14px;margin:28px 0 0;font-family:var(--font-ui)}
-#a2hs-banner .a2hs-badge{flex:0 0 44px;height:44px;border-radius:12px;background:var(--blue-100);color:var(--blue-600);display:flex;align-items:center;justify-content:center}
-#a2hs-banner .a2hs-txt{flex:1;min-width:0}
-#a2hs-banner .a2hs-t{font:var(--fw-bold) var(--text-15)/1.3 var(--font-ui);color:var(--ink-1)}
-#a2hs-banner .a2hs-s{margin-top:2px;font:var(--fw-medium) var(--text-13)/1.35 var(--font-ui);color:var(--ink-6)}
-#a2hs-banner .a2hs-how{flex:0 0 auto;min-height:40px;padding:0 16px;border:none;border-radius:var(--radius-pill);background:var(--blue-600);color:#fff;
-  font:var(--fw-bold) var(--text-14)/1 var(--font-ui);cursor:pointer}
-#a2hs-sheet{position:fixed;inset:0;z-index:9999;display:none}
-#a2hs-sheet.open{display:block}
-#a2hs-sheet .a2hs-bg{position:absolute;inset:0;background:rgba(20,20,30,.45)}
-#a2hs-sheet .a2hs-panel{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:var(--surface-card);border-radius:22px 22px 0 0;
-  padding:10px 20px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.18);font-family:var(--font-ui);max-height:88vh;overflow:auto}
-#a2hs-sheet .a2hs-grab{width:40px;height:5px;border-radius:3px;background:var(--border-field);margin:0 auto 14px}
-#a2hs-sheet h3{margin:0;font:var(--type-card-title);color:var(--ink-1);text-align:center}
-#a2hs-sheet .a2hs-sub{margin:4px 0 16px;text-align:center;font:var(--fw-medium) var(--text-14)/1.4 var(--font-ui);color:var(--ink-6)}
-#a2hs-sheet .a2hs-tabs{display:flex;gap:4px;background:var(--surface-muted);border-radius:var(--radius-pill);padding:4px;margin-bottom:8px}
-#a2hs-sheet .a2hs-tabs button{flex:1;min-height:40px;border:none;border-radius:var(--radius-pill);background:transparent;color:var(--ink-6);
-  font:var(--fw-bold) var(--text-14)/1 var(--font-ui);cursor:pointer}
-#a2hs-sheet .a2hs-tabs button[aria-selected="true"]{background:var(--surface-card);color:var(--blue-600);box-shadow:0 1px 4px rgba(0,0,0,.12)}
-#a2hs-sheet .a2hs-steps{list-style:none;margin:0;padding:0}
-#a2hs-sheet .a2hs-steps li{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-bottom:1px solid var(--border-hair);
-  font:var(--fw-medium) var(--text-15-5)/1.55 var(--font-ui);color:var(--ink-2)}
-#a2hs-sheet .a2hs-steps li:last-child{border-bottom:none}
-#a2hs-sheet .a2hs-steps b{color:var(--ink-1)}
-#a2hs-sheet .a2hs-n{flex:0 0 28px;height:28px;border-radius:50%;background:var(--blue-600);color:#fff;display:flex;align-items:center;justify-content:center;
-  font:var(--fw-heavy) var(--text-14)/1 var(--font-num)}
-#a2hs-sheet .a2hs-ic{display:inline-flex;vertical-align:-4px;align-items:center;justify-content:center;width:26px;height:26px;border-radius:7px;
-  background:var(--blue-100);color:var(--blue-600)}
-#a2hs-sheet .a2hs-done{width:100%;min-height:48px;margin-top:12px;border:none;border-radius:14px;background:var(--blue-600);color:#fff;
-  font:var(--fw-bold) var(--text-16)/1 var(--font-ui);cursor:pointer}
-#a2hs-banner[hidden]{display:none !important}
-@media print{#a2hs-banner,#a2hs-sheet{display:none !important}}
-</style><div id="a2hs-banner" dir="ltr" data-noprint hidden><span class="a2hs-badge"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 8v6M9 11h6"/><path d="M11 18.5h2"/></svg></span><div class="a2hs-txt"><div class="a2hs-t"><span class="zl-es">Añádela a tu pantalla de inicio</span><span class="zl-en">Add it to your home screen</span></div><div class="a2hs-s"><span class="zl-es">Y se abre con un toque.</span><span class="zl-en">And open it with one tap.</span></div></div><button type="button" class="a2hs-how" onclick="a2hsOpen()"><span class="zl-es">¿Cómo?</span><span class="zl-en">How?</span></button></div><div id="a2hs-sheet" dir="ltr" role="dialog" aria-modal="true" aria-labelledby="a2hs-title"><div class="a2hs-bg" onclick="a2hsClose()"></div><div class="a2hs-panel"><div class="a2hs-grab"></div><h3 id="a2hs-title"><span class="zl-es">Añadir a la pantalla de inicio</span><span class="zl-en">Add to your home screen</span></h3><p class="a2hs-sub"><span class="zl-es">Una vez, y la app siempre a mano.</span><span class="zl-en">Once, and the app is always at hand.</span></p><div class="a2hs-tabs" role="tablist"><button type="button" role="tab" data-os="ios" onclick="a2hsTab('ios')">iPhone</button><button type="button" role="tab" data-os="android" onclick="a2hsTab('android')">Android</button></div><div data-os-panel="ios"><ol class="a2hs-steps"><li><span class="a2hs-n">1</span><span><span class="zl-es">Abre el enlace en <b>Safari</b>.</span><span class="zl-en">Open the link in <b>Safari</b>.</span></span></li><li><span class="a2hs-n">2</span><span><span class="zl-es">Toca el botón de compartir <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l4-4 4 4"/><path d="M12 3v12"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></span> abajo. En versiones nuevas está tras los tres puntos <b>•••</b>.</span><span class="zl-en">Tap the share button <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l4-4 4 4"/><path d="M12 3v12"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></span> at the bottom. On newer versions it is behind the three dots <b>•••</b>.</span></span></li><li><span class="a2hs-n">3</span><span><span class="zl-es">Baja y elige <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span> <b>Añadir a pantalla de inicio</b>.</span><span class="zl-en">Scroll down and choose <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span> <b>Add to Home Screen</b>.</span></span></li><li><span class="a2hs-n">4</span><span><span class="zl-es">Toca <b>Añadir</b>. ¡Listo!</span><span class="zl-en">Tap <b>Add</b>. Done!</span></span></li></ol></div><div data-os-panel="android" hidden><ol class="a2hs-steps"><li><span class="a2hs-n">1</span><span><span class="zl-es">Abre el enlace en <b>Chrome</b>. ¿Se abrió dentro de WhatsApp? Toca <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></span> y <b>Abrir en Chrome</b>.</span><span class="zl-en">Open the link in <b>Chrome</b>. Opened inside WhatsApp? Tap <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></span> and <b>Open in Chrome</b>.</span></span></li><li><span class="a2hs-n">2</span><span><span class="zl-es">Toca los tres puntos <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></span> arriba.</span><span class="zl-en">Tap the three dots <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></span> at the top.</span></span></li><li><span class="a2hs-n">3</span><span><span class="zl-es">Elige <b>Añadir a pantalla de inicio</b> o <b>Instalar aplicación</b>.</span><span class="zl-en">Choose <b>Add to Home screen</b> or <b>Install app</b>.</span></span></li><li><span class="a2hs-n">4</span><span><span class="zl-es">Confirma. ¡Listo!</span><span class="zl-en">Confirm. Done!</span></span></li></ol></div><button type="button" class="a2hs-done" onclick="a2hsClose()"><span class="zl-es">Entendido</span><span class="zl-en">Got it</span></button></div></div><script>
-(function(){
-  var standalone = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
-  var b=document.getElementById('a2hs-banner'), pr=document.querySelector('button[onclick="window.print()"]');
-  var spot = document.getElementById('app-footer') || (pr && pr.closest('div[data-noprint]'));
-  if(spot && spot.parentNode){ spot.parentNode.insertBefore(b, spot); }
-  // only on the main screen (Dana 2026-11-17: not on every page): hidden while a screen (days, documents...) is open
-  function onHome(){ var n=document.querySelector('.home-nav'); return !n || n.style.display!=='none'; }
-  function sync(){ b.hidden = standalone || !onHome(); }
-  ['showScreen','showHome'].forEach(function(f){ var o=window[f]; if(typeof o==='function') window[f]=function(){ var r=o.apply(this,arguments); sync(); return r; }; });
-  // also follow the home buttons themselves, so a screen opened by any other path (a layer that kept the old showScreen) still hides the card
-  var nav=document.querySelector('.home-nav'); if(nav && window.MutationObserver) new MutationObserver(sync).observe(nav,{attributes:true,attributeFilter:['style']});
-  sync();
-  window.a2hsTab=function(os){
-    document.querySelectorAll('#a2hs-sheet [data-os]').forEach(function(t){ t.setAttribute('aria-selected', t.getAttribute('data-os')===os ? 'true':'false'); });
-    document.querySelectorAll('#a2hs-sheet [data-os-panel]').forEach(function(p){ p.hidden = p.getAttribute('data-os-panel')!==os; });
-  };
-  window.a2hsOpen=function(){ a2hsTab(/android/i.test(navigator.userAgent) ? 'android' : 'ios'); document.getElementById('a2hs-sheet').classList.add('open'); };
-  window.a2hsClose=function(){ document.getElementById('a2hs-sheet').classList.remove('open'); };
-  document.addEventListener('keydown',function(e){ if(e.key==='Escape') a2hsClose(); });
-})();
-</script><!-- /pab-a2hs -->
 <!-- pab-app-shell --><script>
 (function(){
   if(!/PackAndBoardApp\//.test(navigator.userAgent||'')) return;
@@ -4400,7 +4368,7 @@ body.pab-gs-open{overflow:hidden}
   // the app draws the page under the status bar: let the page know the phone's edges, and keep the top clear of the clock and the battery
   // the page keeps the phone's width: no pinch or double-tap zoom inside the app (a zoomed page looked too big for the screen on an iPhone)
   var vp=document.querySelector('meta[name=viewport]'); if(vp) vp.content='width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover';
-  function lang(){ return (typeof CURRENT_LANG!=='undefined'&&CURRENT_LANG==='en')?'en':'he'; }
+  function lang(){ return (typeof CURRENT_LANG!=='undefined'&&CURRENT_LANG!=='he')?'en':'he'; }
   var css=document.createElement('style');
   css.textContent='#pab-mytrips{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:880;width:46px;height:46px;border-radius:50%;'+
     'border:2px solid #fff;background:#17352A;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;padding:0}'+
@@ -4478,5 +4446,61 @@ body.pab-gs-open{overflow:hidden}
   setTimeout(function(){ try{ console.log('pab offline', !!(navigator.serviceWorker&&navigator.serviceWorker.controller)); }catch(e){} },4000);
 })();
 </script><!-- /pab-app-shell -->
+<!-- pab-a2hs --><style>
+#a2hs-banner{display:flex;align-items:center;gap:12px;background:var(--surface-card);border:1px solid var(--border-card);border-radius:16px;
+  box-shadow:0 2px 8px rgba(0,0,0,.06);padding:14px;margin:28px 0 0;font-family:var(--font-ui)}
+#a2hs-banner .a2hs-badge{flex:0 0 44px;height:44px;border-radius:12px;background:var(--blue-100);color:var(--blue-600);display:flex;align-items:center;justify-content:center}
+#a2hs-banner .a2hs-txt{flex:1;min-width:0}
+#a2hs-banner .a2hs-t{font:var(--fw-bold) var(--text-15)/1.3 var(--font-ui);color:var(--ink-1)}
+#a2hs-banner .a2hs-s{margin-top:2px;font:var(--fw-medium) var(--text-13)/1.35 var(--font-ui);color:var(--ink-6)}
+#a2hs-banner .a2hs-how{flex:0 0 auto;min-height:40px;padding:0 16px;border:none;border-radius:var(--radius-pill);background:var(--blue-600);color:#fff;
+  font:var(--fw-bold) var(--text-14)/1 var(--font-ui);cursor:pointer}
+#a2hs-sheet{position:fixed;inset:0;z-index:9999;display:none}
+#a2hs-sheet.open{display:block}
+#a2hs-sheet .a2hs-bg{position:absolute;inset:0;background:rgba(20,20,30,.45)}
+#a2hs-sheet .a2hs-panel{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:var(--surface-card);border-radius:22px 22px 0 0;
+  padding:10px 20px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.18);font-family:var(--font-ui);max-height:88vh;overflow:auto}
+#a2hs-sheet .a2hs-grab{width:40px;height:5px;border-radius:3px;background:var(--border-field);margin:0 auto 14px}
+#a2hs-sheet h3{margin:0;font:var(--type-card-title);color:var(--ink-1);text-align:center}
+#a2hs-sheet .a2hs-sub{margin:4px 0 16px;text-align:center;font:var(--fw-medium) var(--text-14)/1.4 var(--font-ui);color:var(--ink-6)}
+#a2hs-sheet .a2hs-tabs{display:flex;gap:4px;background:var(--surface-muted);border-radius:var(--radius-pill);padding:4px;margin-bottom:8px}
+#a2hs-sheet .a2hs-tabs button{flex:1;min-height:40px;border:none;border-radius:var(--radius-pill);background:transparent;color:var(--ink-6);
+  font:var(--fw-bold) var(--text-14)/1 var(--font-ui);cursor:pointer}
+#a2hs-sheet .a2hs-tabs button[aria-selected="true"]{background:var(--surface-card);color:var(--blue-600);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+#a2hs-sheet .a2hs-steps{list-style:none;margin:0;padding:0}
+#a2hs-sheet .a2hs-steps li{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-bottom:1px solid var(--border-hair);
+  font:var(--fw-medium) var(--text-15-5)/1.55 var(--font-ui);color:var(--ink-2)}
+#a2hs-sheet .a2hs-steps li:last-child{border-bottom:none}
+#a2hs-sheet .a2hs-steps b{color:var(--ink-1)}
+#a2hs-sheet .a2hs-n{flex:0 0 28px;height:28px;border-radius:50%;background:var(--blue-600);color:#fff;display:flex;align-items:center;justify-content:center;
+  font:var(--fw-heavy) var(--text-14)/1 var(--font-num)}
+#a2hs-sheet .a2hs-ic{display:inline-flex;vertical-align:-4px;align-items:center;justify-content:center;width:26px;height:26px;border-radius:7px;
+  background:var(--blue-100);color:var(--blue-600)}
+#a2hs-sheet .a2hs-done{width:100%;min-height:48px;margin-top:12px;border:none;border-radius:14px;background:var(--blue-600);color:#fff;
+  font:var(--fw-bold) var(--text-16)/1 var(--font-ui);cursor:pointer}
+#a2hs-banner[hidden]{display:none !important}
+@media print{#a2hs-banner,#a2hs-sheet{display:none !important}}
+</style><div id="a2hs-banner" dir="ltr" data-noprint hidden><span class="a2hs-badge"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 8v6M9 11h6"/><path d="M11 18.5h2"/></svg></span><div class="a2hs-txt"><div class="a2hs-t"><span class="zl-es">Añádela a tu pantalla de inicio</span><span class="zl-en">Add it to your home screen</span></div><div class="a2hs-s"><span class="zl-es">Y se abre con un toque.</span><span class="zl-en">And open it with one tap.</span></div></div><button type="button" class="a2hs-how" onclick="a2hsOpen()"><span class="zl-es">¿Cómo?</span><span class="zl-en">How?</span></button></div><div id="a2hs-sheet" dir="ltr" role="dialog" aria-modal="true" aria-labelledby="a2hs-title"><div class="a2hs-bg" onclick="a2hsClose()"></div><div class="a2hs-panel"><div class="a2hs-grab"></div><h3 id="a2hs-title"><span class="zl-es">Añadir a la pantalla de inicio</span><span class="zl-en">Add to your home screen</span></h3><p class="a2hs-sub"><span class="zl-es">Una vez, y la app siempre a mano.</span><span class="zl-en">Once, and the app is always at hand.</span></p><div class="a2hs-tabs" role="tablist"><button type="button" role="tab" data-os="ios" onclick="a2hsTab('ios')">iPhone</button><button type="button" role="tab" data-os="android" onclick="a2hsTab('android')">Android</button></div><div data-os-panel="ios"><ol class="a2hs-steps"><li><span class="a2hs-n">1</span><span><span class="zl-es">Abre el enlace en <b>Safari</b>.</span><span class="zl-en">Open the link in <b>Safari</b>.</span></span></li><li><span class="a2hs-n">2</span><span><span class="zl-es">Toca el botón de compartir <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l4-4 4 4"/><path d="M12 3v12"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></span> abajo. En versiones nuevas está tras los tres puntos <b>•••</b>.</span><span class="zl-en">Tap the share button <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l4-4 4 4"/><path d="M12 3v12"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></span> at the bottom. On newer versions it is behind the three dots <b>•••</b>.</span></span></li><li><span class="a2hs-n">3</span><span><span class="zl-es">Baja y elige <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span> <b>Añadir a pantalla de inicio</b>.</span><span class="zl-en">Scroll down and choose <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span> <b>Add to Home Screen</b>.</span></span></li><li><span class="a2hs-n">4</span><span><span class="zl-es">Toca <b>Añadir</b>. ¡Listo!</span><span class="zl-en">Tap <b>Add</b>. Done!</span></span></li></ol></div><div data-os-panel="android" hidden><ol class="a2hs-steps"><li><span class="a2hs-n">1</span><span><span class="zl-es">Abre el enlace en <b>Chrome</b>. ¿Se abrió dentro de WhatsApp? Toca <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></span> y <b>Abrir en Chrome</b>.</span><span class="zl-en">Open the link in <b>Chrome</b>. Opened inside WhatsApp? Tap <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></span> and <b>Open in Chrome</b>.</span></span></li><li><span class="a2hs-n">2</span><span><span class="zl-es">Toca los tres puntos <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></span> arriba.</span><span class="zl-en">Tap the three dots <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></span> at the top.</span></span></li><li><span class="a2hs-n">3</span><span><span class="zl-es">Elige <b>Añadir a pantalla de inicio</b> o <b>Instalar aplicación</b>.</span><span class="zl-en">Choose <b>Add to Home screen</b> or <b>Install app</b>.</span></span></li><li><span class="a2hs-n">4</span><span><span class="zl-es">Confirma. ¡Listo!</span><span class="zl-en">Confirm. Done!</span></span></li></ol></div><button type="button" class="a2hs-done" onclick="a2hsClose()"><span class="zl-es">Entendido</span><span class="zl-en">Got it</span></button></div></div><script>
+(function(){
+  var standalone = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  var b=document.getElementById('a2hs-banner'), pr=document.querySelector('button[onclick="window.print()"]');
+  var spot = document.getElementById('app-footer') || (pr && pr.closest('div[data-noprint]'));
+  if(spot && spot.parentNode){ spot.parentNode.insertBefore(b, spot); }
+  // only on the main screen (Dana 2026-11-17: not on every page): hidden while a screen (days, documents...) is open
+  function onHome(){ var n=document.querySelector('.home-nav'); return !n || n.style.display!=='none'; }
+  function sync(){ b.hidden = standalone || !onHome(); }
+  ['showScreen','showHome'].forEach(function(f){ var o=window[f]; if(typeof o==='function') window[f]=function(){ var r=o.apply(this,arguments); sync(); return r; }; });
+  // also follow the home buttons themselves, so a screen opened by any other path (a layer that kept the old showScreen) still hides the card
+  var nav=document.querySelector('.home-nav'); if(nav && window.MutationObserver) new MutationObserver(sync).observe(nav,{attributes:true,attributeFilter:['style']});
+  sync();
+  window.a2hsTab=function(os){
+    document.querySelectorAll('#a2hs-sheet [data-os]').forEach(function(t){ t.setAttribute('aria-selected', t.getAttribute('data-os')===os ? 'true':'false'); });
+    document.querySelectorAll('#a2hs-sheet [data-os-panel]').forEach(function(p){ p.hidden = p.getAttribute('data-os-panel')!==os; });
+  };
+  window.a2hsOpen=function(){ a2hsTab(/android/i.test(navigator.userAgent) ? 'android' : 'ios'); document.getElementById('a2hs-sheet').classList.add('open'); };
+  window.a2hsClose=function(){ document.getElementById('a2hs-sheet').classList.remove('open'); };
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') a2hsClose(); });
+})();
+</script><!-- /pab-a2hs -->
 </body>
 </html>
