@@ -4393,5 +4393,90 @@ body.pab-gs-open{overflow:hidden}
   document.addEventListener('keydown',function(e){ if(e.key==='Escape') a2hsClose(); });
 })();
 </script><!-- /pab-a2hs -->
+<!-- pab-app-shell --><script>
+(function(){
+  if(!/PackAndBoardApp\//.test(navigator.userAgent||'')) return;
+  document.documentElement.classList.add('pab-in-app');
+  // the app draws the page under the status bar: let the page know the phone's edges, and keep the top clear of the clock and the battery
+  // the page keeps the phone's width: no pinch or double-tap zoom inside the app (a zoomed page looked too big for the screen on an iPhone)
+  var vp=document.querySelector('meta[name=viewport]'); if(vp) vp.content='width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover';
+  function lang(){ return (typeof CURRENT_LANG!=='undefined'&&CURRENT_LANG==='en')?'en':'he'; }
+  var css=document.createElement('style');
+  css.textContent='#pab-mytrips{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:880;width:46px;height:46px;border-radius:50%;'+
+    'border:2px solid #fff;background:#17352A;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;padding:0}'+
+    'html.pab-in-app body{padding-top:env(safe-area-inset-top,0px)!important}'+
+    'body.pm-chatmode #pab-mytrips,#doc-viewer~#pab-mytrips{display:none}@media print{#pab-mytrips{display:none}}';
+  document.head.appendChild(css);
+  function add(){
+    if(document.getElementById('pab-mytrips')) return;
+    var b=document.createElement('button'); b.id='pab-mytrips'; b.type='button';
+    b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 12h18"/></svg>';
+    var lab=function(){ var s=lang()==='en'?'My trips':'הטיולים שלי'; b.setAttribute('aria-label',s); b.title=s; };
+    lab(); b.addEventListener('mouseenter',lab);
+    // the trip was opened from the app's list, so one step back is the list; a trip opened straight from a link goes to the app's own address
+    b.addEventListener('click',function(){ if(history.length>1){ history.back(); setTimeout(function(){ location.href='capacitor://localhost/'; },700); } else location.href='capacitor://localhost/'; });
+    document.body.appendChild(b);
+  }
+  // the block sits at the end of <body>, so the body is there; the encrypted page writes itself and may never send DOMContentLoaded
+  if(document.body) add(); else document.addEventListener('DOMContentLoaded',add);
+
+  // notifications from the guide: the app keeps this phone's push address (mobile-app/www/app.js); sign the phone up for this
+  // trip's messages, as a traveller (with this phone's chat id) or as the guide. Supabase checks the trip key (pab_app_device,
+  // scripts/supabase_app_push.sql). Once per address and role; trips without a secured key or without messages are skipped.
+  function signUp(){
+    var C=window.Capacitor; if(!C||!C.nativePromise) return;
+    var TRIP; try{ TRIP=CURRENT_DESTINATION; }catch(e){ return; }
+    if(typeof SUPABASE_URL==='undefined'||typeof sbHeaders!=='function'||typeof PAB_SB_KEY==='undefined') return;
+    C.nativePromise('Preferences','get',{key:'pab.app.push'}).then(function(r){
+      var tok=r&&r.value; if(!tok) return;
+      var g=null,a=null,ls=function(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } };
+      g=ls('pab.msg.'+TRIP+'.guide'); a=ls('pab.msg.'+TRIP+'.asker');
+      var sig=tok+'|'+(g?'guide':(a||''))+'|'+lang(), done='pab.app.signed.'+TRIP;
+      if(ls(done)===sig) return;
+      var extra={}; if(g) extra['x-pab-guide']=g; else if(a) extra['x-pab-asker']=a;
+      var folder=location.pathname.replace(/^\/+|\/+$/g,'').split('/')[0]; if(folder==='t'){ var ai=/^#([A-Za-z0-9_-]+)\./.exec(location.hash); if(ai) folder='t-'+ai[1]; }
+      return fetch(SUPABASE_URL+'/rest/v1/rpc/pab_app_device',{method:'POST',headers:sbHeaders(extra),
+        body:JSON.stringify({p_token:tok,p_trip:TRIP,p_folder:folder,p_guide:!!g,p_lang:lang()})})
+        .then(function(res){ return res.ok?res.json():false; })
+        .then(function(ok){ console.log('pab push signup',ok===true); if(ok===true){ try{ localStorage.setItem(done,sig); }catch(e){} } });
+    }).catch(function(){});
+  }
+  // after the messages layer has made this phone's chat id
+  setTimeout(signUp,2500);
+
+  // the trip's card on "My trips" (mobile-app/www/app.js): destination, cities, dates, flights and agency, kept by the app
+  function summary(){
+    var C=window.Capacitor; if(!C||!C.nativePromise) return;
+    var d=null; try{ if(typeof TRIP_DEMOS!=='undefined'&&typeof CURRENT_DESTINATION!=='undefined') d=TRIP_DEMOS[CURRENT_DESTINATION]||null; }catch(e){}
+    var txt=function(id){ var el=document.getElementById(id); return el?(el.textContent||'').trim():''; };
+    var code=function(s){ var m=String(s||'').match(/\(([A-Z]{3})\)/g); return m?m.map(function(x){ return x.slice(1,4); }):[]; };
+    var site=document.querySelector('meta[property="og:site_name"]'); site=site?site.content:'';
+    var out=code(d&&d.flOutRoute||txt('fl-out-route')), back=code(d&&d.flBackRoute||txt('fl-back-route'));
+    var s={v:1,
+      title:(d&&d.heroTitle)||txt('hero-title'), dates:(d&&d.heroDates)||txt('hero-dates'), cities:(d&&d.heroCities)||txt('hero-cities'),
+      start:(d&&d.flOutISO)||'', end:(d&&(d.flBackLandingISO||d.flBackISO))||'',
+      route:out.length>1?out[0]+' → '+out[out.length-1]:'', home:back.length?back[back.length-1]:'',
+      agency:(site&&!/pack\s*&\s*board/i.test(site))?site:'', dest:(typeof CURRENT_DESTINATION!=='undefined'?CURRENT_DESTINATION:''),
+      lang:lang(), at:Date.now()};
+    if(!s.title&&!s.start) return;
+    var folder=location.pathname.replace(/^\/+|\/+$/g,'').split('/')[0]; if(folder==='t'){ var ai=/^#([A-Za-z0-9_-]+)\./.exec(location.hash); if(ai) folder='t-'+ai[1]; }
+    C.nativePromise('Preferences','set',{key:'pab.app.meta.'+folder,value:JSON.stringify(s)}).catch(function(){});
+  }
+  setTimeout(summary,1200);
+
+  // a trip link opened while this trip is on screen (WhatsApp, a QR in the camera): hand it to "My trips", which adds it and opens it
+  try{
+    var C2=window.Capacitor;
+    if(C2&&C2.nativeCallback) C2.nativeCallback('App','addListener',{eventName:'appUrlOpen'},function(ev){
+      var u=ev&&ev.url; if(!u) return;
+      C2.nativePromise('Preferences','set',{key:'pab.app.pending',value:u}).then(function(){
+        if(history.length>1){ history.back(); setTimeout(function(){ location.href='capacitor://localhost/'; },700); } else location.href='capacitor://localhost/';
+      });
+    });
+  }catch(e){}
+  // offline check, for the app's log: the trip's offline copy (sw.js) is in charge of this page
+  setTimeout(function(){ try{ console.log('pab offline', !!(navigator.serviceWorker&&navigator.serviceWorker.controller)); }catch(e){} },4000);
+})();
+</script><!-- /pab-app-shell -->
 </body>
 </html>
