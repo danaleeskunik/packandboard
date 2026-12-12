@@ -70,6 +70,27 @@ details{border-top:1px solid var(--line);padding:12px 0}
 .tdoc select{width:100%;font:inherit;font-size:15px;color:var(--ink);background-color:#FDFBF6;border:1px solid #CFC5AC;border-radius:10px;padding:10px 12px;-webkit-appearance:none;appearance:none;padding-left:40px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:left 16px center,left 21px center;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
 .tdoc input{direction:rtl;text-align:start}
 @media (max-width:640px){.tdoc{grid-template-columns:minmax(0,1fr)}}
+/* the travellers' flight tickets: one file per traveller, matched by the name printed on it (2026-12-11) */
+.tlist{margin:8px 0 0;font-size:14px;color:var(--ink2);line-height:1.6}
+.tlist bdi{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+.nw{white-space:nowrap}
+bdi.nw{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+.tlist .f{display:block;color:var(--ink2)}
+.tkr{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.tkr h4{margin:0 0 6px;font:800 16px/1.4 Heebo,sans-serif;color:var(--brand)}
+.tkr ul{list-style:none;margin:6px 0 0;padding:0}
+.tkr li{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.5}
+.tkr li:first-child{border-top:0}
+.tkr li svg{flex:0 0 18px;margin-top:3px}
+.tkr li div{min-width:0}
+.tkr .who{display:inline-block;max-width:100%;vertical-align:top;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tkr .meta{display:block;color:var(--ink2);font-size:13.5px;word-break:break-word}
+.tkr .ok svg{color:var(--ok)}
+.tkr .warn{margin-top:12px;background:var(--badbg);border-radius:10px;padding:10px 12px;color:var(--bad)}
+.tkr .warn h4{color:var(--bad)}
+.tkr .warn li{border-top-color:#F1CFCF}
+.tkr .warn .who,.tkr .warn .meta{color:var(--bad)}
+.tkr .after{margin:10px 0 0;color:var(--ink2);font-size:14px}
 summary{cursor:pointer;font-weight:700;color:var(--brand)}
 .contact a{font-weight:700}
 /* agency mode: the page opened from an agency's personal link (#k=...). Its logo on top, no key field, no developer section */
@@ -150,9 +171,17 @@ summary{cursor:pointer;font-weight:700;color:var(--brand)}
 <div class="tdocs">
 <h3 style="margin:0 0 4px">2. מסמכים לנוסעים (לא חובה)</h3>
 <p class="note" style="margin:0 0 10px">נשמרים בטיול. כרטיסי טיסה ורכבת, כניסות, שוברים וויזות. PDF או תמונה, עד 8 מסמכים, עד 8MB כל אחד.</p>
+<p class="note" style="margin:-4px 0 10px">כרטיס אישי של נוסע: בסעיף 3.</p>
 <label for="td">מסמכים</label>
 <input id="td" class="fpick" type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.gif"><label for="td" class="filebtn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><polyline points="7,8 12,3 17,8"/><path d="M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/></svg><span>בחירת מסמכים</span></label>
 <div id="tdl"></div>
+</div>
+<div class="tdocs" id="tkbox">
+<h3 style="margin:0 0 4px">3. כרטיסי טיסה של הנוסעים <span class="nw">(לא חובה)</span></h3>
+<p class="note" style="margin:0 0 10px">כל כרטיס משויך לנוסע לפי השם שמודפס עליו ולפי רשימת החדרים שבסעיף 1. רק המדריך והנוסע רואים אותו. בכל קובץ נוסע אחד, ולנוסע יכולים להיות עד 4 כרטיסים, למשל הלוך וחזור. PDF או תמונה, עד 8MB כל אחד.</p>
+<label for="tk">כרטיסים</label>
+<input id="tk" class="fpick" type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.gif"><label for="tk" class="filebtn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><polyline points="7,8 12,3 17,8"/><path d="M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/></svg><span>בחירת כרטיסים</span></label>
+<p class="tlist" id="tkl" aria-live="polite"></p>
 </div>
 <div class="row">
 <button class="go" id="send" type="button">יצירת טיול</button>
@@ -216,6 +245,7 @@ summary{cursor:pointer;font-weight:700;color:var(--brand)}
       var view=ok?b.link:b.preview;
       if(good(view)){ var two=el('div',null,'two'); two.appendChild(col); var ph=el('div'); var fr=el('div',null,'phone'); var ifr=document.createElement('iframe'); ifr.src=view; ifr.title='הטיול, כמו שהמטיילים יראו אותו'; fr.appendChild(ifr); ph.appendChild(fr); ph.appendChild(el('p','ככה המטיילים יראו את הטיול','phonecap')); two.appendChild(ph); nodes.push(two); }
       else nodes.push(col);
+      var tkr=ticketsReport(b); if(tkr) nodes.push(tkr);
       if(!ok && b.review_reason && b.review_reason.indexOf('set to approve')<0) nodes.push(el('div','סיבה: '+b.review_reason));
       if(b.guide_read){ var gr=b.guide_read, gp=[]; if(gr.people) gp.push(gr.people===1?'נוסע אחד':gr.people+' נוסעים'); if(gr.suppliers) gp.push(gr.suppliers===1?'ספק אחד':gr.suppliers+' ספקים'); if(gr.hotels) gp.push(gr.hotels===1?'מלון אחד':gr.hotels+' מלונות'); if(gr.day_notes) gp.push(gr.day_notes===1?'הערות ליום אחד':'הערות ל-'+gr.day_notes+' ימים'); if(gp.length) nodes.push(el('div','למסך המדריך נקראו: '+gp.join(', ')+'. רק קישור המדריך מציג אותם.')); }
       if(b.notes && b.notes.length){ nodes.push(el('div','מה שלא היה ברור בקריאה:')); nodes.push(list(b.notes)); }
@@ -246,11 +276,58 @@ summary{cursor:pointer;font-weight:700;color:var(--brand)}
       $('tdl').appendChild(row);
       var r=new FileReader(); r.onload=function(){ d.data=String(r.result).split(',')[1]||''; }; r.readAsDataURL(f); });
   };
+  // the travellers' flight tickets: files as they are, matched by the Worker to the rooming list by the name printed on each
+  var tks=[];
+  $('tk').onchange=function(){
+    tks=[]; var box=$('tkl'); box.textContent=''; var sel=Array.prototype.slice.call($('tk').files), total=0;
+    if(sel.length>120){ box.textContent='אפשר לבחור עד 120 כרטיסים.'; $('tk').value=''; return; }
+    if(sel.some(function(f){ total+=f.size; return f.size>8*1024*1024; })){ box.textContent='כל כרטיס עד 8MB. אפשר לבחור שוב בלי הקובץ הגדול.'; $('tk').value=''; return; }
+    if(total>20*1024*1024){ box.textContent='עד 20MB לכל הכרטיסים יחד. אפשר לבחור פחות כרטיסים.'; $('tk').value=''; return; }
+    if(!sel.length) return;
+    box.appendChild(document.createTextNode((sel.length===1?'נבחר כרטיס אחד':'נבחרו '+sel.length+' כרטיסים')+':'));
+    sel.forEach(function(f){ var d={name:f.name,data:''}; tks.push(d); var line=el('span',null,'f'); line.appendChild(nw(f.name)); box.appendChild(line);   /* one file per line (design-review 11.12) */
+      var r=new FileReader(); r.onload=function(){ d.data=String(r.result).split(',')[1]||''; }; r.readAsDataURL(f); });
+  };
+  // what happened to each ticket (documents_report lines with `ticket`): to whom it was linked, and a clear warning for each that was not
+  // the most specific reasons first, so "two files, different names" is never caught by a shorter rule (copy.md section ד)
+  var TKWHY=[[/different names for the same traveller/,'שני קבצים בשליחה הזו מתאימים לאותו נוסע, אבל השם שונה בכל אחד.'],
+    [/too many scanned tickets/,'בשליחה הזו היו יותר מדי כרטיסים סרוקים, והכרטיס הזה לא נקרא. אפשר לשלוח אותו בשליחה נוספת.'],
+    [/not printed in the file/,'לא הצלחנו לוודא שהשם שקראנו כתוב בקובץ.'],
+    [/more than one passenger/,'בקובץ מופיעים שמות של כמה נוסעים. אפשר לשלוח קובץ נפרד לכל נוסע.'],
+    [/no traveller with this name/,'השם על הכרטיס לא נמצא ברשימת החדרים.'],[/two or more travellers/,'השם מתאים ליותר מנוסע אחד ברשימה.'],
+    [/no passenger name/,'לא מצאנו שם נוסע על הכרטיס.'],[/several travellers/,'בקובץ יש כרטיסים של כמה נוסעים. אפשר לשלוח קובץ נפרד לכל נוסע.'],
+    [/no travellers list/,'לא מצאנו רשימת חדרים בחומרים שבסעיף 1.'],
+    [/could not be read/,'לא הצלחנו לקרוא את הכרטיס הפעם.'],[/could not be matched/,'לא הצלחנו לשייך את הכרטיס הפעם.'],
+    [/already has \d+ tickets/,'לנוסע הזה כבר יש 4 כרטיסים, המספר המרבי לנוסע.'],
+    [/personal tickets \(the limit\)/,'הטיול הגיע למספר המרבי של כרטיסים אישיים.'],[/MB together/,'הכרטיסים האישיים בטיול גדולים מדי יחד.']];
+  function tkWhy(r){ r=String(r||''); for(var i=0;i<TKWHY.length;i++) if(TKWHY[i][0].test(r)) return TKWHY[i][1]; return 'לא הצלחנו לשייך את הכרטיס.'; }
+  var ICON_OK='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4,12.5 9.5,18 20,6.5"/></svg>';
+  var ICON_WARN='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5"/><path d="M12 17.4v.1"/></svg>';
+  // a file name or a printed name never breaks (design-review 11.12): its own <bdi class=nw>; the "·" between two stays outside, in the line's text
+  function nw(text){ var b=el('bdi',text,'nw'); b.title=text; return b; }
+  // one row: a bold title and quiet lines; each line is a list of [text, kind] parts: 0 text, 1 a name, 2 a name after "·"
+  function tkItem(icon, who, lines){ var li=el('li'); li.insertAdjacentHTML('afterbegin',icon); var d=el('div'), w=el('bdi',who,'who'); w.title=who; d.appendChild(w);
+    lines.forEach(function(parts){ if(!parts) return; var s=el('span',null,'meta'); parts.forEach(function(p,k){ if(k) s.appendChild(document.createTextNode(p[1]===2?'\u00a0· ':(p[1]===1&&parts[k-1][1]===1?', ':' '))); s.appendChild(p[1]?nw(p[0]):document.createTextNode(p[0])); }); d.appendChild(s); }); li.appendChild(d); return li; }
+  function printed(x){ return String(x||'').split(/,\s*/).filter(Boolean).map(function(n){ return [n,1]; }); }
+  function ticketsReport(b){
+    var rep=(b.documents_report||[]).filter(function(x){ return x && typeof x.ticket==='number'; }); if(!rep.length) return null;
+    var good=rep.filter(function(x){ return x.status==='personal'; }), bad=rep.filter(function(x){ return x.status!=='personal'; });
+    var box=el('div',null,'tkr'); box.appendChild(el('h4','כרטיסי הטיסה'));
+    box.appendChild(el('div', good.length===1?'כרטיס אחד שויך לנוסע.':(good.length?good.length+' כרטיסים שויכו לנוסעים.':'אף כרטיס לא שויך לנוסע.')));
+    if(good.length){ var u=el('ul',null,'ok'); good.forEach(function(x){ u.appendChild(tkItem(ICON_OK, x.to, [printed(x.read_as).concat([[x.name,x.read_as?2:1]])])); }); box.appendChild(u); }
+    if(bad.length){ var w=el('div',null,'warn'); w.setAttribute('role','alert'); w.appendChild(el('h4', bad.length===1?'כרטיס אחד לא נשמר':bad.length+' כרטיסים לא נשמרו'));
+      var ub=el('ul'); bad.forEach(function(x){ ub.appendChild(tkItem(ICON_WARN, x.name, [x.read_as?[['על הכרטיס:']].concat(printed(x.read_as)):null,[[tkWhy(x.reason),0]]])); }); w.appendChild(ub);
+      w.appendChild(el('p','כרטיס שלא נשמר לא מגיע לאף נוסע. אפשר לשלוח לנו אותו עם שם הנוסע, ונוסיף אותו לטיול.','after')); box.appendChild(w); }
+    if(good.length) box.appendChild(el('p','המדריך שולח לכל נוסע את הכרטיסים שלו ממסך המדריך, שנפתח בקישור הניהול.','after'));
+    return box;
+  }
   $('send').onclick=function(){
     var txt=$('x').value.trim(); if(!files.length && !txt){ show('bad',['צרפו קובץ או הדביקו טקסט.']); return; }
     if(tdocs.some(function(d){ return !d.data; })){ show('bad',['המסמכים עוד נטענים. נסו שוב בעוד רגע.']); return; }
+    if(tks.some(function(d){ return !d.data; })){ show('bad',['הכרטיסים עוד נטענים. נסו שוב בעוד רגע.']); return; }
     var body={files:files,text:txt}; if($('ti').value.trim()) body.title=$('ti').value.trim();
     if(tdocs.length) body.documents=tdocs.map(function(d){ var o={name:d.name,data:d.data,kind:d.kind}; if(d.booking) o.booking=d.booking; return o; });
+    if(tks.length) body.tickets=tks.map(function(d){ return {name:d.name,data:d.data}; });
     call('POST','/v1/trips/from-documents',JSON.stringify(body),'קוראים את המסמכים ובונים את הטיול. זה לוקח עד דקה...').then(done);
   };
   $('sendj').onclick=function(){
