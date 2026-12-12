@@ -65,6 +65,13 @@ details{border-top:1px solid var(--line);padding:12px 0}
 .filebtn:hover{background:var(--tint)}
 .fpick:focus-visible+.filebtn{outline:3px solid var(--blue);outline-offset:2px}
 .tdocs{margin-top:20px;border:1px dashed #CFC5AC;border-radius:14px;padding:14px 16px;background:#FDFBF6}
+.sub-h{display:flex;align-items:baseline;gap:10px;margin:14px 0 4px}.sub-h h4{margin:0;font:800 15.5px/1.4 Heebo,sans-serif}.sub-h .c{color:var(--ink2);font-size:14px}
+.tsub{margin-top:6px}
+.flist{list-style:none;margin:10px 0 0;padding:0}.flist:empty{display:none}
+.flist li{padding:8px 0;border-top:1px solid #EFE8D8}.flist li:first-child{border-top:0}
+.flist .fn{display:block;text-align:right;font-weight:700;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.flist .rs{display:block;font-size:14px;margin-top:2px;color:var(--ink2)}.flist .rs.ok{color:var(--brand)}.flist .rs.bad{color:#9B2C2C}
+.flist .share{margin-top:6px;min-height:40px}
 .tdoc{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr) minmax(0,1fr);gap:8px;align-items:center;margin-top:10px}
 .tdoc b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14.5px}
 .tdoc select{width:100%;font:inherit;font-size:15px;color:var(--ink);background-color:#FDFBF6;border:1px solid #CFC5AC;border-radius:10px;padding:10px 12px;-webkit-appearance:none;appearance:none;padding-left:40px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:left 16px center,left 21px center;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
@@ -121,18 +128,14 @@ summary{cursor:pointer;font-weight:700;color:var(--brand)}
 @media (max-width:760px){.about,.result .two{grid-template-columns:minmax(0,1fr)}.links2{grid-template-columns:minmax(0,1fr)}.phone{margin:0 auto}}
 @media (max-width:420px){.phone{width:100%;height:560px}}
 /* ===== one link per agency (2026-12-12): /api/#k= opens on "הטיולים שלי"; "טיול חדש" offers documents or a ready trip (what /partner/ did).
-   Views: body.pv-list | pv-new (documents) | pv-tpl (ready trip). The key stays in the address only (#k=), never in storage ===== */
-.newhead,.tplbox{display:none}
-.partner.pv-new .newhead,.partner.pv-tpl .newhead,.partner.pv-tpl .tplbox{display:block}
-.partner.pv-list .docway,.partner.pv-tpl .docway,.partner.pv-new .docway:not(#create){display:none !important}
+   Views: body.pv-list | pv-new (documents; the ready-trip tab was removed 12.12). The key stays in the address only (#k=), never in storage ===== */
+.newhead{display:none}
+.partner.pv-new .newhead{display:block}
+.partner.pv-list .docway,.partner.pv-new .docway:not(#create){display:none !important}
 .agonly{display:none}
 .partner .agonly{display:block;margin:0 0 4px}
-.partner.pv-new .mytrips,.partner.pv-tpl .mytrips{display:none !important}
+.partner.pv-new .mytrips{display:none !important}
 .newhead h2{margin:4px 0 12px}
-.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 18px}
-.tabs[hidden]{display:none}
-.tabs button{flex:0 1 auto;min-height:46px;padding:0 16px;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;background:none;font:700 16px Heebo,sans-serif;color:var(--ink2);cursor:pointer;border-radius:0}
-.tabs button[aria-selected="true"]{color:var(--brand);border-bottom-color:var(--brand)}
 .mthead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .mthead h2{margin:0 0 10px}
 .newbtn{display:none;align-items:center;gap:8px;min-height:48px;padding:0 20px;border:0;border-radius:12px;background:var(--brand);color:#fff;font:700 16px Heebo,sans-serif;cursor:pointer}
@@ -140,18 +143,6 @@ summary{cursor:pointer;font-weight:700;color:var(--brand)}
 .partner .newbtn{display:inline-flex}
 .homehint{margin:22px 0 0;font-size:14px;color:var(--ink2)}
 .tc.fresh{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand) inset}
-.tplbox .row2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
-.tplbox .fld{margin:0 0 14px}
-.tplbox select{width:100%;font:inherit;font-size:15px;color:var(--ink);background-color:#FDFBF6;border:1px solid #CFC5AC;border-radius:10px;padding:10px 12px;padding-left:40px;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:left 16px center,left 21px center;background-size:5px 5px,5px 5px;background-repeat:no-repeat;min-height:46px}
-.tplbox input[type=date]{min-height:46px;direction:rtl;text-align:start}
-.tplbox .sum{margin:0 0 14px;padding:10px 14px;border-radius:10px;background:var(--tint);color:var(--brand);font-weight:700;font-size:15px}
-.tplbox details{border-top:1px solid var(--line);padding-top:10px;margin:0 0 14px}
-.tplbox details summary{min-height:44px;display:flex;align-items:center}
-.tplbox .stay{display:grid;grid-template-columns:160px 1fr;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #EFE8D8}
-.tplbox .stay:last-child{border-bottom:0}
-.tplbox .stay label{margin:0;line-height:1.3}
-.tplbox .stay small{display:block;font-weight:500;color:var(--ink2);font-size:13px}
-@media (max-width:560px){.tplbox .row2{grid-template-columns:1fr}.tplbox .stay{grid-template-columns:1fr;gap:4px}}
 /* ===== the agency's own trips and updating a trip (2026-12-12, design team/design-mocks/agency-trips/) ===== */
 :root{--bl:#1D5FA6;--blbg:#E5EEF9;--pu:#5B3FA8;--pubg:#EEE8FB;--gr:#EDE8DC;--field:#FDFBF6;--fieldline:#CFC5AC}
 .mtlink{display:none;color:#fff;font:700 15px/1 Heebo,sans-serif;text-decoration:none;min-height:40px;align-items:center;padding:0 4px;white-space:nowrap}
@@ -276,6 +267,8 @@ bdi.fname>bdi{display:inline-block;max-width:100%;overflow-wrap:anywhere;vertica
 .pg.same{font-size:14.5px;color:var(--ink2)}
 .pg.same p{margin:0}
 .q{background:var(--blbg);border-radius:12px;padding:12px 14px;margin:6px 0}
+.lp{margin:10px 0 0}.lp .q p{margin:0 0 4px}.lp .q .fl{font-size:14px;color:var(--ink2)}.lp .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.lp .row button{min-height:44px}
+.lp .q.done{background:var(--tint)}.lp .q .er{color:#9B2C2C;font-size:14px;margin:6px 0 0}
 .q h4{margin:0;font:800 16px/1.4 Heebo,sans-serif;color:var(--bl)}
 .q p{margin:4px 0;font-size:15px}
 .seg{display:inline-flex;background:#fff;border:1px solid #BFD2EA;border-radius:12px;padding:3px;margin:8px 0 4px;gap:2px;flex-wrap:wrap}
@@ -336,8 +329,7 @@ bdi.fname>bdi{display:inline-block;max-width:100%;overflow-wrap:anywhere;vertica
 <div class="wrap">
 <a class="back" href="/">Pack &amp; Board <span aria-hidden="true">←</span></a>
 <div class="brandbar" id="brand" aria-label="הסוכנות"><a class="mtlink" id="mtlink" href="#mytrips">הטיולים שלי</a></div>
-<div class="newhead" id="newhead"><h2 id="new-h">טיול חדש</h2>
-<div class="tabs" id="tabs" role="tablist" aria-labelledby="new-h"><button type="button" role="tab" id="tab-docs" aria-selected="true" aria-controls="create">ממסמכים</button><button type="button" role="tab" id="tab-tpl" aria-selected="false" aria-controls="tpl">מטיול מוכן</button></div></div>
+<div class="newhead" id="newhead"><h2 id="new-h">טיול חדש</h2></div>
 <p class="eyebrow dev">לשותפים</p>
 <h1 class="docway">מדריך טיול דיגיטלי אישי, ישר מהמערכת שלכם</h1>
 <p class="lead docway">שולחים לנו את המסמכים שיש לכם: מייל, PDF, Word, Excel או טקסט. מקבלים בחזרה קישור למדריך אישי שנפתח בטלפון, בלי הורדה מהחנות.</p>
@@ -366,35 +358,30 @@ bdi.fname>bdi{display:inline-block;max-width:100%;overflow-wrap:anywhere;vertica
 <h2 class="only-partner docway">יצירת טיול</h2>
 <p class="only-partner docway">צרפו את המסמכים ו/או הדביקו טקסט, ולחצו "יצירת טיול". תוך דקה תקבלו קישור לשלוח למטיילים.</p>
 <p class="dev">הדביקו את מפתח ה-API שקיבלתם, צרפו את המסמכים ו/או הדביקו טקסט, ולחצו "יצירת טיול". המפתח נשלח ישירות לשרת שלנו ולא נשמר בדפדפן.</p>
-<p class="docway">יש שני מקומות לקבצים. <b>חומרים לבניית הטיול</b> (תוכנית, מיילים, אישורים) נקראים רק כדי לבנות את הטיול ואינם נשמרים. <b>מסמכים לנוסעים</b> (כרטיסי טיסה, רכבת, כניסה למוזיאון, שוברים, ויזות) נשמרים בטיול: הנוסעים מוצאים אותם במסך "מסמכים", וגם בכרטיס של ההזמנה.</p>
+<p class="docway">יש שני מקומות לקבצים. <b>חומרים לבניית הטיול</b> (תוכנית, מיילים, אישורים) נקראים רק כדי לבנות את הטיול ואינם נשמרים. <b>מסמכים לנסיעה</b> (כרטיסים, שוברים, ויזות, כרטיסי כניסה) נשמרים בטיול, ואנחנו מזהים לבד מה לכל הקבוצה ומה של נוסע מסוים. מסמך לכל הקבוצה מופיע אצל כל הנוסעים במסך "מסמכים", וגם בכרטיס של ההזמנה. מסמך אישי מופיע רק אצל הנוסע שלו ואצל המדריך.</p>
 <div class="try docway" id="create">
 <p class="note agonly">מעלים את מסמכי הטיול, ומקבלים קישור לשלוח למטיילים.</p>
 <div class="dev"><label for="k">מפתח API</label>
 <input id="k" type="password" autocomplete="off" spellcheck="false" placeholder="pab_..."></div>
-<h3 style="margin:20px 0 4px">1. חומרים לבניית הטיול</h3>
+<label for="ti" style="margin-top:16px">שם הטיול (לא חובה, אחרת נקרא מהמסמכים)</label>
+<input id="ti" type="text" autocomplete="off" style="direction:rtl;text-align:start">
+<div class="tdocs" id="b1box">
+<h3 style="margin:0 0 4px">1. חומרים לבניית הטיול</h3>
 <p class="note" style="margin:0 0 10px">נקראים ונמחקים. לא נשמרים בטיול.</p>
 <label for="f">קבצים (PDF, Word, Excel, מייל eml, תמונה, טקסט)</label>
 <input id="f" class="fpick" type="file" multiple accept=".pdf,.docx,.xlsx,.eml,.txt,.csv,.png,.jpg,.jpeg,.webp"><label for="f" class="filebtn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><polyline points="7,8 12,3 17,8"/><path d="M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/></svg><span>בחירת קבצים</span></label>
 <p class="note" id="fl"></p>
 <label for="x" style="margin-top:12px">או הדביקו טקסט (מייל, מסלול, פרטי הזמנה)</label>
 <textarea id="x" spellcheck="false" style="direction:rtl;text-align:start;font-family:inherit;font-size:15px;min-height:130px"></textarea>
-<label for="ti" style="margin-top:12px">שם הטיול (לא חובה, אחרת נקרא מהמסמכים)</label>
-<input id="ti" type="text" autocomplete="off" style="direction:rtl;text-align:start">
 <p class="note">אל תשלחו דרכונים או פרטי תשלום. מספרי כרטיס ודרכון שבטקסט מוסרים אוטומטית לפני הקריאה, אבל לא ניתן לסנן אותם מתוך קובצי PDF ותמונות.</p>
+</div>
 <div class="tdocs">
-<h3 style="margin:0 0 4px">2. מסמכים לנוסעים (לא חובה)</h3>
-<p class="note" style="margin:0 0 10px">נשמרים בטיול. כרטיסי טיסה ורכבת, כניסות, שוברים וויזות. PDF או תמונה, עד 8 מסמכים, עד 8MB כל אחד.</p>
-<p class="note" style="margin:-4px 0 10px">כרטיס אישי של נוסע: בסעיף 3.</p>
+<h3 style="margin:0 0 4px">2. מסמכים לנסיעה <span class="nw">(לא חובה)</span></h3>
+<p class="note" style="margin:0 0 10px">כרטיסים, שוברים, ויזות וכרטיסי כניסה. אנחנו מזהים לבד מה לכל הקבוצה ומה של נוסע מסוים.</p>
+<p class="note" style="margin:-4px 0 10px">PDF או תמונה, עד 8MB כל אחד.</p>
 <label for="td">מסמכים</label>
 <input id="td" class="fpick" type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.gif"><label for="td" class="filebtn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><polyline points="7,8 12,3 17,8"/><path d="M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/></svg><span>בחירת מסמכים</span></label>
-<div id="tdl"></div>
-</div>
-<div class="tdocs" id="tkbox">
-<h3 style="margin:0 0 4px">3. כרטיסי טיסה של הנוסעים <span class="nw">(לא חובה)</span></h3>
-<p class="note" style="margin:0 0 10px">כל כרטיס משויך לנוסע לפי השם שמודפס עליו ולפי רשימת החדרים שבסעיף 1. רק המדריך והנוסע רואים אותו. בכל קובץ נוסע אחד, ולנוסע יכולים להיות עד 4 כרטיסים, למשל הלוך וחזור. PDF או תמונה, עד 8MB כל אחד.</p>
-<label for="tk">כרטיסים</label>
-<input id="tk" class="fpick" type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.gif"><label for="tk" class="filebtn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><polyline points="7,8 12,3 17,8"/><path d="M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/></svg><span>בחירת כרטיסים</span></label>
-<p class="tlist" id="tkl" aria-live="polite"></p>
+<ul class="flist" id="tdl" aria-live="polite"></ul>
 </div>
 <div class="row">
 <button class="go" id="send" type="button">יצירת טיול</button>
@@ -407,7 +394,6 @@ bdi.fname>bdi{display:inline-block;max-width:100%;overflow-wrap:anywhere;vertica
 <div class="result" id="out" role="status" aria-live="polite"></div>
 </div>
 
-<section class="tplbox" id="tplbox" aria-labelledby="new-h"><div class="try" id="tpl" role="tabpanel" aria-labelledby="tab-tpl"></div></section>
 
 <section class="mytrips" id="mytrips" hidden aria-labelledby="mt-h"><div class="try" id="mt"></div></section>
 
@@ -538,6 +524,7 @@ curl -X DELETE https://pab-api.dana-lees.workers.dev/v1/trips/k3j9x0ab/documents
   var MSG={401:'המפתח לא תקין. בדקו שהדבקתם אותו כולו.',403:'החשבון הושבת או שאין לו הרשאה לפעולה.',413:'הבקשה גדולה מדי.',429:'עברתם את המכסה: 30 בקשות בשעה או המכסה החודשית.'};
   var ERR={edits_unavailable:'לא הצלחנו לבדוק את העריכות באפליקציה. נסו שוב בעוד כמה דקות.',extraction_unavailable:'הקריאה האוטומטית אינה פעילה כרגע. פנו אלינו.',extraction_budget_reached:'הקריאה האוטומטית הגיעה לתקרה החודשית. פנו אלינו.',extraction_failed:'הקריאה האוטומטית נכשלה. נסו שוב בעוד רגע.',nothing_to_read:'צרפו קובץ או הדביקו טקסט.'};
   function busy(b){ ['send','me','sendj'].forEach(function(i){ $(i).disabled=b; }); }
+  var SENT=[];
   function call(method, path, body, msg){
     var key=$('k').value.trim(); if(!key){ show('bad',['הדביקו קודם את מפתח ה-API.']); return Promise.resolve(null); }
     busy(true); show('wait',[msg||'שולח...']);
@@ -549,6 +536,9 @@ curl -X DELETE https://pab-api.dana-lees.workers.dev/v1/trips/k3j9x0ab/documents
     if(!x) return; var b=x.body;
     if(x.status===201){
       var ok=b.status==='published', nodes=[el('strong', ok?'הטיול מוכן. שני הקישורים פעילים:':'הטיול התקבל וממתין לבדיקה שלנו. הקישורים יופיעו ברשימת הטיולים אחרי האישור.')];
+      /* the documents first (design-review 12.12): a line here, and each file's result under its row in box 2 */
+      (b.documents_report||[]).forEach(function(l){ var d=SENT[l.document]; if(d && l.auto) fileResult(d.row,l,b.trip_id,d); });
+      var ss=sortSummary(b.documents_report); if(ss) nodes.push(ss);
       var col=el('div');
       if(ok){ var act=h('div','tc-act res-act'); linkButtons({trip_id:b.trip_id,title:''},act); col.appendChild(act);
         col.appendChild(el('p','קישור המטיילים נשלח למטיילים. קישור המדריך פותח את אותה אפליקציה עם עריכה, ולא נשלח למטיילים.','note')); }
@@ -558,7 +548,7 @@ curl -X DELETE https://pab-api.dana-lees.workers.dev/v1/trips/k3j9x0ab/documents
         ifr.onload=function(){ var n=0; (function look(){ var d=null; try{ d=ifr.contentDocument; }catch(e){} if(d && d.querySelector('.app-screen,[data-screen],.home-nav')){ ph.hidden=false; return; } if(++n<20) setTimeout(look,400); })(); };
         ifr.src=b.link; fr.appendChild(ifr); ph.appendChild(fr); ph.appendChild(el('p','ככה המטיילים יראו את הטיול','phonecap')); two.appendChild(ph); nodes.push(two); }
       else nodes.push(col);
-      var tkr=ticketsReport(b); if(tkr) nodes.push(tkr);
+      var tkr=ticketsReport(b); if(tkr) nodes.splice(ss?2:1,0,tkr);
       if(!ok && b.review_reason && b.review_reason.indexOf('set to approve')<0) nodes.push(el('div','סיבה: '+b.review_reason));
       if(b.guide_read){ var gr=b.guide_read, gp=[]; if(gr.people) gp.push(gr.people===1?'נוסע אחד':gr.people+' נוסעים'); if(gr.suppliers) gp.push(gr.suppliers===1?'ספק אחד':gr.suppliers+' ספקים'); if(gr.hotels) gp.push(gr.hotels===1?'מלון אחד':gr.hotels+' מלונות'); if(gr.day_notes) gp.push(gr.day_notes===1?'הערות ליום אחד':'הערות ל-'+gr.day_notes+' ימים'); if(gp.length) nodes.push(el('div','למסך המדריך נקראו: '+gp.join(', ')+'. רק קישור המדריך מציג אותם.')); }
       if(b.notes && b.notes.length){ nodes.push(el('div','מה שלא היה ברור בקריאה:')); nodes.push(list(b.notes)); }
@@ -578,34 +568,57 @@ curl -X DELETE https://pab-api.dana-lees.workers.dev/v1/trips/k3j9x0ab/documents
     var left=sel.length; if(!left) return;
     sel.forEach(function(f){ var r=new FileReader(); r.onload=function(){ files.push({name:f.name,data:String(r.result).split(',')[1]||''}); if(--left===0){ $('fl').innerHTML=''; files.forEach(function(x,i){ if(i) $('fl').appendChild(document.createTextNode(' · ')); var b=document.createElement('bdi'); b.textContent=x.name; $('fl').appendChild(b); }); } }; r.readAsDataURL(f); });
   };
-  // the travellers' documents: kept in the trip, each with its kind and the booking it belongs to
-  var tdocs=[], KINDS=[['flight','טיסה'],['train','רכבת'],['entry','כניסה'],['hotel','מלון'],['visa','ויזה'],['car','רכב'],['transfer','העברה'],['insurance','ביטוח'],['other','אחר']];
+  // the trip's documents (one box, 12.12): sent without a kind, the Worker sorts each one (group, personal, or not stored and why)
+  var tdocs=[];
   $('td').onchange=function(){
-    tdocs=[]; $('tdl').innerHTML=''; var sel=Array.prototype.slice.call($('td').files);
-    if(sel.length>8){ $('tdl').textContent='עד 8 מסמכים.'; $('td').value=''; return; }
-    if(sel.some(function(f){ return f.size>8*1024*1024; })){ $('tdl').textContent='כל מסמך עד 8MB.'; $('td').value=''; return; }
-    sel.forEach(function(f,i){ var d={name:f.name.replace(/\.[a-z0-9]+$/i,''),data:'',kind:/train|rail|רכבת/i.test(f.name)?'train':/visa|ויזה/i.test(f.name)?'visa':/hotel|voucher|מלון/i.test(f.name)?'hotel':'flight',booking:''}; tdocs.push(d);
-      var row=document.createElement('div'); row.className='tdoc';
-      row.innerHTML='<b><bdi></bdi></b><select aria-label="סוג המסמך">'+KINDS.map(function(k){ return '<option value="'+k[0]+'"'+(k[0]===d.kind?' selected':'')+'>'+k[1]+'</option>'; }).join('')+'</select><input type="text" aria-label="לאיזו הזמנה" placeholder="מספר טיסה או שם המלון (לא חובה)">';
-      row.querySelector('bdi').textContent=f.name; row.querySelector('select').onchange=function(){ d.kind=this.value; }; row.querySelector('input').oninput=function(){ d.booking=this.value.trim(); };
-      $('tdl').appendChild(row);
+    tdocs=[]; var ul=$('tdl'); ul.textContent=''; var sel=Array.prototype.slice.call($('td').files), total=0, er=function(t){ var li=h('li',null,[el('span',t,'rs bad')]); li.setAttribute('role','alert'); ul.appendChild(li); $('td').value=''; };
+    if(sel.length>40) return er('אפשר לבחור עד 40 מסמכים.');
+    if(sel.some(function(f){ total+=f.size; return f.size>8*1024*1024; })) return er('כל מסמך עד 8MB. אפשר לבחור שוב בלי הקובץ הגדול.');
+    if(total>20*1024*1024) return er('עד 20MB לכל המסמכים יחד. את השאר אפשר להוסיף אחרי שהטיול נוצר.');
+    sel.forEach(function(f){ var d={name:f.name.replace(/\.[a-z0-9]+$/i,''),file:f.name,data:''}; tdocs.push(d);
+      d.row=h('li',null,[fn(f.name,'fn')]); ul.appendChild(d.row);
       var r=new FileReader(); r.onload=function(){ d.data=String(r.result).split(',')[1]||''; }; r.readAsDataURL(f); });
   };
-  // the travellers' flight tickets: files as they are, matched by the Worker to the rooming list by the name printed on each
-  var tks=[];
-  $('tk').onchange=function(){
-    tks=[]; var box=$('tkl'); box.textContent=''; var sel=Array.prototype.slice.call($('tk').files), total=0;
-    if(sel.length>120){ box.textContent='אפשר לבחור עד 120 כרטיסים.'; $('tk').value=''; return; }
-    if(sel.some(function(f){ total+=f.size; return f.size>8*1024*1024; })){ box.textContent='כל כרטיס עד 8MB. אפשר לבחור שוב בלי הקובץ הגדול.'; $('tk').value=''; return; }
-    if(total>20*1024*1024){ box.textContent='עד 20MB לכל הכרטיסים יחד. אפשר לבחור פחות כרטיסים.'; $('tk').value=''; return; }
-    if(!sel.length) return;
-    box.appendChild(document.createTextNode((sel.length===1?'נבחר כרטיס אחד':'נבחרו '+sel.length+' כרטיסים')+':'));
-    sel.forEach(function(f){ var d={name:f.name,data:''}; tks.push(d); var line=el('span',null,'f'); line.appendChild(nw(f.name)); box.appendChild(line);   /* one file per line (design-review 11.12) */
-      var r=new FileReader(); r.onload=function(){ d.data=String(r.result).split(',')[1]||''; }; r.readAsDataURL(f); });
-  };
+  /* each file's result, under its row: "לכל הקבוצה" / "אישי: {name}" / "לא נשמר: {reason}", and for a file we were unsure of,
+     "להציג לכל הקבוצה" (sends it again with group: true; never done on doubt by itself) */
+  function fileResult(row,line,tripId,d){
+    var old=row.querySelector('.rs'); if(old) old.remove(); var ob=row.querySelector('.share'); if(ob) ob.remove();
+    if(!line) return;
+    var who=line.to_all||(line.to?[line.to]:[]), ppl=['אישי: ']; who.forEach(function(n,i){ if(i) ppl.push(', '); ppl.push(bd(n)); });
+    var rs=line.status==='group'?el('span','לכל הקבוצה','rs ok'):line.status==='personal'?h('span','rs ok',ppl):el('span','לא נשמר: '+autoWhy(line.reason),'rs bad');
+    row.appendChild(rs);
+    (line.status==='personal'&&line.not_stored_for||[]).forEach(function(x){ row.appendChild(h('span','rs bad',['לא נשמר ל-',bd(x.to),': '+(/already has \d+ tickets/.test(x.reason||'')?'כבר יש 4 מסמכים, המספר המרבי.':autoWhy(x.reason))])); });   /* a couple's ticket, one of them at 4 */
+    if(GROUPFULL.test(line.reason||'')) FULL[tripId]=true;
+    if(groupFull(tripId) && row.parentNode){ [].slice.call(row.parentNode.querySelectorAll('.share')).forEach(function(x){ x.remove(); }); }   /* 8 of 8: no row offers it */
+    if(line.status==='not_stored' && line.can_share && d && d.data && !groupFull(tripId) && !GROUPFULL.test(line.reason||'')){ var b=btn('להציג לכל הקבוצה','sm share',function(){ if(d.sending) return; d.sending=true; b.disabled=true;   /* one send at a time, even after the rows are drawn again */
+      api('POST','/v1/trips/'+tripId+'/documents',{documents:[{name:d.name,data:d.data,group:true}]}).then(function(x){ d.sending=false; b.disabled=false; var l2=x.body&&x.body.documents_report&&x.body.documents_report[0];
+        if(x.status===200 && l2 && l2.status==='group'){ Object.keys(line).forEach(function(k){ delete line[k]; }); for(var k in l2) line[k]=l2[k];   /* the kept line too: the update screen draws its rows again from it */
+          fileResult(row,line,tripId,d); if(MT.cur && MT.cur.trip_id===tripId) loadTrip(); return; }
+        rs.textContent=x.net?'אין חיבור לאינטרנט. אפשר לנסות שוב כשיש רשת.':l2&&l2.reason?'לא נשמר: '+autoWhy(l2.reason):GROUPFULL.test(errText(x)+JSON.stringify(x.body||''))?'לא נשמר: '+autoWhy('documents per trip'):(errText(x)||'לא הצלחנו לשמור את המסמך. אפשר לנסות שוב.'); }); });
+      if(d.sending) b.disabled=true; row.appendChild(b); }
+  }
+  /* the single box's short reasons (microcopy 12.12, copy.md "סיבות קצרות בתיבה האחת"): the most specific first */
+  var FULL={};
+  function groupFull(id){ if(MT.cur && MT.cur.trip_id===id && MT.ov) return (MT.ov.documents||[]).length>=8; return !!FULL[id]; }   /* the update screen counts; the create form remembers the answer */
+  var GROUPFULL=/documents for the whole group \(the limit\)|documents per trip/;
+  var AUTOWHY=[[GROUPFULL,'כבר יש 8 מסמכים לכל הקבוצה.'],[/different names for the same traveller/,'שני קבצים לאותו נוסע, בשמות שונים.'],
+    [/too many scanned/,'יותר מדי סרוקים בשליחה אחת. אפשר לשלוח שוב.'],[/not printed in the file/,'לא הצלחנו לוודא את השם.'],
+    [/more than one passenger|several travellers|more travellers than one personal document/,'יש בקובץ יותר מ-4 נוסעים. צריך קובץ נפרד לכל נוסע.'],
+    [/both group and personal signs/,'לא ברור אם המסמך אישי או לכל הקבוצה.'],[/a traveller name is on this document/,'יש על המסמך שם של נוסע.'],[/part of a traveller name/,'יש על המסמך חלק משם של נוסע.'],[/nothing shows this document is for the whole group/,'לא ברור שהמסמך לכל הקבוצה.'],
+    [/no traveller with this name/,'השם על המסמך לא ברשימה.'],[/two or more travellers/,'השם מתאים לכמה נוסעים.'],
+    [/no traveller name we could read|no passenger name/,'לא נמצא שם של נוסע.'],[/no travellers list/,'אין רשימת חדרים בסעיף 1.'],
+    [/could not be read/,'הקובץ לא נקרא. אפשר לנסות שוב.'],[/could not be matched/,'השיוך לא הצליח. אפשר לנסות שוב.'],
+    [/already has \d+ tickets/,'לנוסע כבר יש 4 מסמכים, המספר המרבי.'],[/personal tickets \(the limit\)/,'הטיול הגיע למספר המרבי של מסמכים אישיים.'],
+    [/MB together/,'המסמכים האישיים בטיול גדולים מדי יחד.']];
+  function autoWhy(r){ r=String(r||''); for(var i=0;i<AUTOWHY.length;i++) if(AUTOWHY[i][0].test(r)) return AUTOWHY[i][1]; return 'לא הצלחנו לשייך את המסמך.'; }
+  function sortSummary(rep){ var a=(rep||[]).filter(function(x){ return x && x.auto; }); if(!a.length) return null;
+    var g=a.filter(function(x){ return x.status==='group'; }).length, p=a.filter(function(x){ return x.status==='personal'; }).length, n=a.length-g-p, bits=[];
+    if(g) bits.push(g===1?'מסמך אחד לכל הקבוצה':g+' לכל הקבוצה'); if(p) bits.push(p===1?'מסמך אישי אחד':p+' אישיים'); if(n) bits.push(n===1?'מסמך אחד לא נשמר':n+' לא נשמרו');
+    var t=el('p','המסמכים: '+bits.join(', ')+'.'+(n?' הסיבה מופיעה ליד כל קובץ.':''),n?'need':''); if(n) t.setAttribute('role','alert'); return t; }
   // what happened to each ticket (documents_report lines with `ticket`): to whom it was linked, and a clear warning for each that was not
   // the most specific reasons first, so "two files, different names" is never caught by a shorter rule (copy.md section ד)
-  var TKWHY=[[/different names for the same traveller/,'שני קבצים בשליחה הזו מתאימים לאותו נוסע, אבל השם שונה בכל אחד.'],
+  var TKWHY=[[/no traveller name we could read/,'לא מצאנו על המסמך שם של נוסע.'],[/document could not be read this time/,'לא הצלחנו לקרוא את המסמך הפעם.'],
+    [/documents for the whole group \(the limit\)/,'יש כבר 8 מסמכים לכל הקבוצה, המספר המרבי.'],[/different names for the same traveller/,'שני קבצים בשליחה הזו מתאימים לאותו נוסע, אבל השם שונה בכל אחד.'],
     [/too many scanned tickets/,'בשליחה הזו היו יותר מדי כרטיסים סרוקים, והכרטיס הזה לא נקרא. אפשר לשלוח אותו בשליחה נוספת.'],
     [/not printed in the file/,'לא הצלחנו לוודא שהשם שקראנו כתוב בקובץ.'],
     [/more than one passenger/,'בקובץ מופיעים שמות של כמה נוסעים. אפשר לשלוח קובץ נפרד לכל נוסע.'],
@@ -787,7 +800,7 @@ curl -X DELETE https://pab-api.dana-lees.workers.dev/v1/trips/k3j9x0ab/documents
   function homeHint(box){ if(document.body.classList.contains('partner')) box.appendChild(el('p','אפשר לשמור את הדף במסך הבית של הטלפון. באייפון: בספארי לוחצים על כפתור השיתוף, ואז "הוספה למסך הבית". באנדרואיד: בתפריט שלוש הנקודות, "הוספה למסך הבית".','homehint')); }
 
   /* ---- the update screen ---- */
-  function openTrip(t){ MT.cur=t; var box=mtBox(); box.textContent=''; box.appendChild(backBtn()); box.appendChild(el('h2','עדכון: '+(t.title||'')));
+  function openTrip(t){ MT.cur=t; MT.added=null; var box=mtBox(); box.textContent=''; box.appendChild(backBtn()); box.appendChild(el('h2','עדכון: '+(t.title||'')));
     var l=el('p','טוענים…','note'); l.setAttribute('role','status'); box.appendChild(l); box.scrollIntoView({block:'start'}); loadTrip(); }
   function backBtn(){ var b=btn('','backl',function(){ mtLoad(); }); b.appendChild(icon(SV.back)); b.appendChild(document.createTextNode('הטיולים שלי')); return b; }
   function loadTrip(after){
@@ -811,7 +824,7 @@ curl -X DELETE https://pab-api.dana-lees.workers.dev/v1/trips/k3j9x0ab/documents
     var kp=h('p','keep',[icon(SV.lock),el('span','הקישורים של הטיול לא משתנים. המטיילים והמדריך ממשיכים באותו קישור.')]); box.appendChild(kp);
     if(ov.end && ov.end<today()) box.appendChild(el('p','הטיול הסתיים ב-'+dmy(ov.end)+'.'+(ov.delete_on?' אפשר לעדכן אותו עד שהנתונים יימחקו ב-'+dmy(ov.delete_on)+'.':''),'endedl'));
     var s=h('div'); s.id='mt-slot'; s.setAttribute('aria-live','polite');
-    box.appendChild(boxMaterials()); box.appendChild(s); box.appendChild(boxDocs()); box.appendChild(boxTickets()); box.appendChild(boxRetention()); box.appendChild(boxLog());
+    box.appendChild(boxMaterials()); box.appendChild(s); box.appendChild(boxDocs()); box.appendChild(boxRetention()); box.appendChild(boxLog());
     var dg=h('div','danger',[el('p','מחיקה סוגרת את כל הקישורים של הטיול, גם את הכרטיסים האישיים. אי אפשר לשחזר.')]); var db=btn('מחיקת הטיול','b-del',function(){ delDialog(sm,db); }); dg.appendChild(db); box.appendChild(dg);
   }
   function lockAll(on){ MT.busy=on; Array.prototype.forEach.call(mtBox().querySelectorAll('.cur .sm,.tdocs .filebtn'),function(b){ if(b.tagName==='BUTTON') b.disabled=on; else b.classList.toggle('off',on); }); }
@@ -933,7 +946,7 @@ curl -X DELETE https://pab-api.dana-lees.workers.dev/v1/trips/k3j9x0ab/documents
       items.push(h('li',null,[h('div',null,[h('span','who',[k>1?'לשלוח שוב את הכרטיסים ל-':'לשלוח שוב את הכרטיס ל-',bd(nm)]),h('span','meta',['במסך המדריך: בוחרים את ',bd(nm),', ואז "'+(k>1?'שליחת הכרטיסים':'שליחת הכרטיס')+'". הקישור הקודם כבר לא עובד.'])])])); });
     var renamedNo=rp.renamed.filter(function(x){ return (s.resend||[]).indexOf(x.to)<0; }).map(function(x){ return x.to; });
     rp.added.map(function(x){ return x.name; }).concat(renamedNo).filter(function(nm){ return (s.without_ticket||[]).indexOf(nm)>=0; }).forEach(function(nm){
-      items.push(h('li',null,[h('div',null,[h('span','who',['ל-',bd(nm),' אין כרטיס']),el('span','אפשר להוסיף אותו בסעיף 3, "כרטיסי טיסה של הנוסעים".','meta')])])); });
+      items.push(h('li',null,[h('div',null,[h('span','who',['ל-',bd(nm),' אין כרטיס']),el('span','אפשר להוסיף אותו בסעיף 3, "מסמכים אישיים של הנוסעים".','meta')])])); });
     if(items.length){ var t=h('div','tkr',[el('h4','מה עוד לעשות')]), u=h('ul'); items.forEach(function(i){ u.appendChild(i); }); t.appendChild(u); todo.appendChild(t); }
     var bp=h('p'); bits.forEach(function(x,i){ bp.appendChild(ns((i?'·\u00a0':'')+x+(i===bits.length-1?'.':''))); bp.appendChild(document.createTextNode(' ')); }); bp.appendChild(document.createTextNode('הקישורים של הטיול לא השתנו.'));
     report('ok','רשימת החדרים עודכנה',[bp],items.length?todo:null);
@@ -946,14 +959,30 @@ curl -X DELETE https://pab-api.dana-lees.workers.dev/v1/trips/k3j9x0ab/documents
   function guessKind(n){ return /train|rail|רכבת/i.test(n)?'train':/visa|ויזה/i.test(n)?'visa':/hotel|voucher|מלון|שובר/i.test(n)?'hotel':/flight|ticket|טיסה/i.test(n)?'flight':'other'; }
   function docsReport(lines,count){ var t=h('div','tkr'), u=h('ul'); lines.forEach(function(l){ u.appendChild(h('li',null,[icon(ICON_OK),h('div',null,[el('span',l[0],'lbl'),fn(l[1],'blk')])])); }); t.appendChild(u);
     report('ok','המסמכים עודכנו',null,h('div',null,[t,el('p','המטיילים יראו את השינוי בפתיחה הבאה עם אינטרנט. '+count+' מתוך 8 מסמכים.','note')])); }
+  /* box 2 (one box, 12.12): the trip's documents. Group documents and personal ones in two short lists; one button adds files, and the
+     Worker sorts each. Each new file's result stays under its row (MT.added) until another trip is opened */
   function boxDocs(){
-    var ov=MT.ov, docs=ov.documents||[], max=ov.max_documents||8, b=h('div','tdocs',[h('div','box-h',[el('h3','2. מסמכים לנוסעים'),el('span',docs.length+' מתוך '+max,'c')])]), ul=h('ul','cur'), msg=el('p','','boxmsg bad'); msg.setAttribute('role','alert');
-    b.id='mt-b2'; docs.forEach(function(d){ var li=curRow(h('span','k fk',[fn(d.name,'f')]),[docMeta(d)],[btn('החלפה','sm',function(){ pick(false,ACC_DOC,function(f){ replaceDoc(d,f[0],msg); }); }),btn('הסרה','sm rm',function(){ askRemove(li,'להסיר את המסמך? המטיילים לא יראו אותו יותר.',function(){ return removeDoc(d,msg); }); })]); ul.appendChild(li); });
-    b.appendChild(ul); var free=max-docs.length;
-    var add=fileBtn('הוספת מסמכים',function(){ pick(true,ACC_DOC,function(f){ addDocs(f,free,msg); }); }); if(!free){ add.disabled=true; add.classList.add('off'); } b.appendChild(add);
-    if(!free) b.appendChild(el('p','יש כבר 8 מסמכים, המספר המרבי. אפשר להסיר מסמך או להחליף אותו.','boxmsg'));
+    var ov=MT.ov, docs=ov.documents||[], max=ov.max_documents||8, b=h('div','tdocs',[h('div','box-h',[el('h3','2. מסמכים לנסיעה')])]), ul=h('ul','cur'), msg=el('p','','boxmsg bad'); msg.setAttribute('role','alert');
+    b.id='mt-b2'; b.appendChild(el('p','כרטיסים, שוברים, ויזות וכרטיסי כניסה. אנחנו מזהים לבד מה לכל הקבוצה ומה של נוסע מסוים.','note boxhelp'));
+    b.appendChild(h('div','sub-h',[el('h4','לכל הקבוצה'),el('span',docs.length+' מתוך '+max,'c')]));
+    docs.forEach(function(d){ var li=curRow(h('span','k fk',[fn(d.name,'f')]),[docMeta(d)],[btn('החלפה','sm',function(){ pick(false,ACC_DOC,function(f){ replaceDoc(d,f[0],msg); }); }),btn('הסרה','sm rm',function(){ askRemove(li,'להסיר את המסמך? המטיילים לא יראו אותו יותר.',function(){ return removeDoc(d,msg); }); })]); ul.appendChild(li); });
+    if(docs.length) b.appendChild(ul); else b.appendChild(el('p','עוד אין מסמכים לכל הקבוצה.','note'));
+    b.appendChild(boxTickets());
+    var add=fileBtn('הוספת מסמכים',function(){ pick(true,ACC_DOC,function(f){ addAuto(f,msg); }); }), wrap=h('div',null,[add]); wrap.style.marginTop='12px'; b.appendChild(wrap);
+    if(MT.added && MT.added.trip===MT.cur.trip_id && MT.added.list.length){ var al=h('ul','flist'); al.id='mt-added'; MT.added.list.forEach(function(a){ var li=h('li',null,[fn(a.file,'fn')]); al.appendChild(li); fileResult(li,a.line,MT.cur.trip_id,a.d); }); b.appendChild(al); }
     b.appendChild(msg); return b;
   }
+  function addAuto(fl,msg){ msg.textContent=''; var total=0;
+    if(fl.length>40){ msg.textContent='אפשר לבחור עד 40 מסמכים.'; return; }
+    if(fl.some(function(f){ total+=f.size; return f.size>8*1024*1024; })){ msg.textContent='כל מסמך עד 8MB. אפשר לבחור שוב בלי הקובץ הגדול.'; return; }
+    if(total>20*1024*1024){ msg.textContent='עד 20MB לכל המסמכים יחד. אפשר לבחור פחות מסמכים.'; return; }
+    var sent=[], wait=el('p','קוראים את המסמכים ומזהים למי כל אחד. זה לוקח עד דקה.','note'); wait.setAttribute('role','status'); msg.parentNode.insertBefore(wait,msg);
+    readFiles(fl).then(function(fs){ sent=fs.map(function(x){ return {name:x.name.replace(/\.[a-z0-9]+$/i,''),file:x.name,data:x.data}; });
+      return docCall('POST','/v1/trips/'+MT.cur.trip_id+'/documents',{files:sent.map(function(d){ return {name:d.name,data:d.data}; })},function(x){ return x.status===422?'אפשר להוסיף עד 40 מסמכים בכל פעם.':'המסמכים לא נוספו. אפשר לנסות שוב בעוד רגע.'; },msg); })
+      .then(function(x){ wait.remove(); if(!x) return; var rep=x.body.documents_report||[];
+        MT.added={trip:MT.cur.trip_id,list:sent.map(function(d,i){ return {file:d.file,d:d,line:rep.filter(function(r){ return r.document===i; })[0]||null}; })};
+        loadTrip(function(){ var s=slot(); s.textContent=''; var ss=sortSummary(rep); if(ss){ s.appendChild(h('div','result '+(/לא נשמר/.test(ss.textContent)?'bad':'ok'),[ss])); }
+          var a=$('mt-added'); if(a) a.scrollIntoView({block:'nearest'}); }); }); }
   function askRemove(li,q,fn){ if(MT.busy) return; var keep=Array.prototype.slice.call(li.childNodes); li.classList.add('ask'); var acts=li.querySelector('.acts'); acts.style.display='none';
     var p=el('p',q), a=h('div','acts'); var yes=btn('הסרה','sm rmf',function(){ yes.disabled=true; fn().then(function(ok){ if(!ok) undo(); }); }), no=btn('ביטול','sm',undo); a.appendChild(yes); a.appendChild(no);
     if(typeof q!=='string'){ p=q; } li.appendChild(p); li.appendChild(a); yes.focus();
@@ -966,20 +995,15 @@ curl -X DELETE https://pab-api.dana-lees.workers.dev/v1/trips/k3j9x0ab/documents
       .then(function(x){ if(x) loadTrip(function(){ docsReport([['הוחלף',f.name]],(x.body.documents||[]).length); }); }); }
   function removeDoc(d,msg){ return docCall('DELETE','/v1/trips/'+MT.cur.trip_id+'/documents/'+d.n,undefined,function(){ return 'המסמך לא הוסר. אפשר לנסות שוב בעוד רגע.'; },msg)
       .then(function(x){ if(x) loadTrip(function(){ docsReport([['הוסר',d.name]],(x.body.documents||[]).length); }); return !!x; }); }
-  function addDocs(fl,free,msg){ msg.textContent='';
-    if(fl.length>free){ msg.textContent=free===1?'אפשר להוסיף עוד מסמך אחד.':'אפשר להוסיף עוד '+free+' מסמכים.'; return; }
-    if(fl.some(function(f){ return f.size>8*1024*1024; })){ msg.textContent='כל מסמך עד 8MB.'; return; }
-    readFiles(fl).then(function(fs){ return docCall('POST','/v1/trips/'+MT.cur.trip_id+'/documents',{documents:fs.map(function(x){ return {name:x.name.replace(/\.[a-z0-9]+$/i,''),data:x.data,kind:guessKind(x.name)}; })},function(x){ return x.status===422?(free===1?'אפשר להוסיף עוד מסמך אחד.':'אפשר להוסיף עוד '+free+' מסמכים.'):'המסמכים לא נוספו. אפשר לנסות שוב בעוד רגע.'; },msg); })
-      .then(function(x){ if(x) loadTrip(function(){ docsReport(fl.map(function(f){ return ['נוסף',f.name]; }),(x.body.documents||[]).length); }); }); }
   /* box 3: the travellers' tickets: matched to the CURRENT list; replace keeps the personal link; remove takes one ticket */
   function boxTickets(){
     var ov=MT.ov, tk=ov.tickets||[], g=ov.guide, total=g?g.people:0, byWho=[], idx={};
     tk.forEach(function(t){ if(!(t.traveller in idx)){ idx[t.traveller]=byWho.length; byWho.push({who:t.traveller,list:[]}); } byWho[idx[t.traveller]].list.push(t); });
     byWho.sort(function(a,b){ return String(a.who).localeCompare(String(b.who),'he'); });
-    var b=h('div','tdocs',[h('div','box-h',[el('h3','3. כרטיסי טיסה של הנוסעים'),total?el('span',byWho.length+' מתוך '+total+' נוסעים עם כרטיס','c'):null])]);
+    var b=h('div','tsub',[h('div','sub-h',[el('h4','אישיים'),total?el('span',byWho.length+' מתוך '+total+' נוסעים','c'):null])]);   /* a part of box 2 (12.12) */
     b.id='mt-b3'; var without=ov.travellers_without_ticket||[], note=h('p','note'); note.style.margin='2px 0 0';
-    if(!total) note.textContent='לא מצאנו רשימת חדרים בחומרים שבסעיף 1.';
-    else { if(without.length){ note.append('בלי כרטיס: '); without.slice(0,8).forEach(function(n,i){ if(i) note.append(', '); note.append(bd(n)); }); if(without.length>8) note.append(' ועוד '+(without.length-8)); note.append('. '); } note.append('כרטיס חדש משויך לפי רשימת הנוסעים הנוכחית.'); }
+    if(!total) note.textContent='בלי רשימת חדרים אין למי לשייך מסמך אישי. אפשר להוסיף רשימה בסעיף 1.';
+    else { note.append('רק הנוסע והמדריך רואים. '); if(without.length){ note.append('בלי מסמך אישי: '); without.slice(0,8).forEach(function(n,i){ if(i) note.append(', '); note.append(bd(n)); }); if(without.length>8) note.append(' ועוד '+(without.length-8)); note.append('.'); } }
     b.appendChild(note);
     var ul=h('ul','cur'), msg=el('p','','boxmsg bad'); msg.setAttribute('role','alert');
     var tkm=function(t){ return h('span','m',[fn(tkFile(t),'f'),t.printed?' ·\u00a0':null,t.printed?bd(t.printed,'nw',true):null]); };
@@ -988,9 +1012,9 @@ curl -X DELETE https://pab-api.dana-lees.workers.dev/v1/trips/k3j9x0ab/documents
     var draw=function(all){ ul.textContent=''; (all?byWho:byWho.slice(0,3)).forEach(function(p){
       if(p.list.length===1) ul.appendChild(row(p,p.list[0]));
       else { ul.appendChild(curRow(h('span','k',[bd(p.who),' ',el('span','· '+p.list.length+' כרטיסים','m')]),null,null,'head')); p.list.forEach(function(t){ ul.appendChild(row(p,t,true)); }); } }); };
-    draw(false); b.appendChild(ul);
+    draw(false); if(byWho.length) b.appendChild(ul);
     if(byWho.length>3){ var more=btn('','more',function(){ draw(true); more.remove(); }); more.appendChild(icon(SV.down)); more.appendChild(document.createTextNode('הצגת כל '+byWho.length+' הנוסעים')); b.appendChild(more); }
-    var add=fileBtn('הוספת כרטיסים',function(){ pick(true,ACC_DOC,function(f){ addTickets(f,msg); }); }); var wrap=h('div',null,[add]); wrap.style.marginTop='8px'; if(!total){ add.disabled=true; add.classList.add('off'); } b.appendChild(wrap); b.appendChild(msg); return b;
+    b.appendChild(msg); return b;
   }
   function tkResult(title,who,lines){ var t=h('div','tkr'), u=h('ul',null,[h('li',null,[icon(ICON_OK),h('div',null,[h('span','who',[bd(who),' · '+title])].concat(lines.map(function(l){ return h('span','meta',l); })))])]); u.className='ok'; t.appendChild(u); return t; }
   function replaceTicket(who,t,f,msg){ if(f.size>8*1024*1024){ msg.textContent='כל כרטיס עד 8MB. אפשר לבחור שוב בלי הקובץ הגדול.'; return; }
@@ -1000,14 +1024,6 @@ curl -X DELETE https://pab-api.dana-lees.workers.dev/v1/trips/k3j9x0ab/documents
           else report('bad','',[f.name+' לא הוחלף. הכרטיס הקודם נשאר. '+tkWhy(line.reason)]); }); }); }
   function removeTicket(who,t,msg){ return docCall('DELETE','/v1/trips/'+MT.cur.trip_id+'/tickets/'+t.n,undefined,function(){ return 'הכרטיס לא הוסר. אפשר לנסות שוב בעוד רגע.'; },msg)
       .then(function(x){ if(x) loadTrip(function(){ report('ok','',null,tkResult('הוסר',who,[['הקישור האישי לא יפתח אותו יותר.']])); }); return !!x; }); }
-  function addTickets(fl,msg){ msg.textContent=''; var total=0;
-    if(fl.length>120){ msg.textContent='אפשר לבחור עד 120 כרטיסים.'; return; }
-    if(fl.some(function(f){ total+=f.size; return f.size>8*1024*1024; })){ msg.textContent='כל כרטיס עד 8MB. אפשר לבחור שוב בלי הקובץ הגדול.'; return; }
-    if(total>20*1024*1024){ msg.textContent='עד 20MB לכל הכרטיסים יחד. אפשר לבחור פחות כרטיסים.'; return; }
-    var wait=el('p','קוראים את השמות על הכרטיסים. זה לוקח עד דקה.','note'); msg.parentNode.appendChild(wait);
-    readFiles(fl).then(function(fs){ return docCall('POST','/v1/trips/'+MT.cur.trip_id+'/tickets',{tickets:fs.map(function(x){ return {name:x.name,data:x.data}; })},function(){ return 'הכרטיסים לא נשמרו. אפשר לנסות שוב בעוד רגע.'; },msg); })
-      .then(function(x){ wait.remove(); if(!x) return; var rep=(x.body.documents_report||[]).map(function(l,i){ return Object.assign({ticket:i},l); });
-        loadTrip(function(){ var box=ticketsReport({documents_report:rep}); var s=slot(); s.textContent=''; if(box){ box.setAttribute('role','status'); s.appendChild(box); s.scrollIntoView({block:'nearest'}); } }); }); }
   /* deleting the data after the trip, and the change log (numbers only) */
   function boxRetention(){
     var ov=MT.ov, w=h('div'), cur=ov.delete_after, sel=document.createElement('select'); sel.id='mt-ret';
@@ -1071,10 +1087,9 @@ curl -X DELETE https://pab-api.dana-lees.workers.dev/v1/trips/k3j9x0ab/documents
   $('send').onclick=function(){
     var txt=$('x').value.trim(); if(!files.length && !txt){ show('bad',['צרפו קובץ או הדביקו טקסט.']); return; }
     if(tdocs.some(function(d){ return !d.data; })){ show('bad',['המסמכים עוד נטענים. נסו שוב בעוד רגע.']); return; }
-    if(tks.some(function(d){ return !d.data; })){ show('bad',['הכרטיסים עוד נטענים. נסו שוב בעוד רגע.']); return; }
     var body={files:files,text:txt}; if($('ti').value.trim()) body.title=$('ti').value.trim();
-    if(tdocs.length) body.documents=tdocs.map(function(d){ var o={name:d.name,data:d.data,kind:d.kind}; if(d.booking) o.booking=d.booking; return o; });
-    if(tks.length) body.tickets=tks.map(function(d){ return {name:d.name,data:d.data}; });
+    if(tdocs.length) body.documents=tdocs.map(function(d){ return {name:d.name,data:d.data}; });   /* no kind: sorted by the Worker */
+    SENT=tdocs.slice(); SENT.forEach(function(d){ fileResult(d.row,null); });
     call('POST','/v1/trips/from-documents',JSON.stringify(body),'קוראים את המסמכים ובונים את הטיול. זה לוקח עד דקה...').then(done);
   };
   $('sendj').onclick=function(){
@@ -1088,53 +1103,24 @@ curl -X DELETE https://pab-api.dana-lees.workers.dev/v1/trips/k3j9x0ab/documents
   };
   $('reset').onclick=function(){ setExample(); show('wait',['הוחזרה הדוגמה.']); };
   /* ---- one link per agency: views, the ready trips, the home-screen icon ---- */
-  var PV={tpls:[],first:true};
-  PV.go=function(v,push){ var b=document.body; if(v==='tpl'&&!PV.tpls.length) v='new';
-    b.classList.remove('pv-list','pv-new','pv-tpl'); b.classList.add('pv-'+v);
-    $('tab-docs').setAttribute('aria-selected',String(v==='new')); $('tab-tpl').setAttribute('aria-selected',String(v==='tpl'));
-    (v==='tpl'?$('tpl'):$('create')).appendChild(out);
+  var PV={first:true};
+  PV.go=function(v,push){ var b=document.body; if(v!=='list') v='new';
+    b.classList.remove('pv-list','pv-new'); b.classList.add('pv-'+v);
+    $('create').appendChild(out);
     if(v==='list'){ if($('mytrips').hidden) mtShow(); else if(MT.cur||MT.fresh) mtLoad(); }
     if(push) history.pushState({pv:v},'',location.href);   /* the same address, #k= included: the phone's back button returns here */
     window.scrollTo(0,0); };
   window.addEventListener('popstate',function(e){ if(document.body.classList.contains('partner')) PV.go((e.state&&e.state.pv)||'list',false); });
-  $('tab-docs').onclick=function(){ if(!document.body.classList.contains('pv-new')) PV.go('new',false); };
-  $('tab-tpl').onclick=function(){ if(!document.body.classList.contains('pv-tpl')) PV.go('tpl',false); };
-  $('tabs').onkeydown=function(e){ if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight') return; var t=document.body.classList.contains('pv-tpl')?'new':'tpl'; PV.go(t,false); $(t==='tpl'?'tab-tpl':'tab-docs').focus(); e.preventDefault(); };
   $('mtlink').onclick=function(e){ e.preventDefault(); if(document.body.classList.contains('partner')) PV.go('list',true); else $('mytrips').scrollIntoView({block:'start'}); };
-  function tplName(x){ var n=x.name||{}; return n.he||n.en||n.es||x.id; }
-  function addDays(iso,n){ var d=new Date(iso+'T12:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); }
-  function tplBuild(){
-    var box=$('tpl'); box.textContent=''; var cur=function(){ return PV.tpls.filter(function(x){ return x.id===sel.value; })[0]; }, typed={};
-    box.appendChild(el('p','בוחרים טיול מוכן ותאריך יציאה, ומקבלים קישור לשלוח למטיילים.','note'));
-    var sel=document.createElement('select'); sel.id='tp-s'; PV.tpls.forEach(function(x){ var o=document.createElement('option'); o.value=x.id; o.textContent=tplName(x); sel.appendChild(o); });
-    var lab=function(f,t){ var l=el('label',t); l.htmlFor=f; return l; };
-    box.appendChild(h('div','fld',[lab('tp-s','טיול מוכן'),sel]));
-    var d=document.createElement('input'); d.type='date'; d.id='tp-d'; d.min=today(); var r=document.createElement('input'); r.type='text'; r.id='tp-r'; r.maxLength=80; r.autocomplete='off';
-    box.appendChild(h('div','row2',[h('div','fld',[lab('tp-d','תאריך יציאה'),d]),h('div','fld',[lab('tp-r','אסמכתא (לא חובה)'),r])]));
-    var sum=el('p','','sum'); sum.hidden=true; box.appendChild(sum);
-    var det=document.createElement('details'), stays=h('div'); det.appendChild(el('summary','החלפת מלונות (לא חובה)')); det.appendChild(el('p','אפשר להשאיר שדה ריק, ואז יוצג המלון שבתוכנית.','note')); det.appendChild(stays); box.appendChild(det);
-    var go=btn('יצירת טיול','go',null), err=el('p','','boxmsg bad'); err.setAttribute('role','alert'); box.appendChild(h('div','row',[go])); box.appendChild(err);
-    function paint(){ var x=cur(), s=d.value; Array.prototype.forEach.call(stays.querySelectorAll('input'),function(i){ typed[i.name]=i.value; });
-      sum.hidden=!(x&&s); if(x&&s) sum.textContent=x.days===1?'יום אחד · '+dmy(s):x.days+' ימים · '+dmy(s)+' עד '+dmy(addDays(s,x.days-1));
-      stays.textContent=''; det.hidden=!(x&&x.stays&&x.stays.length); if(det.hidden) return;
-      x.stays.forEach(function(st){ var id='tp-h-'+st.key, i=document.createElement('input'); i.type='text'; i.id=id; i.name=st.key; i.maxLength=80; i.autocomplete='off'; i.value=typed[st.key]||''; i.placeholder=String(((st.default||{}).he)||((st.default||{})[x.language])||'').replace(/\*\*/g,'');
-        var when=st.nights.map(function(n){ return s?dmShort(addDays(s,n-1)):'לילה '+n; }).join(', '), l=h('label',null,[st.town,el('small',(st.nights.length>1?'לילות':'לילה')+' · '+when)]); l.htmlFor=id;
-        stays.appendChild(h('div','stay',[l,i])); }); }
-    sel.onchange=function(){ typed={}; paint(); }; d.oninput=paint; paint();
-    go.onclick=function(){ err.textContent=''; var x=cur(); if(!x){ err.textContent='בחרו טיול מוכן מהרשימה.'; return; } if(!d.value){ err.textContent='בחרו תאריך יציאה.'; d.focus(); return; }
-      var hotels={}; Array.prototype.forEach.call(stays.querySelectorAll('input'),function(i){ if(i.value.trim()) hotels[i.name]=i.value.trim(); });
-      go.disabled=true; call('POST','/v1/trips/from-template',JSON.stringify({template:x.id,start:d.value,hotels:hotels,reference:r.value.trim()}),'יוצרים את הטיול…').then(function(res){ go.disabled=false; done(res); }); };
-  }
   function homeIcon(b){ if(!b||!/^[a-z0-9-]{2,40}$/.test(b.icon||'')) return; var base='/assets/brands/'+b.icon+'/';
     var a=document.querySelector('link[rel="apple-touch-icon"]'); if(a) a.href=base+'apple-touch-icon.png';
     var f=document.querySelector('link[rel="icon"]'); if(f){ f.href=base+'icon-192.png'; f.setAttribute('sizes','192x192'); } }
   function homeTitle(n){ var m=document.querySelector('meta[name="apple-mobile-web-app-title"]'); if(!m){ m=document.createElement('meta'); m.name='apple-mobile-web-app-title'; document.head.appendChild(m); } m.content=n; }
   if(hk){
-    var wantTpl=/[#&]new=tpl\b/.test(location.hash); if(wantTpl) history.replaceState(null,'',location.pathname+location.search+'#k='+hk[1]);   /* from /partner/: the key stays, the tab does not */
-    document.body.classList.add('pv-'+(wantTpl?'tpl':'list')); if(wantTpl) PV.first=false; $('mtlink').classList.add('on');
+    var wantNew=/[#&]new=\w+/.test(location.hash); if(wantNew) history.replaceState(null,'',location.pathname+location.search+'#k='+hk[1]);   /* from /partner/: the key stays, the flag does not */
+    document.body.classList.add('pv-'+(wantNew?'new':'list')); if(wantNew) PV.first=false; $('mtlink').classList.add('on');
     api('GET','/v1/me').then(function(x){ var b=x.body||{}; if(x.status===200){ homeIcon(b.brand); homeTitle((b.brand&&b.brand.name)||b.name||'Pack & Board'); } });
-    var tplReady=api('GET','/v1/templates').then(function(x){ PV.tpls=(x.status===200&&x.body.templates)||[]; $('tabs').hidden=!PV.tpls.length; if(PV.tpls.length) tplBuild(); });
-    tplReady.then(function(){ if(wantTpl) PV.go('tpl',false); else { mtShow(); PV.go('list',false); } });
+    if(wantNew) PV.go('new',false); else { mtShow(); PV.go('list',false); }
     PV.onList=function(){ if(PV.first){ PV.first=false; if(!MT.trips.length && document.body.classList.contains('pv-list')) PV.go('new',false); } };
   }
 })();

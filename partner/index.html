@@ -310,7 +310,7 @@ details.hotels[open] summary::before{content:'−'}
     /* one link per agency (2026-12-12): a Hebrew agency (or one with no ready trips) works on /api/, its trips and "טיול חדש" on one page.
        The key goes on in the address fragment only */
     var heb=!templates.length || templates.some(function(x){ return (x.languages||[x.language]).indexOf('he')>=0; });
-    if(heb){ location.replace('/api/'+location.search+'#k='+key+'&new=tpl'); return; }
+    if(heb){ location.replace('/api/'+location.search+'#k='+key+'&new=docs'); return; }   /* the documents form (no ready-trip tab since 12.12) */
     setLangs();
     var b=me.brand||{}, who=$('who');
     who.innerHTML = b.logo_url && b.logo_dark ? '<img class="partner-logo" alt="'+esc(me.name)+'" referrerpolicy="no-referrer" src="'+esc(b.logo_url)+'" onerror="this.outerHTML=\'<span class=partner-name>'+esc(me.name).replace(/'/g,'')+'</span>\'">' : '<span class="partner-name">'+esc(me.name)+'</span>';
