@@ -51,6 +51,28 @@
     var s = ((trip.destination && trip.destination.country) || trip.title || ''), h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
     return DEFAULT_BASES[h % DEFAULT_BASES.length];
   }
+  /* a brand with 2+ colours (Dana 2026-12-13: "her actual palette visible"): the given colours themselves, never changed.
+     Header = the darkest, tiles = the others in the given order and then the darkest (4 tiles), page = a light wash of the lightest,
+     accent = the strongest middle colour (darkened only where it is text). Text on each tile is dark or white by contrast. One colour: makeTheme. */
+  function makeThemeMulti(cols) {
+    var L = cols.slice().sort(function (a, b) { return lum(a) - lum(b); }), dark = L[0], light = L[L.length - 1];
+    var sat = function (h) { var c = hex2rgb(h); return Math.max.apply(null, c) - Math.min.apply(null, c); };
+    var mids = cols.filter(function (c) { return c !== dark && c !== light; });   /* in the order the agency gave them */
+    var strong = mids.slice().sort(function (a, b) { return sat(b) - sat(a); })[0];
+    var pool = mids.concat([dark]); if (pool.length < 2) pool.push(light);
+    var tiles = [0, 1, 2, 3].map(function (i) { return pool[i % pool.length]; });
+    var ink = function (c) { return contrast(c, '#ffffff') >= 3 ? '#fff' : dark; };
+    /* 4.5:1 for the tile's text, so the a11y layer (add_a11y_fixes.py) never darkens her colour: white, else her darkest, else near-black */
+    var tileInk = tiles.map(function (c) { return contrast(c, '#ffffff') >= 4.5 ? '#fff' : (contrast(c, dark) >= 4.5 ? dark : '#1F1F1F'); });
+    var accent = strong || dark, n800 = dark;
+    /* the header's small label: the palette colour that reads best on the dark header (her hex, as is) */
+    var heroLabel = cols.slice().sort(function (a, b) { return contrast(b, dark) - contrast(a, dark); })[0];
+    return { multi: true, heroLabel: contrast(heroLabel, dark) >= 3 ? heroLabel : '#ffffff', base: n800, navy900: mix(n800, '#000000', 0.35), navy800: n800, navy700: mix(n800, '#ffffff', 0.55), tiles: tiles, tileInk: tileInk,
+      blue600: darkenFor(accent, '#ffffff', 4.6), blue100: mix(accent, '#ffffff', 0.85),
+      surfaceCanvas: mix(light, '#ffffff', 0.6), surfaceCard: '#FFFFFF', surfaceSunken: mix(light, '#ffffff', 0.4), surfaceMuted: mix(light, '#ffffff', 0.5),
+      borderCard: mix(light, n800, 0.15), borderHair: mix(light, '#ffffff', 0.3), illustrationBg1: mix(light, '#ffffff', 0.7), illustrationBg2: mix(light, '#ffffff', 0.45),
+      day: pool.concat(mids).slice(0, 6).map(function (c) { return darkenFor(c, '#ffffff', 4.6); }) };
+  }
   function makeTheme(base) {
     var n800 = darkenFor(base, '#ffffff', 5.2), n900 = mix(n800, '#000000', 0.45), n700 = mix(n800, '#ffffff', 0.55);
     var tiles = [n800, darkenFor(rotate(n800, 28), '#ffffff', 5), darkenFor(rotate(n800, -28), '#ffffff', 5), mix(n800, '#000000', 0.3)];
@@ -245,7 +267,8 @@
     if (!trip.packing.length) trip.packing = DEF_PACK[PL].map(function (g) { return { group: g[0], items: g[1].slice() }; });   /* ours when the partner sent none */
     if (!trip.tips.length) trip.tips = DEF_TIPS[PL].map(function (t) { return { title: t[0], text: t[1] }; });
     var TR = trLang(trip);
-    var th = sharedTheme || makeTheme(pickBase(trip, brand)), cityColor = {}, order = [];
+    var bc = (brand && Array.isArray(brand.colors) ? brand.colors : []).filter(function (c) { return /^#[0-9a-fA-F]{6}$/.test(c); });
+    var th = sharedTheme || (bc.length >= 2 ? makeThemeMulti(bc) : makeTheme(pickBase(trip, brand))), cityColor = {}, order = [];
     trip.days.forEach(function (d) { var c = d.region || d.city || trip.title; if (!(c in cityColor)) { cityColor[c] = th.day[order.length % th.day.length]; order.push(c); } });
     var cities = (trip.destination && trip.destination.cities) || [], coords = {}, wxPairs = [];
     cities.forEach(function (c, i) { if (c.lat != null && c.lng != null) { coords['c' + i] = [c.lat, c.lng]; wxPairs.push(['c' + i, c.name]); } });
@@ -276,7 +299,7 @@
     };
     Object.assign(tripObj, trFields(TR));
     var dest = { name: trip.title, stamp: ((trip.destination && trip.destination.country) || '').slice(0, 3).toUpperCase(), navy900: th.navy900, navy800: th.navy800, navy700: th.navy700, currency: currency(trip.currency),
-      tiles: th.tiles, heroWatermark: WATERMARK, blue600: th.blue600, blue100: th.blue100, surfaceCanvas: th.surfaceCanvas, surfaceCard: th.surfaceCard, surfaceSunken: th.surfaceSunken, surfaceMuted: th.surfaceMuted,
+      tiles: th.tiles, tileInk: th.tileInk, heroWatermark: WATERMARK, blue600: th.blue600, blue100: th.blue100, surfaceCanvas: th.surfaceCanvas, surfaceCard: th.surfaceCard, surfaceSunken: th.surfaceSunken, surfaceMuted: th.surfaceMuted,
       borderCard: th.borderCard, borderHair: th.borderHair, illustrationBg1: th.illustrationBg1, illustrationBg2: th.illustrationBg2, illustration: ILLUSTRATION };
     return { translate: { code: TR[1], tesseract: TR[2], romanize: !!TR[4] }, hideTiles: trip.hide_tiles || [], dest: dest, trip: tripObj, dayCities: dayCities, coords: coords, theme: th, brand: brand, hasWeather: wxPairs.length > 0, hasPacking: trip.packing.length > 0, hasTips: trip.tips.length > 0, hasEmergency: trip.emergency.length > 0 };
   }
@@ -288,7 +311,9 @@
   var m=/^#([a-z0-9]{6,24})\.([a-z0-9]{16,40})(?:&t=([^&]*))?$/.exec(location.hash||''), API='https://pab-api.dana-lees.workers.dev';
   /* a traveller's personal ticket link (#<id>.<key>&t=<secret>, 2026-12-11): the secret leaves the address bar at once; the documents layer uses it */
   if(m&&m[3]!==undefined){ window.__PAB_TKS=/^[a-z0-9]{32}$/.test(m[3])?m[3]:''; try{ history.replaceState(history.state,'',location.pathname+location.search+'#'+m[1]+'.'+m[2]); }catch(e){} }
-  window.addEventListener('hashchange',function(){ if(/&t=/.test(location.hash)) location.reload(); });   /* a personal link opened in a tab that already shows the trip */
+  window.addEventListener('hashchange',function(){ if(/&t=/.test(location.hash)) location.reload();
+    /* the page stopped with "the link is incomplete" and now has a whole #<id>.<key> (Dana 2026-12-13: a pasted or completed link): start again */
+    else if(window.__PAB_STOP&&/^#[a-z0-9]{6,24}\.[a-z0-9]{16,40}(&t=[^&]*)?$/.test(location.hash)) location.reload(); });   /* a personal link opened in a tab that already shows the trip */
   var q=/[?&]api=([^&]+)/.exec(location.search); if(q && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) API=decodeURIComponent(q[1]);
   function stop(msg){ window.__PAB_STOP=true; document.write('<div style="visibility:visible;position:fixed;inset:0;z-index:99999;background:#F6F0E8;color:#2b2f25;font-family:Heebo,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center"><div><h1 style="font-size:22px;margin:0 0 10px">Pack &amp; Board</h1><p style="font-size:17px;line-height:1.6;margin:0">'+msg+'</p></div></div>'); window.stop(); }
   if(!m) return stop("הקישור לא שלם. פתחו אותו שוב מההודעה שקיבלתם, כולל כל מה שאחרי הסימן #.");
@@ -311,7 +336,7 @@
   }
   if(x.status!==200) return stop(x.status===404?"הטיול לא נמצא, או שעוד לא אושר לפרסום.":"לא הצלחנו לטעון את הטיול. נסו שוב בעוד רגע.");
   if(x.responseText!==kept){ try{ localStorage.setItem(SK,m[2]+'\n'+x.responseText); }catch(e){} }
-  var d; try{ d=JSON.parse(x.responseText); window.__PAB=PAB_RENDER.build(d.trip,d.brand); window.__PAB.firstLang=d.trip.language; window.PAB_WAZE=d.trip.waze===true; window.__PAB.hasProgram=!!d.trip.program;
+  var d; try{ d=JSON.parse(x.responseText); window.__PAB=PAB_RENDER.build(d.trip,d.brand); if(window.__PAB.theme&&window.__PAB.theme.multi){ var _st=document.createElement('style'); _st.textContent='#tile-days-featured{filter:none!important}html{--blue-300:'+window.__PAB.theme.heroLabel+'!important}'; document.head.appendChild(_st); }   /* an agency's own palette: its exact colours (Dana 2026-12-13) */ window.__PAB.firstLang=d.trip.language; window.PAB_WAZE=d.trip.waze===true; window.__PAB.hasProgram=!!d.trip.program;
     window.__PAB.docs=Array.isArray(d.documents)?d.documents:[]; window.__PAB.docBase=API+'/v1/public/trips/'+m[1]+'/documents/'; window.__PAB.rk=m[2];
     var tkSaved=false; try{ tkSaved=(localStorage.getItem('packandboard.t.tickets.'+m[1])||'[]')!=='[]'; }catch(e){}
     if(window.__PAB.docs.length || tkSaved || typeof window.__PAB_TKS==='string') document.documentElement.classList.add('pab-has-docs');
@@ -4775,6 +4800,9 @@ body.pab-gs-open{overflow:hidden}
     if(!s.title&&!s.start) return;
     var folder=location.pathname.replace(/^\/+|\/+$/g,'').split('/')[0]; if(folder==='t'){ var ai=/^#([A-Za-z0-9_-]+)\./.exec(location.hash); if(ai) folder='t-'+ai[1]; }
     C.nativePromise('Preferences','set',{key:'pab.app.meta.'+folder,value:JSON.stringify(s)}).catch(function(){});
+    /* app versions up to 1.1.0 keep every API trip under the one folder 't' (their parse() knows no #<id>), and read its name from
+       packandboard.com/t/, whose <title> is the generic one. Hand them this trip's details under 't' too (2026-12-13). */
+    if(/^t-/.test(folder)) C.nativePromise('Preferences','set',{key:'pab.app.meta.t',value:JSON.stringify(s)}).catch(function(){});
   }
   setTimeout(summary,1200);
 
