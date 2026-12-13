@@ -3729,7 +3729,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
      chats list. Subscribing goes through pab-api (POST .../push with this page's own key), which picks the tag (guide / this phone's chat). */
   
 window.PabPushRow=function(o){
-  var PUB='BLEUxvDjhK0ZfyJ21c5X5yLRB38RmKP_YcC9tUnfFUrxuCg0JbBQtqgR_OJrLzoic7mQtN2rcpJLXjoISy6ZCwg', PST='', busy=false, tx=o.tx, ls=o.ls, esc=o.esc;
+  var PUB='BLEUxvDjhK0ZfyJ21c5X5yLRB38RmKP_YcC9tUnfFUrxuCg0JbBQtqgR_OJrLzoic7mQtN2rcpJLXjoISy6ZCwg', PST='', busy=false, ls=o.ls, esc=o.esc;
+  /* wording hook: a trip can name its guide in its own words (e.g. a women-only group sets PAB_GUIDE_WORD to {he:'המדריכה'}
+     set by the client's wording file). Every Hebrew 'המדריך' in this row follows it. */
+  var GW=(window.PAB_GUIDE_WORD||{}), tx=function(h,e,es){ var t=o.tx(h,e,es); if(GW.he&&t===h) t=t.split('המדריך').join(GW.he); if(GW.en&&t===e) t=t.split('your guide').join(GW.en); return t; };
   var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   function standalone(){ return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true; }
   function supported(){ return ('serviceWorker' in navigator)&&!!window.PushManager&&!!window.Notification; }
