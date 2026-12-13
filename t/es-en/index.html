@@ -3652,27 +3652,23 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
     '.pm-chat>.pm-note{margin:0;padding:0 14px 10px;background:var(--surface-card)}'+
     '.pm-crow{display:flex;align-items:center;gap:10px;width:100%;background:var(--surface-card);border:1px solid var(--border-card);border-radius:14px;padding:10px 12px;margin-bottom:8px;cursor:pointer;text-align:start;font:inherit}'+
     '.pm-ct{flex:1;min-width:0}.pm-ct b{display:block;font:var(--fw-bold) var(--text-14)/1.3 var(--font-ui);color:var(--ink-1)}.pm-ct span{display:block;font:var(--fw-medium) 12.5px/1.4 var(--font-ui);color:var(--ink-6);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
-    '.pm-tabs{display:flex;gap:6px;padding:0 12px 10px;background:var(--navy-800)}.pm-tab{flex:1;min-height:34px;border-radius:999px;border:1.5px solid rgba(255,255,255,.45);background:transparent;color:#fff;font:var(--fw-bold) 13px/1 var(--font-ui);cursor:pointer;position:relative}'+
-    '.pm-tab.on{background:#fff;color:var(--navy-800);border-color:#fff}.pm-tab i{font-style:normal;display:inline-block;min-width:18px;height:18px;margin-inline-start:6px;border-radius:9px;background:var(--red-600,#B3261E);color:#fff;font:var(--fw-bold) 11px/18px var(--font-ui);padding:0 5px;vertical-align:1px}'+
-    'body.pm-chatmode .pm-tabs{flex:none}.pm-gtog{flex:none;min-height:32px;padding:0 12px;border-radius:999px;border:1.5px solid rgba(255,255,255,.6);background:transparent;color:#fff;font:var(--fw-bold) 12px/1 var(--font-ui);cursor:pointer}'+
     '.pm-b .pm-nm{display:block;font:var(--fw-bold) 12px/1.3 var(--font-ui);color:var(--blue-600);margin-bottom:2px}.pm-b.gd{border:1.5px solid var(--navy-800)}.pm-b.gd .pm-nm{color:var(--navy-800)}'+
-    '.pm-b{position:relative}.pm-gx{position:absolute;top:-7px;inset-inline-end:-7px;width:24px;height:24px;border-radius:50%;border:1px solid var(--border-card);background:var(--surface-card);color:var(--ink-6);font:700 14px/22px var(--font-ui);cursor:pointer;padding:0;box-shadow:0 1px 3px rgba(14,30,60,.18)}'+
+    '.pm-b{position:relative}'+
     '.pm-closed{align-self:center;font:var(--fw-bold) 12px/1.4 var(--font-ui);color:var(--ink-6);background:var(--surface-card);border-radius:99px;padding:6px 12px;margin:6px 0;box-shadow:0 1px 2px rgba(14,30,60,.08)}'+
     '.pm-cm{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}.pm-cm small{font:var(--fw-medium) 11px/1 var(--font-ui);color:var(--ink-6)}.pm-cm i{font-style:normal;font:var(--fw-bold) 10.5px/1 var(--font-ui);color:#fff;background:var(--blue-600);border-radius:99px;padding:3px 7px}'+'body.pm-chatmode #pab-gfab,body.pm-chatmode #pab-mytrips,body.pm-chatmode .pab-msgs{display:none!important}'+
     'body:has(#pab-gfab):not(.pm-chatmode){padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}'+
     'body.pm-chatmode #pab-offline-bar:not([hidden]){position:fixed!important;top:calc(60px + env(safe-area-inset-top,0px))!important;left:0;right:0;z-index:61!important}'+
     'body.pm-chatmode .pm-chat>#pm-st{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}'+
-    '.pm-push{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--surface-card);border:1px solid var(--border-card);border-radius:14px;padding:10px 12px;text-align:start;color:var(--ink-1)}'+
-    '.pm-push>svg{flex:none;color:var(--navy-800)}.pm-push-t{flex:1;min-width:180px}.pm-push-t b{display:block;font:var(--fw-bold) var(--text-14,14px)/1.35 var(--font-ui)}.pm-push-t span{display:block;font:var(--fw-medium) 13px/1.45 var(--font-ui);color:var(--ink-6)}'+
-    '.pm-push-go{min-height:44px}.pm-push-go:disabled{opacity:.6}.pm-push[data-state=home] .pm-push-link{flex-basis:100%;padding-inline-start:30px;text-align:start}.pm-push-link{min-height:36px;border:0;background:transparent;padding:0 4px;color:var(--blue-600);font:var(--fw-bold) 13.5px/1 var(--font-ui);text-decoration:underline;cursor:pointer}'+
-    '.pm-chat .pm-push-chat{flex:none;border:0;border-bottom:1px solid var(--border-card);border-radius:0}.pm-list .pm-push{margin-bottom:10px}#pm-push-home .pm-push{margin:14px 0}'+
+    ".pm-push{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--surface-card);border:1px solid var(--border-card);border-radius:14px;padding:10px 12px;text-align:start;color:var(--ink-1)}.pm-push>svg{flex:none;color:var(--navy-800)}.pm-push-t{flex:1;min-width:180px}.pm-push-t b{display:block;font:var(--fw-bold) var(--text-14,14px)/1.35 var(--font-ui)}.pm-push-t span{display:block;font:var(--fw-medium) 13px/1.45 var(--font-ui);color:var(--ink-6)}.pm-push-go{min-height:44px}.pm-push-go:disabled{opacity:.6}.pm-push[data-state=home] .pm-push-link{flex-basis:100%;padding-inline-start:30px;text-align:start}.pm-push-link{min-height:36px;border:0;background:transparent;padding:0 4px;color:var(--blue-600);font:var(--fw-bold) 13.5px/1 var(--font-ui);text-decoration:underline;cursor:pointer}.pm-chat .pm-push-chat{flex:none;border:0;border-bottom:1px solid var(--border-card);border-radius:0}.pm-list .pm-push{margin-bottom:10px}#pm-push-home .pm-push{margin:14px 0}.pm-push-msgs{margin-bottom:12px}"+
     '@media (min-width:700px){body.pm-chatmode .pm-list{width:100%;max-width:600px;margin:0 auto;box-sizing:border-box}}';
   document.head.appendChild(st);
   var ref=document.querySelector('[data-screen="attractions"]')||document.querySelector('[data-screen="tips"]'); if(!ref) return;
   var fab=document.createElement('button'); fab.type='button'; fab.id='pm-fab';
   fab.addEventListener('click',function(){ showScreen('chat'); });
   document.body.appendChild(fab);
-  function fabLook(){ var s=document.querySelector('.dest-stamp'), hb=s&&s.offsetParent; var y=hb?hb.getBoundingClientRect().bottom:0; fab.classList.toggle('solid', y<74); }
+  function fabLook(){ var s=document.querySelector('.dest-stamp'), hb=s&&s.offsetParent; var r=hb?hb.getBoundingClientRect():null, f=fab.getBoundingClientRect();
+    /* dark whenever it is not over the trip header: scrolled past it, or beside it on a wide screen (the header is narrower than the window) */
+    fab.classList.toggle('solid', !r||r.bottom<74||f.left>r.right-4||f.right<r.left+4); }
   try{ var lsw=document.getElementById('lang-switch'); if(lsw&&getComputedStyle(lsw).display!=='none'){ document.body.classList.add('pm-ls'); var hd=lsw.parentElement; if(hd&&!hd.getAttribute('data-pm-pad')){ hd.setAttribute('data-pm-pad','1'); hd.style.paddingTop=(parseFloat(getComputedStyle(hd).paddingTop)||0)+20+'px'; } } }catch(e){}
   window.addEventListener('scroll',fabLook,{passive:true}); window.addEventListener('resize',fabLook);
   var scr2=document.createElement('div'); scr2.className='app-screen'; scr2.setAttribute('data-screen','chat'); scr2.style.display='none';
@@ -3728,65 +3724,89 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
   function vvFit(){ var c=document.querySelector('body.pm-chatmode .pm-chat'), v=window.visualViewport; if(!c) return; if(!v){ c.style.top=''; c.style.height=''; return; }
     c.style.top=v.offsetTop+'px'; c.style.bottom='auto'; c.style.height=v.height+'px'; }
   if(window.visualViewport){ visualViewport.addEventListener('resize',vvFit); visualViewport.addEventListener('scroll',vvFit); }
-  /* ---- notifications on the phone (2026-12-12, PROJECT_SPEC "התראות בטלפון בטיולי API"): a quiet row, never an automatic prompt.
-     The traveller: on the home screen above the messages card and as a thin bar in the chat; the guide: at the top of the chats list.
-     States: home (not opened from the home-screen icon on iPhone), ask, on, denied, none, err. Subscribing goes through pab-api
-     (POST .../push with this page's own key), which picks the tag (guide / this phone's chat). */
-  var PUB='BLEUxvDjhK0ZfyJ21c5X5yLRB38RmKP_YcC9tUnfFUrxuCg0JbBQtqgR_OJrLzoic7mQtN2rcpJLXjoISy6ZCwg', PST='', pushBusy=false;
+  /* ---- notifications on the phone (2026-12-12, PROJECT_SPEC "התראות בטלפון בטיולי API"): the row is scripts/pab_push_row.py (one source with
+     regular trips). The traveller: on the home screen above the messages card and as a thin bar in the chat; the guide: at the top of the
+     chats list. Subscribing goes through pab-api (POST .../push with this page's own key), which picks the tag (guide / this phone's chat). */
+  
+window.PabPushRow=function(o){
+  var PUB='BLEUxvDjhK0ZfyJ21c5X5yLRB38RmKP_YcC9tUnfFUrxuCg0JbBQtqgR_OJrLzoic7mQtN2rcpJLXjoISy6ZCwg', PST='', busy=false, tx=o.tx, ls=o.ls, esc=o.esc;
   var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   function standalone(){ return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true; }
-  function pushSupported(){ return ('serviceWorker' in navigator)&&!!window.PushManager&&!!window.Notification; }
-  function pushState(){
+  function supported(){ return ('serviceWorker' in navigator)&&!!window.PushManager&&!!window.Notification; }
+  function inApp(){ var C=window.Capacitor; return !!(C&&(C.nativePromise||(C.isNativePlatform&&C.isNativePlatform()))); }
+  function state(){
     if(PST==='err') return 'err';
     if(ios&&!standalone()) return 'home';
-    if(!pushSupported()) return 'none';
+    if(!supported()) return 'none';
     if(Notification.permission==='denied') return 'denied';
     if(Notification.permission==='granted'&&ls('push')==='1') return 'on';
     return 'ask';
   }
   var BELL='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
-  function appName(){ var t=''; try{ t=(P.raw&&P.raw.title)||document.title.split(' · ')[0]; }catch(e){} return t||'Pack & Board'; }
-  /* inside the Pack & Board phone app (Capacitor shell, the same test as add_app_shell.py) the app asks iOS itself: no row at all */
-  function inApp(){ var C=window.Capacitor; return !!(C&&(C.nativePromise||(C.isNativePlatform&&C.isNativePlatform()))); }
-  function pushRow(where){
+  function row(where){
     if(inApp()) return '';
-    var st=pushState();
-    if(st==='none') return (GUIDE&&where==='list')?'<p class="pm-note pm-push-none">'+tx('בטלפון הזה אין תמיכה בהתראות.','This phone doesn\'t support notifications.','Este teléfono no admite avisos.')+'</p>':'';
+    var st=state(), G=!!o.guide;
+    if(st==='none') return '';   /* no support: no row at all, for the guide too (design-review 2026-12-12) */
     if(st==='on'&&where==='chat') return '';
     if(st==='denied'&&+(ls('pushhide')||0)>Date.now()) return '';
     var t='',b='',act='';
-    var bodyAsk=GUIDE?tx('נעדכן כשיש הודעה חדשה מנוסע.','We\'ll let you know when a traveller writes.','Te avisamos cuando escriba un viajero.'):tx('נעדכן כשיש הודעה חדשה מהמדריך.','We\'ll let you know when the guide writes.','Te avisamos cuando escriba el guía.');
-    var go='<button type="button" class="pm-btn pm-push-go" data-push="on"'+(pushBusy?' disabled':'')+'>'+(pushBusy?tx('מפעילים…','Turning on…','Activando…'):tx('הפעלה','Turn on','Activar'))+'</button>';
+    var bodyAsk=G?tx('נעדכן כשיש הודעה חדשה מנוסע.','We\'ll let you know when a traveller writes.','Te avisamos cuando escriba un viajero.'):tx('נעדכן כשיש הודעה חדשה מהמדריך.','We\'ll let you know when the guide writes.','Te avisamos cuando escriba el guía.');
+    var go='<button type="button" class="pm-btn pm-push-go" data-push="on"'+(busy?' disabled':'')+'>'+(busy?tx('מפעילים…','Turning on…','Activando…'):tx('הפעלה','Turn on','Activar'))+'</button>';
     if(st==='home'){ t=tx('לקבל התראות','Get notifications','Recibir avisos'); b=tx('התראות מגיעות רק כשפותחים מהאייקון במסך הבית.','Notifications only work when opened from the home-screen icon.','Los avisos solo funcionan si abres desde el icono de inicio.');
       act='<button type="button" class="pm-push-link" data-push="home">'+tx('איך מוסיפים למסך הבית','How to add to home screen','Cómo añadir a inicio')+'</button>'; }
     else if(st==='ask'){ t=tx('לקבל התראות','Get notifications','Recibir avisos'); b=bodyAsk; act=go; }
     else if(st==='err'){ t=tx('לקבל התראות','Get notifications','Recibir avisos'); b=tx('ההתראות לא הופעלו. אפשר לנסות שוב.','Notifications didn\'t turn on. Try again.','No se activaron los avisos. Inténtalo de nuevo.'); act=go; }
     else if(st==='on'){ t=tx('ההתראות פועלות','Notifications on','Avisos activados'); act='<button type="button" class="pm-push-link" data-push="off" aria-label="'+tx('כיבוי ההתראות','Turn off notifications','Desactivar avisos')+'">'+tx('כיבוי','Turn off','Desactivar')+'</button>'; }
     else if(st==='denied'){ t=tx('ההתראות חסומות','Notifications are blocked','Los avisos están bloqueados');
-      b=tx('בהגדרות של האייפון: התראות, ואז <bdi>{app}</bdi>, ואז הרשאה להתראות.','In iPhone Settings: Notifications, then <bdi>{app}</bdi>, then Allow Notifications.','En Ajustes del iPhone: Notificaciones, luego <bdi>{app}</bdi>, luego Permitir notificaciones.').replace('{app}',esc(appName()));
+      b=tx('בהגדרות של האייפון: התראות, ואז <bdi>{app}</bdi>, ואז הרשאה להתראות.','In iPhone Settings: Notifications, then <bdi>{app}</bdi>, then Allow Notifications.','En Ajustes del iPhone: Notificaciones, luego <bdi>{app}</bdi>, luego Permitir notificaciones.').replace('{app}',esc(o.appName()));
       act='<button type="button" class="pm-push-link" data-push="hide">'+tx('הסתרה','Hide','Ocultar')+'</button>'; }
     return '<div class="pm-push pm-push-'+where+'" data-state="'+st+'" role="status">'+BELL+'<span class="pm-push-t"><b>'+t+'</b>'+(b?'<span>'+(st==='denied'?b:esc(b))+'</span>':'')+'</span>'+act+'</div>';
   }
-  function u8(b64){ var p='='.repeat((4-b64.length%4)%4), s=(b64+p).replace(/-/g,'+').replace(/_/g,'/'), r=atob(s), o=new Uint8Array(r.length); for(var i=0;i<r.length;i++) o[i]=r.charCodeAt(i); return o; }
-  function keepLink(){ try{ if(ls('push')==='1'&&window.caches) caches.open('pab-t-link').then(function(c){ var u=new URL(location.href); u.searchParams.delete('open'); u.searchParams.delete('c'); return c.put('/__pab_t/'+P.tid,new Response(u.pathname+u.search+u.hash)); }); }catch(e){} }
-  async function pushOn(){
-    pushBusy=true; PST=''; paintPush();
+  function u8(b64){ var p='='.repeat((4-b64.length%4)%4), s=(b64+p).replace(/-/g,'+').replace(/_/g,'/'), r=atob(s), x=new Uint8Array(r.length); for(var i=0;i<r.length;i++) x[i]=r.charCodeAt(i); return x; }
+  function keepLink(){ try{ if(ls('push')==='1'&&window.caches) caches.open('pab-t-link').then(function(c){ var u=new URL(location.href); u.searchParams.delete('open'); u.searchParams.delete('c'); return c.put('/__pab_t/'+o.linkKey,new Response(u.pathname+u.search+u.hash)); }); }catch(e){} }
+  async function on(){
+    if(busy) return; busy=true; PST=''; o.onChange();
     try{
       var perm=await Notification.requestPermission();
-      if(perm!=='granted'){ pushBusy=false; paintPush(); return; }
+      if(perm!=='granted'){ busy=false; o.onChange(); return; }
       var reg=await navigator.serviceWorker.ready;
       var sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(PUB)});
-      var r=await fetch(BASE+'/push',{method:'POST',headers:H(),body:JSON.stringify({subscription:{endpoint:sub.endpoint}})});
-      if(!r.ok) throw 0;
+      if(!(await o.sub(sub.endpoint))) throw 0;
       ls('push','1'); keepLink();
     }catch(e){ PST='err'; }
-    pushBusy=false; paintPush();
+    busy=false; o.onChange();
   }
-  async function pushOff(){
+  async function off(){
     try{ var reg=await navigator.serviceWorker.ready, sub=await reg.pushManager.getSubscription();
-      if(sub){ await fetch(BASE+'/push',{method:'POST',headers:H(),body:JSON.stringify({endpoint:sub.endpoint,off:true})}); await sub.unsubscribe(); } }catch(e){}
-    ls('push',null); try{ caches.open('pab-t-link').then(function(c){ c.delete('/__pab_t/'+P.tid); }); }catch(e){} paintPush();
+      if(sub){ await o.unsub(sub.endpoint); await sub.unsubscribe(); } }catch(e){}
+    ls('push',null); try{ caches.open('pab-t-link').then(function(c){ c.delete('/__pab_t/'+o.linkKey); }); }catch(e){} o.onChange();
   }
+  function clearBadge(){ try{ if(navigator.clearAppBadge) navigator.clearAppBadge(); }catch(e){} }
+  document.addEventListener('click',function(e){ var t=e.target.closest&&e.target.closest('[data-push]'); if(!t) return; var a=t.getAttribute('data-push');
+    if(a==='on') on(); else if(a==='off') off(); else if(a==='home'&&window.a2hsOpen) a2hsOpen(); else if(a==='hide'){ ls('pushhide',String(Date.now()+30*864e5)); o.onChange(); } });
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'){ if(PST==='err') PST=''; o.onChange(); } });
+  keepLink();
+  return {row:row, on:on, off:off, state:state, clearBadge:clearBadge, keepLink:keepLink};
+};
+
+  var R=PabPushRow({tx:tx, ls:ls, esc:esc, guide:GUIDE, linkKey:P.tid, onChange:function(){ paintPush(); },
+    appName:function(){ var t=''; try{ t=(P.raw&&P.raw.title)||document.title.split(' · ')[0]; }catch(e){} return t||'Pack & Board'; },
+    sub:function(ep){ return fetch(BASE+'/push',{method:'POST',headers:H(),body:JSON.stringify({subscription:{endpoint:ep}})}).then(function(r){ return r.ok; }); },
+    unsub:function(ep){ return fetch(BASE+'/push',{method:'POST',headers:H(),body:JSON.stringify({endpoint:ep,off:true})}); }});
+  /* inside the Pack & Board app (Part A, 2026-12-12): no row. The app asked iOS once and keeps this phone's APNs address in
+     Preferences (pab.app.push, mobile-app/www/app.js). Sign it up for this trip, as the guide or with this phone's chat id;
+     again only when the address, the role or the language changes. A tap opens the trip saved as folder t-<id>. */
+  (function appSignUp(){
+    var C=window.Capacitor; if(!C||!C.nativePromise) return;
+    C.nativePromise('Preferences','get',{key:'pab.app.push'}).then(function(r){
+      var tok=r&&r.value; if(!tok||!/^[0-9a-f]{64,200}$/i.test(tok)) return;
+      var lg=(document.documentElement.lang||'he').slice(0,2), sig=tok+'|'+(GUIDE?'guide':ASKER)+'|'+lg, k='pab.app.tsigned.'+P.tid;
+      if(ls(k)===sig) return;
+      return fetch(BASE+'/push',{method:'POST',headers:H(),body:JSON.stringify({apns:tok,lang:lg})}).then(function(res){ if(res.ok) ls(k,sig); });
+    }).catch(function(){});
+  })();
+  function pushRow(w){ return R.row(w); }
+  function clearBadge(){ R.clearBadge(); }
   /* the traveller's row on the home screen, above the guide's messages card (only while that card shows) */
   var homeRow=document.createElement('div'); homeRow.id='pm-push-home';
   function paintHomeRow(){ var box=document.querySelector('.pab-msgs');
@@ -3794,16 +3814,11 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
     if(homeRow.nextSibling!==box) box.parentNode.insertBefore(homeRow,box);
     homeRow.innerHTML=pushRow('home'); homeRow.setAttribute('dir',rtl()?'rtl':'ltr'); }
   function paintPush(){ paintHomeRow(); [].forEach.call(body2.querySelectorAll('.pm-push,.pm-push-none'),function(x){ var w=x.classList.contains('pm-push-chat')?'chat':'list'; var d=document.createElement('div'); d.innerHTML=pushRow(w); if(d.firstChild) x.parentNode.replaceChild(d.firstChild,x); else x.remove(); }); padBar(); }
-  document.addEventListener('click',function(e){ var t=e.target.closest&&e.target.closest('[data-push]'); if(!t) return; var a=t.getAttribute('data-push');
-    if(a==='on'&&!pushBusy) pushOn(); else if(a==='off') pushOff(); else if(a==='home'&&window.a2hsOpen) a2hsOpen(); else if(a==='hide'){ ls('pushhide',String(Date.now()+30*864e5)); paintPush(); } });
-  function clearBadge(){ try{ if(navigator.clearAppBadge) navigator.clearAppBadge(); }catch(e){} }
   /* a tap on a notification: ?open=chat|home (&c=<chat> for the guide), or a message from the service worker when the app is already open */
   function openFrom(o,c){ if(o==='chat'){ showScreen('chat'); if(GUIDE&&c){ chatOpen=c; paintScreen(); } } else if(o==='home'){ showHome(); } clearBadge(); }
   try{ var Q=new URL(location.href).searchParams; if(Q.get('open')) setTimeout(function(){ openFrom(Q.get('open'),Q.get('c')); },300); }catch(e){}
   if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message',function(e){ if(e.data&&e.data.pabOpen) openFrom(e.data.pabOpen,e.data.c); });
-  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'){ if(PST==='err') PST=''; paintPush(); } });
   document.addEventListener('pab:msgs',function(){ setTimeout(paintHomeRow,0); });
-  keepLink();
   function failText(r){ return !navigator.onLine||!r?tx('אין חיבור. ההודעה לא נשלחה, נסו שוב כשיש רשת.','No connection. The message was not sent. Try again when you are online.','Sin conexión. El mensaje no se envió. Inténtalo de nuevo cuando tengas red.'):tx('ההודעה לא נשלחה. אפשר לנסות שוב.','The message was not sent. Please try again.','El mensaje no se envió. Inténtalo de nuevo.'); }
   async function post(url,row,btn){
     btn.disabled=true; var r=null;

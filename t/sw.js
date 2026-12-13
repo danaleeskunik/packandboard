@@ -107,7 +107,7 @@ self.addEventListener('notificationclick', function(e){
     var target = new URL(raw, self.registration.scope), tid = target.searchParams.get('tid'), open = target.searchParams.get('open');
     if(tid){
       var list = await self.clients.matchAll({type:'window', includeUncontrolled:true});
-      for(var i=0;i<list.length;i++){ if(list[i].url.indexOf(self.registration.scope)===0 && list[i].url.indexOf(tid)>-1 && 'focus' in list[i]){ list[i].postMessage({pabOpen: open, c: target.searchParams.get('c') || ''}); return list[i].focus(); } }
+      for(var i=0;i<list.length;i++){ if(list[i].url.indexOf(self.registration.scope)===0 && (list[i].url.indexOf(tid)>-1 || !/\/t\/(es-en\/)?$/.test(self.registration.scope)) && 'focus' in list[i]){ list[i].postMessage({pabOpen: open, c: target.searchParams.get('c') || ''}); return list[i].focus(); } }
       try{ var c = await caches.open('pab-t-link'), r = await c.match('/__pab_t/' + tid); if(r){ var saved = new URL(await r.text(), self.registration.scope);
         saved.searchParams.set('open', open || 'home'); if(target.searchParams.get('c')) saved.searchParams.set('c', target.searchParams.get('c')); return self.clients.openWindow(saved.href); } }catch(err){}
       return self.clients.openWindow(self.registration.scope);
