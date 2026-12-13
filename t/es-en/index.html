@@ -3342,6 +3342,24 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 </script>
 <script>
 (function(){
+  var P=window.__PAB||{}, t=P.raw||P.trip||{}, o=document.getElementById('fl-out-datetime'), g=o&&o.closest('#fl-full > div');
+  if(!g||!P.tid) return;
+  var KEY='pab.t.'+P.tid+'.flopen', fl=(t.flights||[]).filter(function(f){ return f.dir!=='back'; })[0], dep=fl&&fl.dep?Date.parse(fl.dep):NaN;
+  function L(){ var l=(typeof CURRENT_LANG!=='undefined'&&CURRENT_LANG)||'he'; return l; }
+  function word(){ var l=L(); return l==='es'?'Vuelos':l==='en'?'Flights':'טיסות'; }
+  var b=document.createElement('button'); b.type='button'; b.className='pab-flhead'; b.setAttribute('data-noprint','');
+  b.innerHTML='<span></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  g.insertBefore(b,g.firstChild);
+  var st=document.createElement('style'); st.textContent='#cd-label-wrap{padding-inline-end:48px}.pab-flhead{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:36px;margin:-8px 0;padding:0;border:0;background:none;cursor:pointer;color:var(--ink-6);font:var(--fw-bold) var(--text-13,13px)/1.2 var(--font-ui);text-align:start}.pab-flhead svg{flex:none;transition:transform .2s}.pab-flhead[aria-expanded=false] svg{transform:rotate(-90deg)}.pab-flhead[data-rtl][aria-expanded=false] svg{transform:rotate(90deg)}#fl-full > div.pab-flclosed{gap:0}#fl-full > div.pab-flclosed > :not(.pab-flhead){display:none!important}';
+  document.head.appendChild(st);
+  function isOpen(){ var v=null; try{ v=localStorage.getItem(KEY); }catch(e){} if(v==='1') return true; if(v==='0') return false; return !(dep<=Date.now()); }
+  function paint(){ var op=isOpen(); b.firstChild.textContent=word(); b.setAttribute('aria-expanded',String(op)); var l=L(); b.setAttribute('aria-label',op?(l==='es'?'Ocultar vuelos':l==='en'?'Hide flights':'הסתרת הטיסות'):(l==='es'?'Mostrar vuelos':l==='en'?'Show flights':'הצגת הטיסות')); var rt=L()==='he'; b.dir=rt?'rtl':'ltr'; if(rt) b.setAttribute('data-rtl',''); else b.removeAttribute('data-rtl'); g.classList.toggle('pab-flclosed',!op); }
+  b.onclick=function(){ try{ localStorage.setItem(KEY,isOpen()?'0':'1'); }catch(e){} paint(); };
+  paint(); document.addEventListener('pab:lang',paint);
+})();
+</script>
+<script>
+(function(){
   function even(){ var nav=document.querySelector('.home-nav'); if(!nav) return;
     var tiles=[].slice.call(nav.querySelectorAll('.home-tile')); tiles.forEach(function(b){ b.classList.remove('pab-wide'); });
     var small=tiles.filter(function(b){ var c=getComputedStyle(b); return c.display!=='none' && c.gridColumn.replace(/\s/g,'')!=='1/-1'; });
@@ -3556,7 +3574,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
       .catch(function(){ alert(tx('לא נשמר. בודקים את החיבור ומנסים שוב.','Not saved. Check the connection and try again.','No se guardó. Revisa la conexión e inténtalo de nuevo.')); if(btn) btn.disabled=false; });
   }
   function paint(){
-    box.textContent=''; boxDir(); var mgr=!!tok&&!!E;
+    box.textContent=''; boxDir(); var mgr=!!tok&&!!E; setTimeout(function(){ if(window.__pabPushHome) window.__pabPushHome(); },0);
     if(!onHome()||(!list.length&&!mgr)){ box.style.display='none'; return; } box.style.display='';
     var h=document.createElement('h3'); h.innerHTML='<i aria-hidden="true"></i>'; h.appendChild(document.createTextNode(tx('הודעות','Messages','Mensajes'))); if(P.brand&&P.brand.name){ h.appendChild(document.createTextNode(' · ')); var bd=document.createElement('bdi'); bd.textContent=P.brand.name; h.appendChild(bd); } box.appendChild(h);
     var rev=list.slice().reverse(), show=open?rev:rev.slice(0,2);
@@ -3684,7 +3702,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
     'body:has(#pab-gfab):not(.pm-chatmode){padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}'+
     'body.pm-chatmode #pab-offline-bar:not([hidden]){position:fixed!important;top:calc(60px + env(safe-area-inset-top,0px))!important;left:0;right:0;z-index:61!important}'+
     'body.pm-chatmode .pm-chat>#pm-st{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}'+
-    ".pm-push{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--surface-card);border:1px solid var(--border-card);border-radius:14px;padding:10px 12px;text-align:start;color:var(--ink-1)}.pm-push>svg{flex:none;color:var(--navy-800)}.pm-push-t{flex:1;min-width:180px}.pm-push-t b{display:block;font:var(--fw-bold) var(--text-14,14px)/1.35 var(--font-ui)}.pm-push-t span{display:block;font:var(--fw-medium) 13px/1.45 var(--font-ui);color:var(--ink-6)}.pm-push-go{min-height:44px}.pm-push-go:disabled{opacity:.6}.pm-push[data-state=home] .pm-push-link{flex-basis:100%;padding-inline-start:30px;text-align:start}.pm-push-link{min-height:36px;border:0;background:transparent;padding:0 4px;color:var(--blue-600);font:var(--fw-bold) 13.5px/1 var(--font-ui);text-decoration:underline;cursor:pointer}.pm-chat .pm-push-chat{flex:none;border:0;border-bottom:1px solid var(--border-card);border-radius:0}.pm-list .pm-push{margin-bottom:10px}#pm-push-home .pm-push{margin:14px 0}.pm-push-msgs{margin-bottom:12px}"+
+    ".pm-push{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:10px 0 2px;margin-top:8px;border-top:1px solid var(--border-hair,var(--border-card));text-align:start;color:var(--ink-6);font:var(--fw-medium) 13.5px/1.4 var(--font-ui)}.pm-push>svg{flex:none;width:18px;height:18px;color:var(--blue-600)}.pm-push[data-state=home]{gap:4px 6px;font-size:13px}.pm-push[data-state=home] .pm-push-link{font-size:13px}.pm-push-t{min-width:0}.pm-push-link{display:inline-flex;align-items:center;gap:6px;min-height:36px;border:0;background:transparent;padding:0 2px;color:var(--blue-600);font:var(--fw-bold) 13.5px/1.2 var(--font-ui);text-decoration:underline;text-underline-offset:3px;cursor:pointer}.pm-push-link:disabled{opacity:.6;cursor:default}.pm-push-link svg{width:18px;height:18px;flex:none}.pm-chat .pm-push-chat{flex:none;margin:0;padding:6px 14px;border-top:0;border-bottom:1px solid var(--border-card)}.pm-list .pm-push{margin:0 0 10px;border-top:0;padding-top:0}.pm-push-msgs{margin:14px 0 0}.pm-push-bellw{position:relative;display:inline-flex;vertical-align:middle;margin-inline-start:6px}.pm-push-bell{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;margin:-8px 0;border:0;background:transparent;color:var(--blue-600);cursor:pointer;padding:0}.pm-push-bell svg{width:18px;height:18px}.pm-push-menu{position:absolute;top:100%;inset-inline-end:0;z-index:5;margin-top:4px;background:var(--surface-card);border:1px solid var(--border-card);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.12);padding:2px 4px;white-space:nowrap}.pm-push-menu[hidden]{display:none}.pm-push-menu .pm-push-link{font-weight:var(--fw-bold)}"+
     '@media (min-width:700px){body.pm-chatmode .pm-list{width:100%;max-width:600px;margin:0 auto;box-sizing:border-box}}';
   document.head.appendChild(st);
   var ref=document.querySelector('[data-screen="attractions"]')||document.querySelector('[data-screen="tips"]'); if(!ref) return;
@@ -3774,21 +3792,25 @@ window.PabPushRow=function(o){
   function row(where){
     if(inApp()) return '';
     var st=state(), G=!!o.guide;
-    if(st==='none') return '';   /* no support: no row at all, for the guide too (design-review 2026-12-12) */
-    if(st==='on'&&where==='chat') return '';
+    if(st==='none') return '';   /* no support: no line at all, for the guide too */
+    if(st==='on'&&where!=='list') return '';   /* on: the bell by the title says it (bell()) */
     if(st==='denied'&&+(ls('pushhide')||0)>Date.now()) return '';
-    var t='',b='',act='';
-    var bodyAsk=G?tx('נעדכן כשיש הודעה חדשה מנוסע.','We\'ll let you know when a traveller writes.','Te avisamos cuando escriba un viajero.'):tx('נעדכן כשיש הודעה חדשה מהמדריך.','We\'ll let you know when the guide writes.','Te avisamos cuando escriba el guía.');
-    var go='<button type="button" class="pm-btn pm-push-go" data-push="on"'+(busy?' disabled':'')+'>'+(busy?tx('מפעילים…','Turning on…','Activando…'):tx('הפעלה','Turn on','Activar'))+'</button>';
-    if(st==='home'){ t=tx('לקבל התראות','Get notifications','Recibir avisos'); b=tx('התראות מגיעות רק כשפותחים מהאייקון במסך הבית.','Notifications only work when opened from the home-screen icon.','Los avisos solo funcionan si abres desde el icono de inicio.');
-      act='<button type="button" class="pm-push-link" data-push="home">'+tx('איך מוסיפים למסך הבית','How to add to home screen','Cómo añadir a inicio')+'</button>'; }
-    else if(st==='ask'){ t=tx('לקבל התראות','Get notifications','Recibir avisos'); b=bodyAsk; act=go; }
-    else if(st==='err'){ t=tx('לקבל התראות','Get notifications','Recibir avisos'); b=tx('ההתראות לא הופעלו. אפשר לנסות שוב.','Notifications didn\'t turn on. Try again.','No se activaron los avisos. Inténtalo de nuevo.'); act=go; }
-    else if(st==='on'){ t=tx('ההתראות פועלות','Notifications on','Avisos activados'); act='<button type="button" class="pm-push-link" data-push="off" aria-label="'+tx('כיבוי ההתראות','Turn off notifications','Desactivar avisos')+'">'+tx('כיבוי','Turn off','Desactivar')+'</button>'; }
-    else if(st==='denied'){ t=tx('ההתראות חסומות','Notifications are blocked','Los avisos están bloqueados');
-      b=tx('בהגדרות של האייפון: התראות, ואז <bdi>{app}</bdi>, ואז הרשאה להתראות.','In iPhone Settings: Notifications, then <bdi>{app}</bdi>, then Allow Notifications.','En Ajustes del iPhone: Notificaciones, luego <bdi>{app}</bdi>, luego Permitir notificaciones.').replace('{app}',esc(o.appName()));
+    var t='', act='';
+    var go=function(lbl){ return '<button type="button" class="pm-push-link pm-push-go" data-push="on"'+(busy?' disabled':'')+'>'+BELL+(busy?tx('מפעילים…','Turning on…','Activando…'):lbl)+'</button>'; };
+    if(st==='ask') act=go(tx('הפעלת התראות','Turn on notifications','Activar avisos'));
+    else if(st==='err'){ t=tx('ההתראות לא הופעלו.','Notifications didn\'t turn on.','No se activaron los avisos.'); act=go(tx('ניסיון נוסף','Try again','Reintentar')); }
+    else if(st==='home'){ t=tx('התראות מגיעות רק מהאייקון במסך הבית.','Notifications only work from the home-screen icon.','Los avisos solo llegan desde el icono de inicio.');
+      act='<button type="button" class="pm-push-link" data-push="home">'+tx('איך מוסיפים','How to add it','Cómo añadirlo')+'</button>'; }
+    else if(st==='denied'){ t=tx('ההתראות חסומות בהגדרות הטלפון.','Notifications are blocked in phone settings.','Los avisos están bloqueados en los ajustes.');
       act='<button type="button" class="pm-push-link" data-push="hide">'+tx('הסתרה','Hide','Ocultar')+'</button>'; }
-    return '<div class="pm-push pm-push-'+where+'" data-state="'+st+'" role="status">'+BELL+'<span class="pm-push-t"><b>'+t+'</b>'+(b?'<span>'+(st==='denied'?b:esc(b))+'</span>':'')+'</span>'+act+'</div>';
+    else if(st==='on'){ t=tx('ההתראות פועלות.','Notifications on.','Avisos activados.'); act='<button type="button" class="pm-push-link" data-push="off">'+tx('כיבוי','Turn off','Desactivar')+'</button>'; }
+    return '<div class="pm-push pm-push-'+where+'" data-state="'+st+'" role="status">'+(t?(st==='home'?'':BELL)+'<span class="pm-push-t">'+t+'</span>':'')+act+'</div>';
+  }
+  /* on: a bare bell next to the messages title; a tap offers "turn off" */
+  function bell(){
+    if(inApp()||state()!=='on') return '';
+    return '<span class="pm-push-bellw"><button type="button" class="pm-push-bell" data-push="menu" data-state="on" aria-expanded="false" aria-label="'+tx('ההתראות פועלות','Notifications on','Avisos activados')+'">'+BELL+'</button>'+
+      '<span class="pm-push-menu" hidden><button type="button" class="pm-push-link" data-push="off">'+tx('כיבוי ההתראות','Turn off notifications','Desactivar avisos')+'</button></span></span>';
   }
   function u8(b64){ var p='='.repeat((4-b64.length%4)%4), s=(b64+p).replace(/-/g,'+').replace(/_/g,'/'), r=atob(s), x=new Uint8Array(r.length); for(var i=0;i<r.length;i++) x[i]=r.charCodeAt(i); return x; }
   function keepLink(){ try{ if(ls('push')==='1'&&window.caches) caches.open('pab-t-link').then(function(c){ var u=new URL(location.href); u.searchParams.delete('open'); u.searchParams.delete('c'); return c.put('/__pab_t/'+o.linkKey,new Response(u.pathname+u.search+u.hash)); }); }catch(e){} }
@@ -3811,10 +3833,10 @@ window.PabPushRow=function(o){
   }
   function clearBadge(){ try{ if(navigator.clearAppBadge) navigator.clearAppBadge(); }catch(e){} }
   document.addEventListener('click',function(e){ var t=e.target.closest&&e.target.closest('[data-push]'); if(!t) return; var a=t.getAttribute('data-push');
-    if(a==='on') on(); else if(a==='off') off(); else if(a==='home'&&window.a2hsOpen) a2hsOpen(); else if(a==='hide'){ ls('pushhide',String(Date.now()+30*864e5)); o.onChange(); } });
+    if(a==='menu'){ var w=t.parentNode, m=w&&w.querySelector('.pm-push-menu'); if(m){ m.hidden=!m.hidden; t.setAttribute('aria-expanded',String(!m.hidden)); } return; } if(a==='on') on(); else if(a==='off') off(); else if(a==='home'&&window.a2hsOpen) a2hsOpen(); else if(a==='hide'){ ls('pushhide',String(Date.now()+30*864e5)); o.onChange(); } });
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'){ if(PST==='err') PST=''; o.onChange(); } });
   keepLink();
-  return {row:row, on:on, off:off, state:state, clearBadge:clearBadge, keepLink:keepLink};
+  return {row:row, bell:bell, on:on, off:off, state:state, clearBadge:clearBadge, keepLink:keepLink};
 };
 
   var R=PabPushRow({tx:tx, ls:ls, esc:esc, guide:GUIDE, linkKey:P.tid, onChange:function(){ paintPush(); },
@@ -3836,11 +3858,13 @@ window.PabPushRow=function(o){
   function pushRow(w){ return R.row(w); }
   function clearBadge(){ R.clearBadge(); }
   /* the traveller's row on the home screen, above the guide's messages card (only while that card shows) */
-  var homeRow=document.createElement('div'); homeRow.id='pm-push-home';
-  function paintHomeRow(){ var box=document.querySelector('.pab-msgs');
-    if(GUIDE||!box||box.style.display==='none'||chatShown()){ homeRow.innerHTML=''; return; }
-    if(homeRow.nextSibling!==box) box.parentNode.insertBefore(homeRow,box);
-    homeRow.innerHTML=pushRow('home'); homeRow.setAttribute('dir',rtl()?'rtl':'ltr'); }
+  /* 2026-12-13 (Dana approved): no separate card. One short line at the bottom of the messages card; when on, a bare bell by its title */
+  function paintHomeRow(){ var box=document.querySelector('.pab-msgs'); if(!box) return;
+    [].forEach.call(box.querySelectorAll('.pm-push-home,.pm-push-bellw'),function(x){ x.remove(); });
+    if(GUIDE||box.style.display==='none'||chatShown()) return;
+    var h3=box.querySelector('h3'); if(h3) h3.insertAdjacentHTML('beforeend',R.bell());
+    var d=document.createElement('div'); d.innerHTML=pushRow('home'); if(d.firstChild) box.appendChild(d.firstChild); }
+  window.__pabPushHome=paintHomeRow;
   function paintPush(){ paintHomeRow(); [].forEach.call(body2.querySelectorAll('.pm-push,.pm-push-none'),function(x){ var w=x.classList.contains('pm-push-chat')?'chat':'list'; var d=document.createElement('div'); d.innerHTML=pushRow(w); if(d.firstChild) x.parentNode.replaceChild(d.firstChild,x); else x.remove(); }); padBar(); }
   /* a tap on a notification: ?open=chat|home (&c=<chat> for the guide), or a message from the service worker when the app is already open */
   function openFrom(o,c){ if(o==='chat'){ showScreen('chat'); if(GUIDE&&c){ chatOpen=c; paintScreen(); } } else if(o==='home'){ showHome(); } clearBadge(); }
