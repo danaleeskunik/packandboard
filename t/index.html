@@ -3672,9 +3672,14 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
     '.pm-b.them{align-self:flex-start;background:var(--surface-card);color:var(--ink-1);border-start-start-radius:6px}.pm-b.them div{color:var(--ink-1)}'+
     '.pm-b.me{align-self:flex-end;background:var(--navy-800);border-start-end-radius:6px}.pm-b.me div,.pm-b.me small{color:#fff}'+
     '.pm-sys{align-self:center;text-align:center;font:var(--fw-medium) 13px/1.55 var(--font-ui);color:var(--ink-6);background:var(--surface-card);border-radius:14px;padding:12px 16px;margin:auto 6px;max-width:300px;box-shadow:0 1px 2px rgba(14,30,60,.08)}'+
-    '.pm-cbar{display:flex;align-items:flex-end;gap:8px;padding:10px 12px 12px;background:var(--surface-card);border-top:1px solid var(--border-card)}.pm-cin{flex:1;min-height:44px;max-height:120px;resize:none;border-radius:22px;padding:11px 16px;background:var(--surface-sunken,#F3F6F4)}'+
-    '.pm-sendb{flex:none;width:40px;height:44px;padding:0;border:0;background:transparent;color:var(--navy-800);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transform:scaleX(-1)}.pm-sendb svg{width:22px;height:22px}.pm-sendb:disabled{opacity:.5}'+
-    '.pm-namerow{display:flex;align-items:center;gap:8px;padding:10px 12px 0;background:var(--surface-card)}.pm-namerow label{flex:none;font:var(--fw-bold) 12px/1 var(--font-ui);color:var(--ink-6)}.pm-namerow input{flex:1;min-width:0;min-height:34px;border-radius:17px;padding:6px 12px;font-size:16px}'+
+    '.pm-cbar{display:flex;align-items:flex-end;gap:8px;padding:10px 12px 12px;background:var(--surface-card);border-top:1px solid var(--border-card)}.pm-cin{flex:1;min-height:44px;max-height:120px;resize:none;border-radius:22px;padding:10px 16px;background:#fff;border:1px solid color-mix(in srgb,var(--navy-800) 40%,transparent)}'+
+    /* 2026-12-13 (Dana: the field looked disabled): white, a clear border in the trip's dark colour, 2px on focus, a dark placeholder */
+    '.pm-cin:focus,.pm-namerow input:focus{outline:none;border:2px solid var(--navy-800);padding:9px 15px}.pm-cin::placeholder,.pm-namerow input::placeholder{color:var(--ink-6);opacity:1}'+
+    '.pm-sendb{flex:none;width:40px;height:44px;padding:0;border:0;background:transparent;color:var(--navy-800);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transform:scaleX(-1)}.pm-sendb svg{width:22px;height:22px}.pm-sendb:disabled{opacity:.4}'+
+    '.pm-namerow{display:flex;flex-direction:column;gap:6px;padding:12px 12px 2px;background:var(--surface-card);border-top:1px solid var(--border-card)}.pm-namerow label{font:var(--fw-bold) 13px/1.3 var(--font-ui);color:var(--ink-2)}.pm-namerow label span{font-weight:var(--fw-medium);color:var(--ink-6)}'+
+    '.pm-namerow input{width:100%;min-height:44px;border-radius:22px;padding:10px 16px;font-size:16px;background:#fff;border:1px solid color-mix(in srgb,var(--navy-800) 40%,transparent)}.pm-namerow input:focus{padding:9px 15px}'+
+    '.pm-namerow+.pm-cbar{border-top:0}.pm-namesaved{padding:10px 14px 0;background:var(--surface-card);border-top:1px solid var(--border-card);font:var(--fw-medium) 13px/1.4 var(--font-ui);color:var(--ink-6)}.pm-namesaved b{color:var(--ink-2)}.pm-namesaved+.pm-cbar{border-top:0}'+
+    '.pm-namechg{min-height:32px;border:0;background:none;padding:0 4px;color:var(--blue-600);font:var(--fw-bold) 13px/1 var(--font-ui);text-decoration:underline;cursor:pointer}'+
     '/* chat screen = full screen: one top bar in the trip colour, the thread, the typing bar at the bottom */'+
     'body.pm-chatmode{overflow:hidden}body.pm-chatmode .pm-chat{max-width:100vw;overflow-x:hidden}'+
     'body.pm-chatmode .pm-chat{position:fixed;inset:0;z-index:60;margin:0;border:0;border-radius:0;box-shadow:none;display:flex;flex-direction:column;background:var(--surface-sunken,#EEF3EF)}'+
@@ -3722,6 +3727,12 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
     fab.style.display=chatShown()?'none':'flex'; fabLook();
   }
   function bub(m,me){ return '<div class="pm-b '+(me?'me':'them')+'"><div>'+esc(m.text)+'</div><small>'+esc(ago(m.at))+'</small></div>'; }
+  /* the name (2026-12-13, Dana): a labelled field until one is saved, then one small line "writing as X · change" */
+  var nameEdit=false;
+  function nameBlock(){ var n=ls('name');
+    if(n&&!nameEdit) return '<div class="pm-namesaved">'+tx('נשלח בשם: ','Sending as: ','Se envía como: ')+'<b><bdi>'+esc(n)+'</bdi></b> · <button type="button" class="pm-namechg" data-namechg="1">'+tx('שינוי','Change','Cambiar')+'</button></div>';
+    return '<div class="pm-namerow"><label for="pm-name">'+tx('השם שלך','Your name','Tu nombre')+' <span>'+tx('(לא חובה)','(optional)','(opcional)')+'</span></label><input class="pm-in" id="pm-name" maxlength="40" autocomplete="name" value="'+esc(n||'')+'"></div>'; }
+  function sendState(){ ['pm-q','pm-cin'].forEach(function(id){ var i=document.getElementById(id), b=document.getElementById(id+'-send'); if(i&&b&&!b.hasAttribute('data-busy')) b.disabled=!i.value.trim(); }); }
   function bar(id,ph){ return '<div class="pm-cbar"><textarea class="pm-in pm-cin" id="'+id+'" rows="1" maxlength="1000" placeholder="'+ph+'"></textarea><button type="button" class="pm-sendb" id="'+id+'-send" aria-label="'+tx('שליחה','Send','Enviar')+'"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button></div><div class="pm-note" id="pm-st" role="status">'+esc(status)+'</div>'; }
   function nm(c){ return c.name||tx('מטייל','Traveller','Viajero'); }
   function paintScreen(){
@@ -3743,12 +3754,12 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
     } else {
       hc+='<div class="pm-chat" dir="'+dir+'"><div class="pm-chead"><button type="button" class="pm-back" data-gohome="1" aria-label="'+tx('חזרה','Back','Volver')+'">'+BACKSVG()+'</button><span class="pm-av">'+tx('מ','G','G')+'</span><div><b>'+tx('המדריך של הטיול','Your trip guide','Tu guía del viaje')+'</b><small>'+LOCK+' '+tx('רק המדריך רואה את מה שכותבים כאן','Only the guide sees what you write here','Solo el guía ve lo que escribes aquí')+'</small></div></div>'+
         pushRow('chat')+'<div class="pm-thread">'+(mine.length?'<span class="pm-dsep">'+tx('השיחה שלך עם המדריך','Your chat with the guide','Tu chat con el guía')+'</span>'+mine.map(function(m){ return bub(m,!m.g); }).join(''):'<div class="pm-sys">'+tx('יש שאלה? כתבו כאן למדריך. רק המדריך יראה, והתשובה תגיע רק אליכם.','A question? Write to the guide here. Only the guide sees it, and only you get the answer.','¿Tienes una pregunta? Escríbele aquí al guía. Solo él lo verá, y la respuesta te llegará solo a ti.')+'</div>')+'</div>'+
-        (ls('name')?'':'<div class="pm-namerow"><label for="pm-name">'+tx('השם שלך','Your name','Tu nombre')+'</label><input class="pm-in" id="pm-name" maxlength="40" placeholder="'+tx('לא חובה','Optional','Opcional')+'"></div>')+
+        nameBlock()+
         bar('pm-q',tx('הודעה למדריך','Message to the guide','Mensaje para el guía'))+'</div>';
     }
     h2c.setAttribute('dir',dir); body2.innerHTML=hc;
     var th=body2.querySelector('.pm-thread'); if(th) th.scrollTop=th.scrollHeight;
-    padBar(); vvFit();
+    padBar(); vvFit(); sendState();
   }
   /* the offline bar sits under the chat header (fixed there by the CSS above): the messages and the list start below it */
   function padBar(){ var b=document.getElementById('pab-offline-bar'), on=b&&!b.hidden&&chatShown(), hgt=on?b.offsetHeight:0;
@@ -3837,15 +3848,24 @@ window.PabPushRow=function(o){
   /* inside the Pack & Board app (Part A, 2026-12-12): no row. The app asked iOS once and keeps this phone's APNs address in
      Preferences (pab.app.push, mobile-app/www/app.js). Sign it up for this trip, as the guide or with this phone's chat id;
      again only when the address, the role or the language changes. A tap opens the trip saved as folder t-<id>. */
-  (function appSignUp(){
-    var C=window.Capacitor; if(!C||!C.nativePromise) return;
+  /* 2026-12-13 (Itai: no notification in the app): the address may not be there yet when the page opens (the first time, the app opens
+     the trip after 3 seconds even if the iPhone question "Allow notifications" is still on screen), and an app page is not reloaded.
+     So: try at load, again every 5s for 2 minutes until it worked, and each time the app comes back to the front. */
+  var appSigned=false, appTries=0;
+  function appSignUp(){
+    var C=window.Capacitor; if(appSigned||!C||!C.nativePromise) return;
     C.nativePromise('Preferences','get',{key:'pab.app.push'}).then(function(r){
       var tok=r&&r.value; if(!tok||!/^[0-9a-f]{64,200}$/i.test(tok)) return;
       var lg=(document.documentElement.lang||'he').slice(0,2), sig=tok+'|'+(GUIDE?'guide':ASKER)+'|'+lg, k='pab.app.tsigned.'+P.tid;
-      if(ls(k)===sig) return;
-      return fetch(BASE+'/push',{method:'POST',headers:H(),body:JSON.stringify({apns:tok,lang:lg})}).then(function(res){ if(res.ok) ls(k,sig); });
+      if(ls(k)===sig){ appSigned=true; return; }
+      return fetch(BASE+'/push',{method:'POST',headers:H(),body:JSON.stringify({apns:tok,lang:lg})}).then(function(res){ if(res.ok){ ls(k,sig); appSigned=true; } });
     }).catch(function(){});
-  })();
+  }
+  if(window.Capacitor&&window.Capacitor.nativePromise){
+    appSignUp();
+    var appT=setInterval(function(){ if(appSigned||++appTries>24){ clearInterval(appT); return; } appSignUp(); },5000);
+    document.addEventListener('visibilitychange',function(){ if(!document.hidden) appSignUp(); });
+  }
   function pushRow(w){ return R.row(w); }
   function clearBadge(){ R.clearBadge(); }
   /* the traveller's row on the home screen, above the guide's messages card (only while that card shows) */
@@ -3870,14 +3890,16 @@ window.PabPushRow=function(o){
     status=''; return r.json();
   }
   body2.addEventListener('input',function(e){ composing=!!(e.target&&(e.target.id==='pm-q'||e.target.id==='pm-name'||e.target.id==='pm-cin')&&e.target.value); });
+  body2.addEventListener('input',sendState);
   body2.addEventListener('click',async function(e){
     var t=e.target.closest('button'); if(!t) return;
     if(t.getAttribute('data-gohome')){ showHome(); return; }
+    if(t.getAttribute('data-namechg')){ nameEdit=true; composing=false; var keep=(document.getElementById('pm-q')||{}).value||''; paintScreen(); var q0=document.getElementById('pm-q'); if(q0&&keep){ q0.value=keep; sendState(); } var ne0=document.getElementById('pm-name'); if(ne0) ne0.focus(); return; }
     if(t.getAttribute('data-chatback')&&GUIDE){ chatOpen=null; composing=false; paintScreen(); return; }
     if(t.getAttribute('data-chat')&&GUIDE){ chatOpen=t.getAttribute('data-chat'); composing=false; status=''; paintScreen(); return; }
     if(t.id==='pm-q-send'&&!GUIDE){
       var q=(document.getElementById('pm-q').value||'').trim(); if(!q){ document.getElementById('pm-q').focus(); return; }
-      var ne=document.getElementById('pm-name'); if(ne){ var n=(ne.value||'').trim().slice(0,40); if(n) ls('name',n); }
+      var ne=document.getElementById('pm-name'); if(ne){ var n=(ne.value||'').trim().slice(0,40); if(n) ls('name',n); nameEdit=false; }
       var j=await post(BASE+'/chat',{text:q,name:ls('name')||''},t); if(!j) return;
       ls('has','1'); mine=(j.thread&&j.thread.items)||mine; composing=false; ls('cseen',new Date().toISOString()); paintScreen(); paintFab(); return;
     }
