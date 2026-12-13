@@ -3850,15 +3850,16 @@ window.PabPushRow=function(o){
      again only when the address, the role or the language changes. A tap opens the trip saved as folder t-<id>. */
   /* 2026-12-13 (Itai: no notification in the app): the address may not be there yet when the page opens (the first time, the app opens
      the trip after 3 seconds even if the iPhone question "Allow notifications" is still on screen), and an app page is not reloaded.
-     So: try at load, again every 5s for 2 minutes until it worked, and each time the app comes back to the front. */
-  var appSigned=false, appTries=0;
+     So: try at load, again every 5s for 2 minutes until it worked, and each time the app comes back to the front.
+     The sign-up is sent again once a day (the sig carries the date; the server writes only when something changed), so a phone the server lost signs itself up again. */
+  var appSigned=false, appTries=0, appRecheck=0;   /* one more sign-up 6 minutes after the first of the day: two new phones at once can drop one from the server's index; this adds it back (only reads when nothing changed) */
   function appSignUp(){
-    var C=window.Capacitor; if(appSigned||!C||!C.nativePromise) return;
+    var C=window.Capacitor, day=new Date().toDateString(); if(appSigned===day||!C||!C.nativePromise) return;
     C.nativePromise('Preferences','get',{key:'pab.app.push'}).then(function(r){
       var tok=r&&r.value; if(!tok||!/^[0-9a-f]{64,200}$/i.test(tok)) return;
-      var lg=(document.documentElement.lang||'he').slice(0,2), sig=tok+'|'+(GUIDE?'guide':ASKER)+'|'+lg, k='pab.app.tsigned.'+P.tid;
-      if(ls(k)===sig){ appSigned=true; return; }
-      return fetch(BASE+'/push',{method:'POST',headers:H(),body:JSON.stringify({apns:tok,lang:lg})}).then(function(res){ if(res.ok){ ls(k,sig); appSigned=true; } });
+      var lg=(document.documentElement.lang||'he').slice(0,2), sig=tok+'|'+(GUIDE?'guide':ASKER)+'|'+lg+'|'+new Date().toDateString(), k='pab.app.tsigned.'+P.tid;
+      if(ls(k)===sig){ appSigned=day; return; }
+      return fetch(BASE+'/push',{method:'POST',headers:H(),body:JSON.stringify({apns:tok,lang:lg})}).then(function(res){ if(res.ok){ ls(k,sig); appSigned=day; if(!appRecheck){ appRecheck=setTimeout(function(){ fetch(BASE+'/push',{method:'POST',headers:H(),body:JSON.stringify({apns:tok,lang:lg})}).catch(function(){}); },6*60000); } } });
     }).catch(function(){});
   }
   if(window.Capacitor&&window.Capacitor.nativePromise){
