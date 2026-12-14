@@ -4998,7 +4998,20 @@ body.pab-gs-open{overflow:hidden}
     C.nativePromise('Preferences','set',{key:'pab.app.meta.'+folder,value:JSON.stringify(s)}).catch(function(){});
     /* app versions up to 1.1.0 keep every API trip under the one folder 't' (their parse() knows no #<id>), and read its name from
        packandboard.com/t/, whose <title> is the generic one. Hand them this trip's details under 't' too (2026-12-13). */
-    if(/^t-/.test(folder)) C.nativePromise('Preferences','set',{key:'pab.app.meta.t',value:JSON.stringify(s)}).catch(function(){});
+    /* 2026-12-14 (Dana: a deleted Vietnam trip still on top of "My trips"): only when the app's own 't' entry IS this trip. Before, every
+       API trip opened wrote its card under 't', so a leftover 't' entry showed the last trip opened. And when the app now also keeps this
+       trip under its own t-<id> with the same role, the leftover 't' copy is a duplicate: it goes, with its card. */
+    if(/^t-/.test(folder)) C.nativePromise('Preferences','get',{key:'pab.app.trips'}).then(function(r){
+      var list; try{ list=JSON.parse((r&&r.value)||'[]'); }catch(e){ return; } if(!Array.isArray(list)) return;
+      var idOf=function(x){ var h=/#([A-Za-z0-9_-]+)\./.exec(String(x&&x.url||'')); return h?'t-'+h[1]:''; };
+      var old=list.filter(function(x){ return x&&x.folder==='t'&&idOf(x)===folder; });
+      if(!old.length) return;
+      var dup=old.filter(function(o){ return list.some(function(x){ return x&&x.folder===folder&&x.role===o.role; }); });
+      if(dup.length){ var keep=list.filter(function(x){ return dup.indexOf(x)<0; });
+        return C.nativePromise('Preferences','set',{key:'pab.app.trips',value:JSON.stringify(keep)}).then(function(){
+          if(!keep.some(function(x){ return x&&x.folder==='t'; })) return C.nativePromise('Preferences','remove',{key:'pab.app.meta.t'}); }); }
+      return C.nativePromise('Preferences','set',{key:'pab.app.meta.t',value:JSON.stringify(s)});
+    }).catch(function(){});
   }
   setTimeout(summary,1200);
 
