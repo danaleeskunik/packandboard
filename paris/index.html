@@ -3772,7 +3772,20 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
     C.nativePromise('Preferences','set',{key:'pab.app.meta.'+folder,value:JSON.stringify(s)}).catch(function(){});
     /* app versions up to 1.1.0 keep every API trip under the one folder 't' (their parse() knows no #<id>), and read its name from
        packandboard.com/t/, whose <title> is the generic one. Hand them this trip's details under 't' too (2026-12-13). */
-    if(/^t-/.test(folder)) C.nativePromise('Preferences','set',{key:'pab.app.meta.t',value:JSON.stringify(s)}).catch(function(){});
+    /* 2026-12-14 (Dana: a deleted Vietnam trip still on top of "My trips"): only when the app's own 't' entry IS this trip. Before, every
+       API trip opened wrote its card under 't', so a leftover 't' entry showed the last trip opened. And when the app now also keeps this
+       trip under its own t-<id> with the same role, the leftover 't' copy is a duplicate: it goes, with its card. */
+    if(/^t-/.test(folder)) C.nativePromise('Preferences','get',{key:'pab.app.trips'}).then(function(r){
+      var list; try{ list=JSON.parse((r&&r.value)||'[]'); }catch(e){ return; } if(!Array.isArray(list)) return;
+      var idOf=function(x){ var h=/#([A-Za-z0-9_-]+)\./.exec(String(x&&x.url||'')); return h?'t-'+h[1]:''; };
+      var old=list.filter(function(x){ return x&&x.folder==='t'&&idOf(x)===folder; });
+      if(!old.length) return;
+      var dup=old.filter(function(o){ return list.some(function(x){ return x&&x.folder===folder&&x.role===o.role; }); });
+      if(dup.length){ var keep=list.filter(function(x){ return dup.indexOf(x)<0; });
+        return C.nativePromise('Preferences','set',{key:'pab.app.trips',value:JSON.stringify(keep)}).then(function(){
+          if(!keep.some(function(x){ return x&&x.folder==='t'; })) return C.nativePromise('Preferences','remove',{key:'pab.app.meta.t'}); }); }
+      return C.nativePromise('Preferences','set',{key:'pab.app.meta.t',value:JSON.stringify(s)});
+    }).catch(function(){});
   }
   setTimeout(summary,1200);
 
@@ -3876,8 +3889,14 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
   st.textContent=''+
     'body.pm-chatmode #home-illustration,body.pm-chatmode #a2hs-banner,body.pm-chatmode #app-footer,body.pm-chatmode #pab-brand,body.pm-chatmode [data-screen="chat"]>div:first-child,body.pm-chatmode [data-screen="chat"]>h2{display:none!important}'+
     'body.pm-chatmode div:has(>button[onclick="window.print()"]),body.pm-chatmode button[onclick="window.print()"]{display:none!important}'+
-    '#pm-fab{position:fixed;right:20px;top:calc(17px + env(safe-area-inset-top,0px));z-index:900;width:40px;height:40px;border:0;background:transparent;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35));transition:color .2s}'+'#pm-fab.solid{color:var(--navy-800);filter:drop-shadow(0 0 3px #fff)}'+
-    '#pm-fab svg{width:24px;height:24px}body.pm-ls #lang-switch{right:68px!important}#pm-fab .fb{position:absolute;top:-3px;right:-3px;min-width:22px;height:22px;border-radius:11px;background:var(--red-600,#B3261E);color:#fff;font:var(--fw-bold) 12px/22px var(--font-ui);text-align:center;padding:0 6px;border:2px solid #fff}'+
+    /* the messages button in the header (Dana 14.12, header-messages-button.jpg, A1): a 46px circle, see-through until something is unread,
+       then filled cream with the trip's dark colour; the count in the dark colour, never red. The language switch sits 10px beside it */
+    '#pm-fab{position:fixed;right:20px;top:calc(13px + env(safe-area-inset-top,0px));z-index:900;width:46px;height:46px;border:0;border-radius:50%;background:rgba(255,255,255,.2);box-shadow:0 0 0 1.5px rgba(255,255,255,.7);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:background .2s,color .2s,box-shadow .2s;-webkit-tap-highlight-color:transparent}'+
+    '#pm-fab.unread{background:#FFFDF8;box-shadow:0 2px 8px rgba(0,0,0,.25);color:var(--hm-d,var(--navy-800))}'+
+    '#pm-fab.solid:not(.unread){background:#FFFDF8;box-shadow:0 0 0 1.5px var(--hm-d,var(--navy-800)),0 2px 6px rgba(0,0,0,.12);color:var(--hm-d,var(--navy-800))}'+
+    '#pm-fab:focus-visible{outline:2px solid #fff;outline-offset:2px}#pm-fab.solid:focus-visible{outline-color:var(--hm-d,var(--navy-800))}'+
+    '#pm-fab svg{width:26px;height:26px}body.pm-ls #lang-switch{right:76px!important}'+
+    '#pm-fab .fb{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;box-sizing:border-box;border-radius:10px;background:var(--hm-d,var(--navy-800));color:#fff;font:700 11.5px/20px var(--font-ui);text-align:center;padding:0 5px;box-shadow:0 0 0 2px #FFFDF8}'+
     '#pm-fab .fl{display:none}'+
     '.pm-card{background:var(--surface-card);border:1px solid var(--border-card);border-radius:14px;padding:13px 15px;margin-bottom:10px;text-align:start}'+
     '.pm-card.pin{border:1.5px solid var(--blue-600)}.pm-meta{display:flex;justify-content:space-between;gap:8px;font:var(--fw-bold) 12px/1.4 var(--font-ui);color:var(--ink-6)}'+
@@ -4019,22 +4038,30 @@ window.PabHomeTop=function(o){
     /* dark whenever it is not over the trip header: scrolled past it, or beside it on a wide screen (the header is narrower than the window) */
     tile2.classList.toggle('solid', !r||r.bottom<74||f.left>r.right-4||f.right<r.left+4); }
   /* where the trip has a language switch (top right of the header), it moves left and the bubble takes the corner; the logo keeps the other corner */
-  try{ var lsw=document.getElementById('lang-switch'); if(lsw&&getComputedStyle(lsw).display!=='none'){ document.body.classList.add('pm-ls'); var hd=lsw.parentElement; if(hd&&!hd.getAttribute('data-pm-pad')){ hd.setAttribute('data-pm-pad','1'); hd.style.paddingTop=(parseFloat(getComputedStyle(hd).paddingTop)||0)+20+'px'; } } }catch(e){}
-  window.addEventListener('scroll',fabLook,{passive:true}); window.addEventListener('resize',fabLook); setTimeout(fabLook,0);
+  /* the corner (handoff 14.12): the button and the language switch in one row at the edge, 10px apart, centred on one line.
+     The switch moves over only while the button is there; with no button it keeps the edge. */
+  function fabPlace(shown){ try{ var lsw=document.getElementById('lang-switch'), has=!!lsw&&getComputedStyle(lsw).display!=='none';
+      document.body.classList.toggle('pm-ls', has&&shown);
+      /* the 20px more above the title is room for the button row; a trip without the button keeps its header as it was */
+      var hd=has&&lsw.parentElement; if(hd){ if(!hd.hasAttribute('data-pm-pad')) hd.setAttribute('data-pm-pad', String(parseFloat(getComputedStyle(hd).paddingTop)||0)); var p0=+hd.getAttribute('data-pm-pad'); hd.style.paddingTop=(shown?p0+20:p0)+'px'; }
+      var ref=has?lsw:document.querySelector('.dest-stamp'); if(!ref||!ref.offsetParent) return;
+      var r=ref.getBoundingClientRect(), mid=r.top+(window.scrollY||0)+r.height/2; if(mid>23) tile2.style.top=Math.round(mid-23)+'px';
+    }catch(e){} }
+  window.addEventListener('scroll',fabLook,{passive:true}); window.addEventListener('resize',function(){ fabPlace(tile2.style.display!=='none'||document.body.classList.contains('pm-ls')); fabLook(); }); setTimeout(fabLook,0);
 
   function paintTile(){
     if(!tile) return;
     var home=nav.style.display!=='none';
-    if(!on){ tile.set('all',null); tile.set('priv',null); if(tile2) tile2.style.display='none'; return; }
+    if(!on){ tile.set('all',null); tile.set('priv',null); if(tile2) tile2.style.display='none'; fabPlace(false); return; }
     tile.set('all',{show:home, n:GUIDE?0:unread(), msg:msgs[0]?{text:msgs[0].body,at:msgs[0].created_at}:null, onOpen:function(){ composeOpen=false; showScreen('messages'); }});
     tile.set('priv',{show:home, kind:GUIDE?'waiting':'reply', n:GUIDE?waitingChats():unreadChat(), onOpen:function(){ showScreen('chat'); }});
     /* the chat button does not depend on the guide's messages: it is there while the feature is on */
-    var CHATICON='<svg viewBox="0.5 1.15 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/></svg>';
-    var cnt=tile.count(), label=GUIDE?tx('שיחות עם המטיילים','Chats with travellers'):tx('צ׳אט עם המדריך','Chat with the guide');   /* the same number as the bar (Dana 13.12) */
+    var CHATICON='<svg viewBox="0.5 1.15 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/></svg>';
+    var cnt=tile.count(), label=cnt?tx('הודעות, '+cnt+' חדשות','Messages, '+cnt+' new'):tx('הודעות','Messages');   /* the same number as the bar (Dana 13.12); label per the handoff 14.12 */
     var first=!GUIDE&&!mineQ.length&&!mineR.length&&!ls('fabseen');
     tile2.innerHTML=CHATICON+(cnt?'<span class="fb">'+cnt+'</span>':'')+(first?'<span class="fl">'+tx('שאלה למדריך?','A question for the guide?')+'</span>':'');
-    tile2.setAttribute('aria-label',label+(cnt?' ('+cnt+')':''));
-    tile2.style.display=(scr2&&scr2.style.display!=='none')?'none':'flex'; fabLook();
+    tile2.setAttribute('aria-label',label); tile2.classList.toggle('unread',cnt>0);
+    tile2.style.display=(scr2&&scr2.style.display!=='none')?'none':'flex'; fabPlace(true); fabLook();
   }
 
   /* ---- screen ---- */

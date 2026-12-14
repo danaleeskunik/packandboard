@@ -3796,8 +3796,14 @@ window.PabHomeTop=function(o){
   st.textContent=''+
     'body.pm-chatmode #home-illustration,body.pm-chatmode #a2hs-banner,body.pm-chatmode #app-footer,body.pm-chatmode #pab-brand,body.pm-chatmode [data-screen="chat"]>div:first-child,body.pm-chatmode [data-screen="chat"]>h2{display:none!important}'+
     'body.pm-chatmode div:has(>button[onclick="window.print()"]),body.pm-chatmode button[onclick="window.print()"]{display:none!important}'+
-    '#pm-fab{position:fixed;right:20px;top:calc(17px + env(safe-area-inset-top,0px));z-index:900;width:40px;height:40px;border:0;background:transparent;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35));transition:color .2s}'+'#pm-fab.solid{color:var(--navy-800);filter:drop-shadow(0 0 3px #fff)}'+
-    '#pm-fab svg{width:24px;height:24px}body.pm-ls #lang-switch{right:68px!important}#pm-fab .fb{position:absolute;top:-3px;right:-3px;min-width:22px;height:22px;border-radius:11px;background:var(--red-600,#B3261E);color:#fff;font:var(--fw-bold) 12px/22px var(--font-ui);text-align:center;padding:0 6px;border:2px solid #fff}'+
+    /* the messages button in the header (Dana 14.12, header-messages-button.jpg, A1): a 46px circle, see-through until something is unread,
+       then filled cream with the trip's dark colour; the count in the dark colour, never red. The language switch sits 10px beside it */
+    '#pm-fab{position:fixed;right:20px;top:calc(13px + env(safe-area-inset-top,0px));z-index:900;width:46px;height:46px;border:0;border-radius:50%;background:rgba(255,255,255,.2);box-shadow:0 0 0 1.5px rgba(255,255,255,.7);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:background .2s,color .2s,box-shadow .2s;-webkit-tap-highlight-color:transparent}'+
+    '#pm-fab.unread{background:#FFFDF8;box-shadow:0 2px 8px rgba(0,0,0,.25);color:var(--hm-d,var(--navy-800))}'+
+    '#pm-fab.solid:not(.unread){background:#FFFDF8;box-shadow:0 0 0 1.5px var(--hm-d,var(--navy-800)),0 2px 6px rgba(0,0,0,.12);color:var(--hm-d,var(--navy-800))}'+
+    '#pm-fab:focus-visible{outline:2px solid #fff;outline-offset:2px}#pm-fab.solid:focus-visible{outline-color:var(--hm-d,var(--navy-800))}'+
+    '#pm-fab svg{width:26px;height:26px}body.pm-ls #lang-switch{right:76px!important}'+
+    '#pm-fab .fb{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;box-sizing:border-box;border-radius:10px;background:var(--hm-d,var(--navy-800));color:#fff;font:700 11.5px/20px var(--font-ui);text-align:center;padding:0 5px;box-shadow:0 0 0 2px #FFFDF8}'+
     '#pm-fab .fl{display:none}'+
     '.pm-card{background:var(--surface-card);border:1px solid var(--border-card);border-radius:14px;padding:13px 15px;margin-bottom:10px;text-align:start}'+
     '.pm-card.pin{border:1.5px solid var(--blue-600)}.pm-meta{display:flex;justify-content:space-between;gap:8px;font:var(--fw-bold) 12px/1.4 var(--font-ui);color:var(--ink-6)}'+
@@ -3860,8 +3866,16 @@ window.PabHomeTop=function(o){
   function fabLook(){ var s=document.querySelector('.dest-stamp'), hb=s&&s.offsetParent; var r=hb?hb.getBoundingClientRect():null, f=fab.getBoundingClientRect();
     /* dark whenever it is not over the trip header: scrolled past it, or beside it on a wide screen (the header is narrower than the window) */
     fab.classList.toggle('solid', !r||r.bottom<74||f.left>r.right-4||f.right<r.left+4); }
-  try{ var lsw=document.getElementById('lang-switch'); if(lsw&&getComputedStyle(lsw).display!=='none'){ document.body.classList.add('pm-ls'); var hd=lsw.parentElement; if(hd&&!hd.getAttribute('data-pm-pad')){ hd.setAttribute('data-pm-pad','1'); hd.style.paddingTop=(parseFloat(getComputedStyle(hd).paddingTop)||0)+20+'px'; } } }catch(e){}
-  window.addEventListener('scroll',fabLook,{passive:true}); window.addEventListener('resize',fabLook);
+  /* the corner (handoff 14.12): the button and the language switch in one row at the edge, 10px apart, centred on one line.
+     The switch moves over only while the button is there; with no button it keeps the edge. */
+  function fabPlace(shown){ try{ var lsw=document.getElementById('lang-switch'), has=!!lsw&&getComputedStyle(lsw).display!=='none';
+      document.body.classList.toggle('pm-ls', has&&shown);
+      /* the 20px more above the title is room for the button row; a trip without the button keeps its header as it was */
+      var hd=has&&lsw.parentElement; if(hd){ if(!hd.hasAttribute('data-pm-pad')) hd.setAttribute('data-pm-pad', String(parseFloat(getComputedStyle(hd).paddingTop)||0)); var p0=+hd.getAttribute('data-pm-pad'); hd.style.paddingTop=(shown?p0+20:p0)+'px'; }
+      var ref=has?lsw:document.querySelector('.dest-stamp'); if(!ref||!ref.offsetParent) return;
+      var r=ref.getBoundingClientRect(), mid=r.top+(window.scrollY||0)+r.height/2; if(mid>23) fab.style.top=Math.round(mid-23)+'px';
+    }catch(e){} }
+  window.addEventListener('scroll',fabLook,{passive:true}); window.addEventListener('resize',function(){ fabPlace(fab.style.display!=='none'||document.body.classList.contains('pm-ls')); fabLook(); });
   var scr2=document.createElement('div'); scr2.className='app-screen'; scr2.setAttribute('data-screen','chat'); scr2.style.display='none';
   scr2.appendChild(ref.firstElementChild.cloneNode(true));
   var h2c=document.createElement('h2'); h2c.style.cssText='margin:0 0 16px;font:var(--type-section-title);color:var(--navy-800);text-align:center'; scr2.appendChild(h2c);
@@ -3869,7 +3883,7 @@ window.PabHomeTop=function(o){
   ref.parentNode.insertBefore(scr2, ref.nextSibling);
   if(typeof SCREENS!=='undefined' && SCREENS.indexOf('chat')<0) SCREENS.push('chat');
   function chatShown(){ return scr2.style.display!=='none'; }
-  var CHATICON='<svg viewBox="0.5 1.15 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/></svg>';
+  var CHATICON='<svg viewBox="0.5 1.15 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/></svg>';
   var LOCK='<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
   function BACKSVG(){ return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(rtl()?'M9 6l6 6-6 6':'M15 6l-6 6 6 6')+'"/></svg>'; }
   /* the home bar (scripts/pab_home_top.py, made by the MSGS block above): a private reply / the questions waiting; the icon shows the bar's count */
@@ -3878,10 +3892,10 @@ window.PabHomeTop=function(o){
   document.addEventListener('pab:hometop',function(){ paintFab(); });
   function paintFab(){
     TOP.set('priv',{show:onHome(), kind:GUIDE?'waiting':'reply', n:GUIDE?waitingChats():unreadChat(), onOpen:function(){ showScreen('chat'); }});
-    var cnt=TOP.count(), label=GUIDE?tx('שיחות עם המטיילים','Chats with travellers','Conversaciones con los viajeros'):tx('צ׳אט עם המדריך','Chat with the guide','Chat con el guía');
+    var cnt=TOP.count(), label=cnt?tx('הודעות, '+cnt+' חדשות','Messages, '+cnt+' new','Mensajes, '+cnt+' nuevos'):tx('הודעות','Messages','Mensajes');   /* handoff 14.12 */
     fab.innerHTML=CHATICON+(cnt?'<span class="fb">'+cnt+'</span>':'');
-    fab.setAttribute('aria-label',label+(cnt?' ('+cnt+')':''));
-    fab.style.display=chatShown()?'none':'flex'; fabLook();
+    fab.setAttribute('aria-label',label); fab.classList.toggle('unread',cnt>0);
+    fab.style.display=chatShown()?'none':'flex'; fabPlace(true); fabLook();
   }
   function bub(m,me){ return '<div class="pm-b '+(me?'me':'them')+'"><div>'+esc(m.text)+'</div><small>'+esc(ago(m.at))+'</small></div>'; }
   /* the name (Dana 14.12, option A): only the message field; under it one quiet line "נשלח בלי שם · הוספת שם" / "נשלח בשם: X · שינוי" */
