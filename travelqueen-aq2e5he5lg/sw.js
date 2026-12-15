@@ -22,8 +22,26 @@ self.addEventListener('activate', function (e) {
   e.waitUntil(
     caches.keys().then(function (keys) {
       return Promise.all(keys.filter(function (k) { return k.indexOf(PREFIX) === 0 && k.indexOf(PREFIX + VERSION + ':') !== 0; }).map(function (k) { return caches.delete(k); }));
-    }).then(function () { return self.clients.claim(); }));
+    }).then(dropUnkeyed).then(function () { return self.clients.claim(); }));
 });
+
+/* an answer that depends on who asks (the guide's token, a traveller's key, x-pab-asker) is saved PER ASKER (2026-12-15, e2e same_phone):
+   it was saved by address only, so on a phone shared by the guide and a traveller, the traveller's link got the guide's data and
+   private chats from the saved copy when offline or slow. The key now carries a short hash of the asking headers. */
+function whoKey(req) {
+  var s = '', h = req.headers;
+  try { h.forEach(function (v, k) { if (k === 'authorization' || k.indexOf('x-pab-') === 0) s += k + '=' + v + ';'; }); } catch (e) {}
+  if (!s) return req.url;
+  var x = 2166136261; for (var i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619) >>> 0; }
+  return req.url + (req.url.indexOf('?') > -1 ? '&' : '?') + '__who=' + x.toString(36);
+}
+/* saved before whoKey: answers kept by address only. Dropped once, so no old shared copy can still be served */
+function dropUnkeyed() {
+  return caches.open(DATA).then(function (c) { return c.keys().then(function (rs) { return Promise.all(rs.filter(function (r) {
+    if (/\/v1\/public\/trips\/[^/]+\/tickets?(\/|$)/.test(new URL(r.url).pathname)) return false;   /* the page's own saved tickets (one entry per ticket, ?k=): kept */
+    return r.url.indexOf('__who=') < 0 && (r.url.indexOf('/v1/public/trips/') > -1 || (r.url.indexOf(DB_HOST) > -1 && r.url.indexOf('/rest/') > -1));
+  }).map(function (r) { return c.delete(r); })); }); }).catch(function () {});
+}
 
 function timeout(ms) { return new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timeout')); }, ms); }); }
 function sizeOk(res, max) { var n = +res.headers.get('content-length') || 0; return !max || n <= max; }
@@ -76,8 +94,8 @@ self.addEventListener('fetch', function (e) {
   // personal tickets (2026-12-11) are never cached here: the answer depends on headers (the guide's token, the ticket's secret), not only on
   // the URL. The trip page keeps a saved ticket itself, one cache entry per ticket.
   if (/^\/v1\/public\/trips\/[^/]+\/tickets?(\/|$)/.test(url.pathname)) return;
-  if (url.pathname.indexOf('/v1/public/trips/') === 0) { e.respondWith(networkFirst(req, DATA, req.url, 4000, MAX_DOC)); return; }   // a trip made through the API: the last copy opens without a connection
-  if (url.hostname === DB_HOST) { e.respondWith(networkFirst(req, DATA, req.url, 4000, MAX_DOC)); return; }
+  if (url.pathname.indexOf('/v1/public/trips/') === 0) { e.respondWith(networkFirst(req, DATA, whoKey(req), 4000, MAX_DOC)); return; }   // a trip made through the API: the last copy opens without a connection
+  if (url.hostname === DB_HOST) { e.respondWith(networkFirst(req, DATA, url.pathname.indexOf('/rest/') === 0 ? whoKey(req) : req.url, 4000, MAX_DOC)); return; }   // documents in storage stay by address: the page checks them with caches.match(url)
   if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com' || (url.origin === location.origin && url.pathname.indexOf('/assets/') === 0)) { e.respondWith(staleWhileRevalidate(req)); return; }
 });
 
