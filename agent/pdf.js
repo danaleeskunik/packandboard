@@ -1,7 +1,7 @@
 // The client PDF, made in the browser from the trip as it is now (PLAN.md A10). The same layout and rules as
 // scripts/agent_trip_to_pdf.py (Dana's publish step makes the final file there); here the agent sees it any time and can
 // print or "save as PDF". Rules: every agent text escaped, prices only when showPrices is on, no booking numbers (never in the trip file).
-import * as M from './model.js?v=20261126f';
+import * as M from './model.js?v=20261215a';
 
 const WD = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
 const MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
@@ -53,6 +53,8 @@ table { width: 100%; border-collapse: collapse; font-size: 10pt; }
 th { text-align: right; font-weight: 700; color: #4B5A51; font-size: 9pt; padding: 2mm 2.5mm; background: #EFE8D8; }
 td { padding: 2.2mm 2.5mm; border-bottom: 1px solid #E2D9C4; vertical-align: top; }
 tr { break-inside: avoid; }
+/* a heading and a table's header row never end a page alone; a day's place line stays with its first row (design-review 2026-12-15) */
+h2 { break-after: avoid; } tr:first-child { break-after: avoid; } .day .where { break-after: avoid; }
 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-inline-end: 5px; vertical-align: middle; }
 .muted { color: #5F6B63; }
 .day { margin-bottom: 6mm; border-inline-start: 4px solid var(--c); padding-inline-start: 4mm; }
@@ -106,7 +108,8 @@ export function buildPdfHtml(t, pack, { draft = true, bar = true } = {}) {
     const fd = f.date ? D(f.date) : def;
     return `<tr><td>${label}</td><td>${wd(fd)} ${short(fd)}</td><td class="ltr">${esc(f.number || '')}</td><td class="ltr">${esc([f.from, f.to].filter(Boolean).join(' → '))}</td><td>${esc(f.depart || '')}</td></tr>`;
   };
-  const flights = `<section><h2>טיסות</h2><table><tr><th>כיוון</th><th>תאריך</th><th>טיסה</th><th>מסלול</th><th>המראה</th></tr>${fline(fl.out, first, 'הלוך')}${fline(fl.back, last, 'חזור')}</table></section>`;
+  /* no flight details at all: no flights table (Dana, 2026-12-15). One direction known: the table stays, the other row says the details follow */
+  const flights = !(fl.out || fl.back) ? '' : `<section><h2>טיסות</h2><table><tr><th>כיוון</th><th>תאריך</th><th>טיסה</th><th>מסלול</th><th>המראה</th></tr>${fline(fl.out, first, 'הלוך')}${fline(fl.back, last, 'חזור')}</table></section>`;
 
   let rows = '', start = first;
   t.stays.forEach((s) => {
