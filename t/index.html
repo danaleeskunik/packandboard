@@ -3785,6 +3785,15 @@ window.PabHomeTop=function(o){
   document.addEventListener('pab:check',function(e){ var d=e.detail||{}; if(d.legacy?d.trip:(typeof d.t==='string'&&d.t!==P.rev)) refresh(); });
 })();
 </script>
+<script>/* the floating buttons stay on the trip, not on the window (Dana 15.12: on a wide screen the chat button sat in the window's corner,
+     far from the trip). The trip's column is measured: --pm-colr / --pm-coll = the space right / left of it, --pm-colc = its middle. */
+  (function(){
+    var col=function(){ var e=document.querySelector('.home-nav'); while(e&&e.parentElement&&e.parentElement!==document.body) e=e.parentElement; return e&&e.parentElement===document.body?e:null; };
+    var put=function(){ var c=col(), R=document.documentElement; if(!c) return; var r=c.getBoundingClientRect(), W=R.clientWidth;
+      if(r.width<120) return; var L=Math.max(0,Math.round(r.left)), Rt=Math.max(0,Math.round(W-r.right));
+      R.style.setProperty('--pm-coll',L+'px'); R.style.setProperty('--pm-colr',Rt+'px'); R.style.setProperty('--pm-colc',Math.round(L+(W-L-Rt)/2)+'px'); };
+    put(); window.addEventListener('resize',put); window.addEventListener('load',put); setTimeout(put,600);
+  })();</script>
 <script>
 (function(){
   var P=window.__PAB||{}; if(!P.tid||!P.api) return;
@@ -3827,12 +3836,14 @@ window.PabHomeTop=function(o){
     'body.pm-chatmode div:has(>button[onclick="window.print()"]),body.pm-chatmode button[onclick="window.print()"]{display:none!important}'+
     /* the messages button in the header (Dana 14.12, header-messages-button.jpg, A1): a 46px circle, see-through until something is unread,
        then filled cream with the trip's dark colour; the count in the dark colour, never red. The language switch sits 10px beside it */
-    '#pm-fab{position:fixed;right:20px;top:calc(13px + env(safe-area-inset-top,0px));z-index:900;width:46px;height:46px;border:0;border-radius:50%;background:rgba(255,255,255,.2);box-shadow:0 0 0 1.5px rgba(255,255,255,.7);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:background .2s,color .2s,box-shadow .2s;-webkit-tap-highlight-color:transparent}'+
-    '#pm-fab.unread{background:#FFFDF8;box-shadow:0 2px 8px rgba(0,0,0,.25);color:var(--hm-d,var(--navy-800))}'+
-    '#pm-fab.solid:not(.unread){background:#FFFDF8;box-shadow:0 0 0 1.5px var(--hm-d,var(--navy-800)),0 2px 6px rgba(0,0,0,.12);color:var(--hm-d,var(--navy-800))}'+
-    '#pm-fab:focus-visible{outline:2px solid #fff;outline-offset:2px}#pm-fab.solid:focus-visible{outline-color:var(--hm-d,var(--navy-800))}'+
-    '#pm-fab svg{width:26px;height:26px}body.pm-ls #lang-switch{right:76px!important}'+
-    '#pm-fab .fb{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;box-sizing:border-box;border-radius:10px;background:var(--hm-d,var(--navy-800));color:#fff;font:700 11.5px/20px var(--font-ui);text-align:center;padding:0 5px;box-shadow:0 0 0 2px #FFFDF8}'+
+    /* 15.12 (pab-style "Icons"): a bare icon, never inside a circle. A 40px tap area, no border, fill or shadow, centred on the language pill's line */
+    '#pm-fab{position:absolute;right:calc(var(--pm-colr,0px) + 23px);top:calc(16px + env(safe-area-inset-top,0px));z-index:900;width:40px;height:40px;border:0;border-radius:0;background:none;box-shadow:none;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:color .2s;-webkit-tap-highlight-color:transparent}'+
+    '#pm-fab.solid{color:var(--hm-d,var(--navy-800))}'+
+    '#pm-fab:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:8px}#pm-fab.solid:focus-visible{outline-color:var(--hm-d,var(--navy-800))}'+
+    '#pm-fab svg{width:24px;height:24px}body.pm-ls #lang-switch{right:72px!important}'+
+    /* the count: cream with the trip's dark colour (well over 4.5:1), a dark ring so it reads on the photo too; inside the header */
+    '#pm-fab .fb{position:absolute;top:0;right:-2px;min-width:20px;height:20px;box-sizing:border-box;border-radius:10px;background:#FFFDF8;color:var(--hm-d,var(--navy-800));font:700 11.5px/20px var(--font-ui);text-align:center;padding:0 5px;box-shadow:0 0 0 1.5px var(--hm-d,var(--navy-800))}'+
+    '#pm-fab.solid .fb{background:var(--hm-d,var(--navy-800));color:#FFFDF8;box-shadow:0 0 0 1.5px #FFFDF8}'+
     '#pm-fab .fl{display:none}'+
     '.pm-card{background:var(--surface-card);border:1px solid var(--border-card);border-radius:14px;padding:13px 15px;margin-bottom:10px;text-align:start}'+
     '.pm-card.pin{border:1.5px solid var(--blue-600)}.pm-meta{display:flex;justify-content:space-between;gap:8px;font:var(--fw-bold) 12px/1.4 var(--font-ui);color:var(--ink-6)}'+
@@ -3902,7 +3913,7 @@ window.PabHomeTop=function(o){
       /* the 20px more above the title is room for the button row; a trip without the button keeps its header as it was */
       var hd=has&&lsw.parentElement; if(hd){ if(!hd.hasAttribute('data-pm-pad')) hd.setAttribute('data-pm-pad', String(parseFloat(getComputedStyle(hd).paddingTop)||0)); var p0=+hd.getAttribute('data-pm-pad'); hd.style.paddingTop=(shown?p0+20:p0)+'px'; }
       var ref=has?lsw:document.querySelector('.dest-stamp'); if(!ref||!ref.offsetParent) return;
-      var r=ref.getBoundingClientRect(), mid=r.top+(window.scrollY||0)+r.height/2; if(mid>23) fab.style.top=Math.round(mid-23)+'px';
+      var r=ref.getBoundingClientRect(), mid=r.top+(window.scrollY||0)+r.height/2; if(mid>20) fab.style.top=Math.round(mid-20)+'px';
     }catch(e){} }
   window.addEventListener('scroll',fabLook,{passive:true}); window.addEventListener('resize',function(){ fabPlace(fab.style.display!=='none'||document.body.classList.contains('pm-ls')); fabLook(); });
   var scr2=document.createElement('div'); scr2.className='app-screen'; scr2.setAttribute('data-screen','chat'); scr2.style.display='none';
@@ -4174,7 +4185,7 @@ window.PabPushRow=function(o){
 .pab-gb-acts{display:flex;gap:8px;margin-top:10px}
 .pab-gb-acts button{flex:1;min-height:42px;border-radius:12px;border:1.5px solid var(--navy-800,#1A3B34);background:var(--navy-800,#1A3B34);color:#fff;font:700 14px/1.2 var(--font-ui,Heebo,system-ui,sans-serif);cursor:pointer}
 .pab-gb-acts button.g{background:#fff;color:var(--navy-800,#1A3B34)}
-#pab-gfab{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:950;display:flex;align-items:center;gap:8px;padding:0 20px;height:48px;border-radius:999px;border:2px solid var(--navy-800,#1A3B34);background:#fff;color:var(--navy-800,#1A3B34);font:700 15px/1 var(--font-ui,Heebo,system-ui,sans-serif);box-shadow:0 10px 28px rgba(0,0,0,.35),0 0 0 4px rgba(255,255,255,.55);cursor:pointer;white-space:nowrap}
+#pab-gfab{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:var(--pm-colc,50%);transform:translateX(-50%);z-index:950;display:flex;align-items:center;gap:8px;padding:0 20px;height:48px;border-radius:999px;border:2px solid var(--navy-800,#1A3B34);background:#fff;color:var(--navy-800,#1A3B34);font:700 15px/1 var(--font-ui,Heebo,system-ui,sans-serif);box-shadow:0 10px 28px rgba(0,0,0,.35),0 0 0 4px rgba(255,255,255,.55);cursor:pointer;white-space:nowrap}
 #pab-gfab svg{width:18px;height:18px}
 body.pab-gl-on{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 body.pab-gs-open #pab-gfab,body.pab-gsh-open #pab-gfab{display:none}
@@ -5041,7 +5052,7 @@ body.pab-gs-open{overflow:hidden}
   var vp=document.querySelector('meta[name=viewport]'); if(vp) vp.content='width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover';
   function lang(){ return (typeof CURRENT_LANG!=='undefined'&&CURRENT_LANG==='en')?'en':'he'; }
   var css=document.createElement('style');
-  css.textContent='#pab-mytrips{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:880;width:46px;height:46px;border-radius:50%;'+
+  css.textContent='#pab-mytrips{position:fixed;left:calc(var(--pm-coll,0px) + 14px);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:880;width:46px;height:46px;border-radius:50%;'+
     'border:2px solid #fff;background:#17352A;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;padding:0}'+
     'html.pab-in-app body{padding-top:env(safe-area-inset-top,0px)!important}'+
     'body.pm-chatmode #pab-mytrips,#doc-viewer~#pab-mytrips{display:none}@media print{#pab-mytrips{display:none}}';
