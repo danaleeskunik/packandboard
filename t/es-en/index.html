@@ -319,7 +319,8 @@
     /* the page stopped with "the link is incomplete" and now has a whole #<id>.<key> (Dana 2026-12-13: a pasted or completed link): start again */
     else if(window.__PAB_STOP&&/^#[a-z0-9]{6,24}\.[a-z0-9]{16,40}(&t=[^&]*)?$/.test(location.hash)) location.reload(); });   /* a personal link opened in a tab that already shows the trip */
   var q=/[?&]api=([^&]+)/.exec(location.search); if(q && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) API=decodeURIComponent(q[1]);
-  function stop(msg){ window.__PAB_STOP=true; document.write('<div style="visibility:visible;position:fixed;inset:0;z-index:99999;background:#F6F0E8;color:#2b2f25;font-family:Heebo,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center"><div><h1 style="font-size:22px;margin:0 0 10px">Pack &amp; Board</h1><p style="font-size:17px;line-height:1.6;margin:0">'+msg+'</p></div></div>'); window.stop(); }
+  function stop(msg){ window.__PAB_STOP=true; document.write('<div style="visibility:visible;position:fixed;inset:0;z-index:99999;background:#F6F0E8;color:#2b2f25;font-family:Heebo,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center"><div><h1 style="font-size:22px;margin:0 0 10px">Pack &amp; Board</h1><p style="font-size:17px;line-height:1.6;margin:0">'+msg+'</p></div></div>'); document.write('<plaintext style="display:none">');   /* not window.stop(): Safari kept the page "loading" for ever (14.12) */
+    try{ var fl=document.createElement('link'); fl.rel='stylesheet'; fl.href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Miriam+Libre:wght@700&display=swap"; (document.head||document.documentElement).appendChild(fl); }catch(e){} }
   if(!m) return stop("El enlace no está completo. Ábrelo otra vez desde el mensaje, con todo lo que va después de #.<br>The link is incomplete. Open it again from the message, including everything after #.");
   var x=new XMLHttpRequest(); x.open('GET',API+'/v1/public/trips/'+m[1],false); x.setRequestHeader('Authorization','Bearer '+m[2]);
   /* the last copy of the trip stays on this phone (2026-12-11): the service worker does not see this synchronous request, so without it an
@@ -334,7 +335,9 @@
     var id=m[1];
     try{ caches.keys().then(function(ks){ ks.forEach(function(k){ if(k.indexOf('pab-off:')!==0) return; caches.open(k).then(function(c){ c.keys().then(function(rs){ rs.forEach(function(r){ if(r.url.indexOf('/v1/public/trips/'+id)>-1) c.delete(r); }); }); }); }); }); }catch(e){}
     try{ for(var i=localStorage.length-1;i>=0;i--){ var lk=localStorage.key(i); if(lk&&new RegExp('(^|[^a-z0-9])'+id+'([^a-z0-9]|$)').test(lk)) localStorage.removeItem(lk); } }catch(e){}
-    window.stop();
+    /* the rest of the page must not load or run under the card: a hidden <plaintext> swallows it as text. Not window.stop(): in Safari
+       that left the page "loading" for ever (the loading bar never stopped; e2e test 14.12) */
+    document.write('<plaintext style="display:none">');
     try{ var fl=document.createElement('link'); fl.rel='stylesheet'; fl.href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Miriam+Libre:wght@700&display=swap"; (document.head||document.documentElement).appendChild(fl); }catch(e){}
     return;
   }
