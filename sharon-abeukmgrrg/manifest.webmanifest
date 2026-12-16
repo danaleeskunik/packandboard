@@ -1,5 +1,5 @@
 {
-  "name": "הטיול של שרון קונופני",
+  "name": "הטיול לווייטנאם",
   "lang": "he",
   "dir": "rtl",
   "start_url": "./?family=konopny",
@@ -28,5 +28,5 @@
       "purpose": "maskable"
     }
   ],
-  "short_name": "הטיול של שרון קונופני"
+  "short_name": "הטיול לווייטנאם"
 }

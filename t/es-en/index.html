@@ -770,7 +770,7 @@
     <div id="home-flight-card">
       <div id="fl-full">
       <div id="cd-label-wrap"><span id="cd-label">ספירה לאחור להמראה</span></div>
-      <div dir="ltr" class="hfc-cd">
+      <div dir="rtl" data-dir-flip class="hfc-cd">
         <div><div class="hfc-num"><span id="cd-days">--</span></div><div data-i18n="cdDays" class="hfc-unit">ימים</div></div>
         <div><div class="hfc-num"><span id="cd-hrs">--</span></div><div data-i18n="cdHours" class="hfc-unit">שעות</div></div>
         <div><div class="hfc-num"><span id="cd-min">--</span></div><div data-i18n="cdMin" class="hfc-unit">דק׳</div></div>
@@ -802,7 +802,7 @@
           <div id="fl-back-landing" data-i18n="japanFlBackLanding" style="margin-top:6px;font:var(--fw-medium) var(--text-13)/1.4 var(--font-ui);color:var(--ink-7)"></div>
         </div>
       </div>
-      <div id="hero-booking-ref"></div></div>
+      <div id="hero-booking-ref"></div>
       </div>
       </div>
     </div>
@@ -1571,9 +1571,23 @@ function sbUploadFile(path, blob, contentType){
     body: blob
   });
 }
+/* trip-documents is turning private (security review 16.12): links are signed for 10 minutes with the trip key
+   (sbSignDocs, the same model as agent-docs). sbPublicUrl returns the signed link once it exists, else the old public
+   link, so the page keeps working before and after the bucket changes. */
+var SB_SIGNED = {};
 function sbPublicUrl(path){
-  return SUPABASE_URL + '/storage/v1/object/public/trip-documents/' + path;
+  return SB_SIGNED[path] || (SUPABASE_URL + '/storage/v1/object/public/trip-documents/' + path);
 }
+function sbSignDocs(paths){
+  paths = (paths || []).filter(function(p){ return p; });
+  if(!paths.length) return Promise.resolve();
+  return fetch(SUPABASE_URL + '/storage/v1/object/sign/trip-documents', {method: 'POST', headers: sbHeaders(), body: JSON.stringify({expiresIn: 600, paths: paths})})
+    .then(function(r){ return r.ok ? r.json() : []; })
+    .then(function(list){ (list || []).forEach(function(x){ if(x && x.path && x.signedURL && !x.error) SB_SIGNED[x.path] = SUPABASE_URL + '/storage/v1' + x.signedURL; }); })
+    .catch(function(){});
+}
+/* signed links last 10 minutes: while the page stays open, the list is signed again every 8 minutes */
+setInterval(function(){ if(document.visibilityState === 'visible' && typeof loadDocsFromSupabase === 'function') loadDocsFromSupabase(); }, 480000);
 function sbInsertDocRow(filename, path){
   return fetch(SUPABASE_URL + '/rest/v1/trip_documents', {
     method: 'POST', headers: sbHeaders(),
@@ -2603,9 +2617,13 @@ function renderCustomBookings(){
 }
 
 function loadDocsFromSupabase(){
+  /* the latest call wins: a slower earlier call (signing takes time) must not overwrite a newer list (the docs layer keeps booking/kind) */
+  var seq = window.pabDocSeq = (window.pabDocSeq || 0) + 1;
   fetch(SUPABASE_URL + '/rest/v1/trip_documents?trip_key=eq.' + encodeURIComponent(tripKey()) + '&select=*&order=uploaded_at.asc', {headers: sbHeaders()})
     .then(function(r){ return r.ok ? r.json() : []; })
+    .then(function(rows){ return sbSignDocs(rows.map(function(row){ return row.storage_path; })).then(function(){ return rows; }); })
     .then(function(rows){
+      if(seq !== window.pabDocSeq) return;
       var arr = rows.map(function(row){
         var isImg = /\\.(jpe?g|png|gif|webp)$/i.test(row.filename) || /\\.(jpe?g|png|gif|webp)$/i.test(row.storage_path);
         return {id: row.id, name: row.filename, type: isImg ? 'image/jpeg' : 'application/pdf', size: 0, dataUrl: sbPublicUrl(row.storage_path), storage_path: row.storage_path};
@@ -3004,16 +3022,18 @@ a[style*="text-decoration-color:var(--blue-300)"].pab-nw{white-space:nowrap}
     argentina:[{t:'שגרירות ישראל בבואנוס איירס: חירום',tel:'+5491139501427',show:'+54 9 11 3950 1427'},{t:'שגרירות ישראל בבואנוס איירס',tel:'+541137244500',show:'+54 11 3724 4500',note:'Av. de Mayo 701'}],
     chile:[{t:'שגרירות ישראל בסנטיאגו: חירום',tel:'+56932444276',show:'+56 9 3244 4276'},{t:'שגרירות ישראל בסנטיאגו',tel:'+56227500500',show:'+56 2 2750 0500',note:'Alonso de Córdova 5320, Las Condes'}],
     usawest:[{t:'הקונסוליה בסן פרנסיסקו: חירום',tel:'+14153180843',show:'+1 415 318 0843'},{t:'הקונסוליה בסן פרנסיסקו',tel:'+14158447500',show:'+1 415 844 7500',note:'456 Montgomery St, Suite 2100'},{t:'הקונסוליה בלוס אנג׳לס: חירום',tel:'+13238353270',show:'+1 323 835 3270',note:'וואטסאפ, לחירום בלבד'},{t:'הקונסוליה בלוס אנג׳לס',tel:'+13238525500',show:'+1 323 852 5500',note:'11766 Wilshire Blvd, Suite 1600'}],   // embassies.gov.il/sanfrancisco and /los-angeles, checked 2026-11-29
-    brazil:[{t:'שגרירות ישראל בברזיליה: חירום',tel:'+5561996974271',show:'+55 61 99697 4271',note:'שיחה או וואטסאפ'},{t:'שגרירות ישראל בברזיליה',tel:'+556121050500',show:'+55 61 2105 0500'}]
+    brazil:[{t:'שגרירות ישראל בברזיליה: חירום',tel:'+5561996974271',show:'+55 61 99697 4271',note:'שיחה או וואטסאפ'},{t:'שגרירות ישראל בברזיליה',tel:'+556121050500',show:'+55 61 2105 0500'}],
+    guatemala:[{t:'שגרירות ישראל בגואטמלה: חירום',tel:'+50243900192',show:'+502 4390 0192',note:'וואטסאפ בלבד. אפשר גם במרכזייה'},{t:'שגרירות ישראל בגואטמלה',tel:'+50223178500',show:'+502 2317 8500',note:'9a Avenida, Ciudad de Guatemala'}],   // embassies.gov.il/guatemala/en/contacts, checked 2026-12-16
+    costarica:[{t:'שגרירות ישראל בסאן חוזה: חירום',tel:'+50671810960',show:'+506 7181 0960',note:'מחוץ לשעות הפעילות, רק במצב מסכן חיים'},{t:'שגרירות ישראל בסאן חוזה',tel:'+50622216444',show:'+506 2221 6444',note:'Edificio Centro Colón, Piso 1, Paseo Colón'}]   // embassies.gov.il/costarica/en/contacts, checked 2026-12-16
   };
   function keysFor(d){
     d=String(d||'');
     /* API trips (one page for every trip, CURRENT_DESTINATION 'api'): the country comes from the trip itself (2026-11-30: a Korea trip showed Tokyo's embassy) */
-    if(d==='api'){ var r=(window.__PAB&&window.__PAB.raw)||{}, c=((r.destination&&r.destination.country)||'')+' '+(r.title||''), M=[[/korea|קוריאה/i,'korea'],[/japan|יפן/i,'japan'],[/thailand|תאילנד/i,'thailand'],[/ital|איטליה/i,'italy'],[/france|צרפת/i,'france'],[/united kingdom|england|london|אנגליה|בריטניה|לונדון/i,'uk'],[/albania|אלבניה/i,'albania'],[/portugal|פורטוגל/i,'portugal'],[/tanzania|טנזניה/i,'tanzania'],[/vietnam|וייטנאם/i,'vietnam'],[/argentin|ארגנטינה/i,'argentina'],[/chile|צ'?׳?ילה/i,'chile'],[/brazil|ברזיל/i,'brazil']], out=[];
+    if(d==='api'){ var r=(window.__PAB&&window.__PAB.raw)||{}, c=((r.destination&&r.destination.country)||'')+' '+(r.title||''), M=[[/korea|קוריאה/i,'korea'],[/japan|יפן/i,'japan'],[/thailand|תאילנד/i,'thailand'],[/ital|איטליה/i,'italy'],[/france|צרפת/i,'france'],[/united kingdom|england|london|אנגליה|בריטניה|לונדון/i,'uk'],[/albania|אלבניה/i,'albania'],[/portugal|פורטוגל/i,'portugal'],[/tanzania|טנזניה/i,'tanzania'],[/vietnam|וייטנאם/i,'vietnam'],[/argentin|ארגנטינה/i,'argentina'],[/chile|צ'?׳?ילה/i,'chile'],[/brazil|ברזיל/i,'brazil'],[/guatemala|גואטמלה/i,'guatemala'],[/costa rica|קוסטה ריקה/i,'costarica']], out=[];
       M.forEach(function(x){ if(x[0].test(c)) out.push(x[1]); }); return out; }
     if(/^japan/.test(d)) return ['japan']; if(/^thailand/.test(d)) return ['thailand']; if(/^(italy|milano)/.test(d)) return ['italy'];
     if(/^korea/.test(d)) return ['korea']; if(/^normandy|^avishag-/.test(d)) return ['france']; if(/^paris-london/.test(d)) return ['france','uk'];
-    if(/^albania/.test(d)) return ['albania']; if(/^portugal/.test(d)) return ['portugal']; if(/^[a-z]+-tanzania/.test(d)) return ['tanzania']; if(/^[a-z]+-vietnam/.test(d) || /^vietnam-(?!example)/.test(d)) return ['vietnam']; if(/^pegasus-/.test(d)) return ['argentina','chile','brazil']; if(/^neta-usa/.test(d)) return ['usawest'];   /* no full trip keys here: the demo builders refuse a master that names their trip */ return [];
+    if(/^albania/.test(d)) return ['albania']; if(/^portugal/.test(d)) return ['portugal']; if(/^[a-z]+-tanzania/.test(d)) return ['tanzania']; if(/^[a-z]+-vietnam/.test(d) || /^vietnam-(?!example)/.test(d)) return ['vietnam']; if(/^pegasus-/.test(d)) return ['argentina','chile','brazil']; if(/^neta-usa/.test(d)) return ['usawest']; if(/^[a-z]+-guatemala/.test(d)) return ['guatemala','costarica'];   /* no full trip keys here: the demo builders refuse a master that names their trip */ return [];
   }
   function digits(s){ return String(s||'').replace(/\D/g,''); }
   /* the same text, with each phone number and each Latin run (an address) in its own <bdi dir="ltr">, so in Hebrew a "+972-…" keeps its plus
@@ -3858,10 +3878,13 @@ window.PabPushRow=function(o){
      The sign-up is sent again once a day (the sig carries the date; the server writes only when something changed), so a phone the server lost signs itself up again. */
   var appSigned=false, appTries=0, appRecheck=0;   /* one more sign-up 6 minutes after the first of the day: two new phones at once can drop one from the server's index; this adds it back (only reads when nothing changed) */
   function appSignUp(){
-    var C=window.Capacitor, day=new Date().toDateString(); if(appSigned===day||!C||!C.nativePromise) return;
+    /* 2026-12-16 (Dana: the guide's app phone got no traveller message): the server can lose a phone from a tag during the day (the guide's
+       12-phone cap keeps the newest, a dead-address cleanup, two writes at once), and a once-a-day sign-up left it lost until tomorrow.
+       Now the sign-up is sent again each time the page comes to the front, at most every 20 minutes (the server only reads when nothing changed). */
+    var C=window.Capacitor, day=new Date().toDateString()+'|'+Math.floor(Date.now()/1200000); if(appSigned===day||!C||!C.nativePromise) return;
     C.nativePromise('Preferences','get',{key:'pab.app.push'}).then(function(r){
       var tok=r&&r.value; if(!tok||!/^[0-9a-f]{64,200}$/i.test(tok)) return;
-      var lg=(document.documentElement.lang||'he').slice(0,2), sig=tok+'|'+(GUIDE?'guide':ASKER)+'|'+lg+'|'+new Date().toDateString(), k='pab.app.tsigned.'+P.tid;
+      var lg=(document.documentElement.lang||'he').slice(0,2), sig=tok+'|'+(GUIDE?'guide':ASKER)+'|'+lg+'|'+day, k='pab.app.tsigned.'+P.tid;
       if(ls(k)===sig){ appSigned=day; return; }
       return fetch(BASE+'/push',{method:'POST',headers:H(),body:JSON.stringify({apns:tok,lang:lg})}).then(function(res){ if(res.ok){ ls(k,sig); appSigned=day; if(!appRecheck){ appRecheck=setTimeout(function(){ fetch(BASE+'/push',{method:'POST',headers:H(),body:JSON.stringify({apns:tok,lang:lg})}).catch(function(){}); },6*60000); } } });
     }).catch(function(){});
@@ -3949,7 +3972,8 @@ window.PabPushRow=function(o){
 <style id="pab-gdl-css">
 .pab-gb{margin:12px 0 6px;border-radius:16px;background:color-mix(in srgb,var(--navy-800,#1A3B34) 7%,#fff);border:1px solid color-mix(in srgb,var(--navy-800,#1A3B34) 20%,#fff);overflow:hidden;font-family:var(--font-ui,Heebo,system-ui,sans-serif)}
 .pab-gb-h{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;background:none;border:0;font:inherit;color:var(--navy-800,#1A3B34);text-align:start;cursor:pointer;min-height:52px}
-.pab-gb-ic{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--navy-800,#1A3B34);color:#fff}
+/* 16.12 (pab-style "Icons"): bare icons, never inside a circle */
+.pab-gb-ic{flex:none;width:30px;height:30px;display:grid;place-items:center;background:none;color:var(--navy-800,#1A3B34)}
 .pab-gb-ic svg,.pab-gb-call svg{width:16px;height:16px}
 .pab-gb-t{flex:1;min-width:0}.pab-gb-t b{display:block;font-size:13px;letter-spacing:.02em}
 .pab-gb-t span{display:block;font-size:13.5px;line-height:1.4;color:var(--ink-2,#3a4a55)}
@@ -3971,8 +3995,8 @@ window.PabPushRow=function(o){
 .pab-gb-r .it{white-space:nowrap}
 .pab-gb-r .it{display:inline-block;max-width:100%;white-space:normal;vertical-align:top}
 @media (max-width:380px){.pab-gb-r .k{flex-basis:62px}}
-.pab-gb-call{position:relative;flex:none;width:36px;height:36px;margin:4px;border-radius:50%;border:1px solid color-mix(in srgb,var(--navy-800,#1A3B34) 25%,#fff);background:#fff;display:grid;place-items:center;color:var(--navy-800,#1A3B34);text-decoration:none}
-.pab-gb-call::after{content:'';position:absolute;inset:-4px;border-radius:50%}
+.pab-gb-call{position:relative;flex:none;width:40px;height:40px;margin:2px;border:0;background:none;display:grid;place-items:center;color:var(--navy-800,#1A3B34);text-decoration:none}
+.pab-gb-call::after{content:'';position:absolute;inset:-4px}
 .pab-gb-tag{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 8px;margin:2px 0 0;margin-inline-end:4px;background:#E4F3EB;color:#1E6B4A}
 .pab-gb-tag.r{background:#FCE8EA;color:#A3202C}.pab-gb-tag.b{background:#E5EEF9;color:#1D5FA6}
 .pab-gb-acts{display:flex;gap:8px;margin-top:10px}
@@ -3985,13 +4009,13 @@ body.pab-gs-open #pab-gfab,body.pab-gsh-open #pab-gfab{display:none}
 #pab-gsh{position:fixed;inset:0;z-index:9980;background:rgba(10,20,25,.45);display:none;align-items:flex-end;justify-content:center}
 #pab-gsh.open{display:flex}
 #pab-gsh .c{background:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:10px 16px calc(22px + env(safe-area-inset-bottom,0px));font-family:var(--font-ui,Heebo,system-ui,sans-serif)}
-#pab-gsh .c{position:relative}#pab-gsh .x{position:absolute;top:10px;inset-inline-end:10px;width:44px;height:44px;border-radius:50%;border:0;background:#F1F4F2;color:#1A3B34;display:grid;place-items:center;cursor:pointer}
+#pab-gsh .c{position:relative}#pab-gsh .x{position:absolute;top:10px;inset-inline-end:10px;width:44px;height:44px;border:0;background:none;color:#1A3B34;display:grid;place-items:center;cursor:pointer}
 #pab-gsh .g{width:40px;height:5px;border-radius:3px;background:#E2E8EF;margin:0 auto 12px}
 #pab-gsh h2{margin:0 0 2px;font-size:18px;color:var(--navy-800,#1A3B34)}#pab-gsh p{margin:0 0 12px;font-size:13px;color:#56677A}
 #pab-gsh .l{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #pab-gsh .l button{display:flex;align-items:center;gap:10px;min-height:56px;padding:0 12px;border-radius:14px;border:1px solid color-mix(in srgb,var(--navy-800,#1A3B34) 20%,#fff);background:color-mix(in srgb,var(--navy-800,#1A3B34) 7%,#fff);font:700 14.5px/1.25 var(--font-ui,Heebo,system-ui,sans-serif);color:var(--navy-800,#1A3B34);text-align:start;cursor:pointer}
-#pab-gsh .l i{flex:none;width:32px;height:32px;border-radius:50%;background:var(--navy-800,#1A3B34);color:#fff;display:grid;place-items:center}
-#pab-gsh .l i svg{width:17px;height:17px}
+#pab-gsh .l i{flex:none;width:24px;height:24px;background:none;color:var(--navy-800,#1A3B34);display:grid;place-items:center}
+#pab-gsh .l i svg{width:20px;height:20px}
 @media print{.pab-gb,#pab-gfab,#pab-gsh{display:none!important}}
 </style>
 <script>
@@ -4758,9 +4782,9 @@ body.pab-gs-open{overflow:hidden}
         var d=docs[i], ok=false, big=false;
         view('dl',tx('שומרים את המדריך…','Saving the guide…'),tx('מסמכים: ','Documents: ')+i+tx(' מתוך ',' of ')+docs.length+tx('. אל תסגרו את הדף.','. Please keep this page open.'),'',bar(i,docs.length));
         try{
-          var urls=[SUPABASE_URL+'/storage/v1/object/authenticated/trip-docs/'+d.storage_path, SUPABASE_URL+'/storage/v1/object/public/trip-documents/'+d.storage_path];
+          var urls=[SUPABASE_URL+'/storage/v1/object/authenticated/trip-docs/'+d.storage_path, SUPABASE_URL+'/storage/v1/object/authenticated/trip-documents/'+d.storage_path, SUPABASE_URL+'/storage/v1/object/public/trip-documents/'+d.storage_path];
           for(var u=0;u<urls.length && !ok;u++){
-            var rr=await fetch(urls[u],{headers:u===0?sbHeaders():{}}).catch(function(){ return null; });
+            var rr=await fetch(urls[u],{headers:u<2?sbHeaders():{}}).catch(function(){ return null; });
             if(rr && rr.ok){ await rr.blob(); await sleep(150); ok=!!(await caches.match(urls[u])); if(!ok) big=true; }
           }
         }catch(e){}
@@ -4951,7 +4975,6 @@ body.pab-inner .app-screen .screen-illustration{display:none!important}
 html.pab-he body *{letter-spacing:normal!important}
 .app-screen h2{text-align:start!important}
 .app-screen h2[data-i18n^="title"],.app-screen h2#translate-title{margin:8px 0 14px!important;padding-bottom:0!important;border-bottom:0!important}
-@media (max-width:760px){.app-screen{padding-inline:16px!important;box-sizing:border-box}}
 [data-screen="attractions"] [data-noprint]:has(>[onclick*="resetAttr"]){text-align:start!important}
 .app-screen p[data-i18n$="Desc"]{text-align:start!important}
 .day-watermark{display:none!important}
