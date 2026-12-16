@@ -1,0 +1,47 @@
+# Pack & Board
+
+> Pack & Board (packandboard.com) builds personal digital trip guides. Each guide is made for one specific trip, from the traveler's or travel agency's own itinerary, and opens on the phone from a link: no app store download, no sign-up. Guides are in Hebrew and English, in the colors of the destination.
+
+Pack & Board is not a do-it-yourself itinerary planner. The traveler or agency sends the trip plan (destination, dates, flights, hotels, daily plan), and Pack & Board turns it into a mobile trip guide that the whole group can open from one link and add to the home screen like an app.
+
+What a guide includes:
+
+- Day by day plan with a map, and a Google Maps link for every stop
+- Flights, hotels, transfers and a countdown to departure
+- Weather forecast for every city on the route
+- Live currency conversion to Israeli shekels and the local currency
+- Translator with read-aloud: type or photograph text and hear it in the local language
+- Packing list, emergency numbers (police, ambulance, embassy, insurance), documents and booking confirmations
+- Offline use: after one tap on "Save for the trip", the days, bookings, documents and packing list open without a connection
+
+Who it is for:
+
+- Families, couples and groups who plan their own trip and want everything in one place
+- Travel agencies, tour operators and trip planners who want to give their clients a branded digital guide based on the itinerary they already wrote, without learning a new system
+
+Pack & Board is an Israeli service. The main site is in Hebrew; an English version is available.
+
+## Main pages
+
+- [Home (Hebrew)](https://packandboard.com/): what a guide includes, how it works, live demos, FAQ and contact
+- [Home (English)](https://packandboard.com/en/): the same in English
+- [For travel agencies (Hebrew)](https://packandboard.com/agents/): how agencies send an itinerary and get a guide for their clients with their own name
+
+## Live demos
+
+Sample trips with invented details. Each opens as a full guide.
+
+- [Japan](https://packandboard.com/japan/): Tokyo, Kyoto, Hakone
+- [Italy](https://packandboard.com/italy/): Rome, Florence, Tuscany
+- [Thailand](https://packandboard.com/thailand/): Bangkok, Chiang Mai, Koh Samui
+
+## iPhone app
+
+- [Pack & Board on the App Store](https://apps.apple.com/il/app/pack-board/id6838788512): keeps the traveler's trip guides on the phone and opens them inside the app
+
+## Optional
+
+- [Support](https://packandboard.com/support/): help with the iPhone app, in Hebrew and English
+- [Privacy policy](https://packandboard.com/privacy/)
+- [Accessibility statement](https://packandboard.com/accessibility/)
+- [Instagram](https://www.instagram.com/pack_and_board/)

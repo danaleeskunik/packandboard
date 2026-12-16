@@ -1,0 +1,9 @@
+# Pack & Board. Search engines and AI assistants are welcome to read the public pages.
+# Trip guides are private and open only from their own link.
+User-agent: *
+Disallow: /dana/
+Disallow: /agent/
+Disallow: /api/
+Allow: /
+
+Sitemap: https://packandboard.com/sitemap.xml
