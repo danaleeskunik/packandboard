@@ -474,7 +474,7 @@ window.PAB_DEMO_NOW=function(out){ var n=new Date(); if(!out||isNaN(out.getTime(
           <div id="fl-back-landing" data-i18n="japanFlBackLanding" style="margin-top:6px;font:var(--fw-medium) var(--text-13)/1.4 var(--font-ui);color:var(--ink-7)"></div>
         </div>
       </div>
-      <div id="hero-booking-ref"></div></div>
+      <div id="hero-booking-ref"></div>
       </div>
       </div>
     </div>
@@ -687,7 +687,7 @@ window.PAB_DEMO_NOW=function(out){ var n=new Date(); if(!out||isNaN(out.getTime(
       <div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--border-rule)">
         <div data-i18n="packingAddHeading" style="font:var(--fw-heavy) var(--text-13-5)/1.2 var(--font-ui);letter-spacing:var(--track-eyebrow);color:var(--blue-600);padding-bottom:10px">הוסיפו פריט משלכם</div>
         <div data-noprint data-dir-flip style="display:flex;gap:8px;margin-bottom:12px">
-          <input id="pack-custom-input" type="text" data-i18n-placeholder="packingAddPlaceholder" placeholder="למשל: מטען לשואב אבק נייד" onkeydown="if(event.key==='Enter'){addCustomPackItem();}" style="flex:1;min-width:0;background:var(--surface-sunken);border:2px solid var(--border-field);border-radius:10px;padding:10px 14px;font:var(--fw-medium) var(--text-15)/1.3 var(--font-ui);color:var(--ink-2);outline:none">
+          <input id="pack-custom-input" type="text" data-i18n-placeholder="packingAddPlaceholder" placeholder="למשל: כרית לטיסה" onkeydown="if(event.key==='Enter'){addCustomPackItem();}" style="flex:1;min-width:0;background:var(--surface-sunken);border:2px solid var(--border-field);border-radius:10px;padding:10px 14px;font:var(--fw-medium) var(--text-15)/1.3 var(--font-ui);color:var(--ink-2);outline:none">
           <button type="button" onclick="addCustomPackItem()" data-i18n="packingAddButton" style="background:var(--blue-500);color:#fff;border:none;border-radius:10px;padding:0 18px;font:var(--fw-bold) var(--text-14)/1 var(--font-ui);cursor:pointer;min-height:44px;white-space:nowrap">הוספה</button>
         </div>
         <div id="pack-custom-list"></div>
@@ -1117,12 +1117,14 @@ function applyTripDemo(key){
      in — keeps its home screen exactly as it was before these existed.
      budget has no per-destination content to check (it's real user input,
      not canned text), so it's gated by a plain boolean flag instead. */
-  var setTileVisible = function(id, val){ var el = document.getElementById(id); if(el) el.style.display = val ? '' : 'none'; };
+  var setTileVisible = function(id, val){ var el = document.getElementById(id); if(el){ if(el.hasAttribute('data-pab-even')){ el.style.background = el.getAttribute('data-pab-even'); el.removeAttribute('data-pab-even'); } el.style.display = val ? '' : 'none'; } };
   setTileVisible('tile-restaurants', trField(t,'restaurantsHtml'));
   setTileVisible('tile-attractions', trField(t,'attractionsHtml'));
   setTileVisible('tile-budget', t.budgetEnabled);
   /* apps tile is on by default; a trip can turn it off with hideApps:true (feature dashboard request). */
   setTileVisible('tile-apps', !t.hideApps);
+  window.__pabTripForTiles = t;
+  if(typeof window.pabEvenTiles==='function') window.pabEvenTiles(t);
   if(typeof updateDaysFeaturedTile === 'function') updateDaysFeaturedTile();
   /* the blocks above just wrote fresh innerHTML that can itself contain data-i18n
      (e.g. appsCatTransport inside appsHtml) or data-dir-flip (e.g. the Back to Menu
@@ -1159,6 +1161,10 @@ function applyTripDemo(key){
   var trPlaceholderVal = trField(t,'translateInputPlaceholderKo');
   if(trPlaceholderVal){ var trIn = document.getElementById('tr-input'); if(trIn) trIn.setAttribute('placeholder', trPlaceholderVal); }
   if(typeof DAY_CITIES !== 'undefined' && DAY_CITIES[key]) renderDayMaps(DAY_CITIES[key]);
+  /* the home flight row was painted from the template's flight before the fields above were set: repaint it now, no flash of the Japan flight (e2e builder_to_app, 2026-12-15) */
+  /* a trip with no flights at all (agent builder, noFlights): hide both flight boxes, so the home row and the countdown card never show the template's Japan flight */
+  if(t.noFlights){ ['out','back'].forEach(function(w){ var el=document.getElementById('fl-'+w+'-datetime'), box=el&&el.parentNode&&el.parentNode.parentNode; if(box) box.style.display='none'; }); }
+  if(typeof window.pabFlightRow === 'function') window.pabFlightRow();
 }
 function refreshTripDemoLanguage(){
   if(typeof SCREENS === 'undefined' || typeof CITY === 'undefined') return;
@@ -1236,9 +1242,23 @@ function sbUploadFile(path, blob, contentType){
     body: blob
   });
 }
+/* trip-documents is turning private (security review 16.12): links are signed for 10 minutes with the trip key
+   (sbSignDocs, the same model as agent-docs). sbPublicUrl returns the signed link once it exists, else the old public
+   link, so the page keeps working before and after the bucket changes. */
+var SB_SIGNED = {};
 function sbPublicUrl(path){
-  return SUPABASE_URL + '/storage/v1/object/public/trip-documents/' + path;
+  return SB_SIGNED[path] || (SUPABASE_URL + '/storage/v1/object/public/trip-documents/' + path);
 }
+function sbSignDocs(paths){
+  paths = (paths || []).filter(function(p){ return p; });
+  if(!paths.length) return Promise.resolve();
+  return fetch(SUPABASE_URL + '/storage/v1/object/sign/trip-documents', {method: 'POST', headers: sbHeaders(), body: JSON.stringify({expiresIn: 600, paths: paths})})
+    .then(function(r){ return r.ok ? r.json() : []; })
+    .then(function(list){ (list || []).forEach(function(x){ if(x && x.path && x.signedURL && !x.error) SB_SIGNED[x.path] = SUPABASE_URL + '/storage/v1' + x.signedURL; }); })
+    .catch(function(){});
+}
+/* signed links last 10 minutes: while the page stays open, the list is signed again every 8 minutes */
+setInterval(function(){ if(document.visibilityState === 'visible' && typeof loadDocsFromSupabase === 'function') loadDocsFromSupabase(); }, 480000);
 function sbInsertDocRow(filename, path){
   return fetch(SUPABASE_URL + '/rest/v1/trip_documents', {
     method: 'POST', headers: sbHeaders(),
@@ -1341,7 +1361,7 @@ var CURRENT_FAMILY = (function(){
   return null;
 })();
 
-var UI_STRINGS = {"back": {"he": "→ חזרה לתפריט", "en": "← Back to Menu"}, "eyebrow": {"he": "מסלול מותאם אישית", "en": "Personalized Itinerary"}, "print": {"he": "הדפסה / PDF", "en": "Print / PDF"}, "cdDays": {"he": "ימים", "en": "Days"}, "cdHours": {"he": "שעות", "en": "Hours"}, "cdMin": {"he": "דק׳", "en": "Min"}, "cdSec": {"he": "שנ׳", "en": "Sec"}, "flOut": {"he": "הלוך", "en": "Outbound"}, "flBack": {"he": "חזור", "en": "Return"}, "tileDays": {"he": "יום אחר יום", "en": "Day by Day"}, "titleDays": {"he": "יום אחר יום", "en": "Day by Day"}, "tileConverter": {"he": "מחשבון המרה", "en": "Currency Converter"}, "titleConverter": {"he": "מחשבון המרה", "en": "Currency Converter"}, "tileWeather": {"he": "תחזית מזג אוויר", "en": "Weather Forecast"}, "titleWeather": {"he": "תחזית מזג אוויר", "en": "Weather Forecast"}, "tileBookings": {"he": "פרטי הזמנות", "en": "Bookings"}, "titleBookings": {"he": "פרטי הזמנות", "en": "Bookings"}, "tilePacking": {"he": "רשימת אריזה", "en": "Packing List"}, "titlePacking": {"he": "רשימת אריזה", "en": "Packing List"}, "tileTips": {"he": "טיפים מעשיים", "en": "Practical Tips"}, "titleTips": {"he": "טיפים מעשיים", "en": "Practical Tips"}, "tileApps": {"he": "אפליקציות שימושיות", "en": "Useful Apps"}, "titleApps": {"he": "אפליקציות ולינקים שימושיים", "en": "Useful Apps & Links"}, "tileEmergency": {"he": "מספרי חירום", "en": "Emergency Numbers"}, "titleEmergency": {"he": "מספרים לשעת חירום", "en": "Emergency Numbers"}, "tileDocuments": {"he": "מסמכים ואישורים", "en": "Documents"}, "titleDocuments": {"he": "מסמכים ואישורים", "en": "Documents"}, "tileTranslate": {"he": "מתרגם עברית-יפנית", "en": "Hebrew-Japanese Translator"}, "titleTranslate": {"he": "מתרגם עברית-יפנית", "en": "Hebrew-Japanese Translator"}, "titleTransit": {"he": "תחבורה ציבורית — איך להתארגן", "en": "Getting Around — Public Transit"}, "daysSelectPrompt": {"he": "בחרו יום כדי לראות את הלו\"ז שלו", "en": "Select a day to see its schedule"}, "daysShowAll": {"he": "הצג את כל הימים", "en": "Show All Days"}, "cityTokyo": {"he": "טוקיו", "en": "Tokyo"}, "cityKyoto": {"he": "קיוטו", "en": "Kyoto"}, "cityOsaka": {"he": "אוסקה", "en": "Osaka"}, "cityTravelDay": {"he": "יום נסיעה", "en": "Travel Day"}, "converterAmountLabel": {"he": "סכום ב-", "en": "Amount in "}, "packingDesc": {"he": "הסימונים נשמרים במכשיר שלכם — אפשר לסמן בהדרגה ולחזור מתי שרוצים.", "en": "Your checkmarks are saved on this device — check things off gradually and come back anytime."}, "packingReset": {"he": "איפוס הסימונים", "en": "Reset Checkmarks"}, "packingCatDocs": {"he": "מסמכים וכספים", "en": "Documents & Money"}, "packingCatElec": {"he": "אלקטרוניקה", "en": "Electronics"}, "packingCatClothes": {"he": "בגדים וציוד", "en": "Clothes & Gear"}, "packingAddHeading": {"he": "הוסיפו פריט משלכם", "en": "Add your own item"}, "packingAddPlaceholder": {"he": "למשל: מטען לשואב אבק נייד", "en": "e.g. charger for a handheld vacuum"}, "packingAddButton": {"he": "הוספה", "en": "Add"}, "docsDesc": {"he": "כרטיסי כניסה, ויזה, כרטיסי טיסה ועוד — כל קובץ נשמר רק על המכשיר הזה (לא מועלה לשום שרת), כך שאם עוברים מכשיר צריך להעלות מחדש.", "en": "Entry tickets, visas, boarding passes and more — every file is saved only on this device (never uploaded to a server), so you'll need to re-upload on a different device."}, "docsUpload": {"he": "העלאת קובץ", "en": "Upload File"}, "docsEmpty": {"he": "עדיין לא הועלו מסמכים.", "en": "No documents uploaded yet."}, "weatherDesc": {"he": "תחזיות מזג אוויר אמינות רק כ-10-14 ימים מראש — כדאי לבדוק שוב סמוך ליציאה.", "en": "Weather forecasts are only reliable about 10-14 days ahead — worth checking again closer to departure."}, "emergencyTodoLabel": {"he": "להשלים", "en": "To Do"}, "emergencyTodoText": {"he": "הוסיפו כאן את טלפוני שלושת המלונות מתוך אישורי ההזמנה — זה המספר שתחפשו אם מזוודה או מפתח נשארים מאחור.", "en": "Add the three hotels' phone numbers here from the booking confirmations — that's the number to call if a bag or key gets left behind."}, "translateDirHeJa": {"he": "עברית ← יפנית", "en": "Hebrew → Japanese"}, "translateDirJaHe": {"he": "יפנית ← עברית", "en": "Japanese → Hebrew"}, "translateInputPlaceholder": {"he": "הקלידו טקסט, או צלמו כל טקסט ביפנית למטה", "en": "Type text, or photograph any Japanese text below"}, "translateButton": {"he": "תרגום", "en": "Translate"}, "translatePhotoButton": {"he": "צילום טקסט", "en": "Photo of Text"}, "translateOutputLabel": {"he": "תרגום:", "en": "Translation:"}, "translateTip": {"he": "טיפ: זיהוי טקסט מתמונה עובד הכי טוב על כתב ברור וישר, ודורש חיבור לאינטרנט. אפשר לתקן את הטקסט שזוהה בתיבה למעלה לפני התרגום. לתרגום מדויק יותר אפשר גם להעתיק את הטקסט ל-Google Translate (במסך \"אפליקציות שימושיות\").", "en": "Tip: photo text recognition works best on clear, straight writing and requires an internet connection. You can fix the recognized text in the box above before translating. For a more accurate translation you can also copy the text to Google Translate (on the \"Useful Apps\" screen)."}, "converterRateEstimate": {"he": "שער משוער", "en": "Estimated rate"}, "converterExampleLabel": {"he": "לדוגמה: ", "en": "e.g. "}, "converterRateLabel": {"he": "שער · ", "en": "Rate · "}, "cdLabelDefault": {"he": "ספירה לאחור להמראה", "en": "Countdown to Departure"}, "cdLabelOutbound": {"he": "ספירה לאחור להמראה (הלוך)", "en": "Countdown to Departure (Outbound)"}, "cdLabelReturn": {"he": "ספירה לאחור להמראה (חזור)", "en": "Countdown to Departure (Return)"}, "cdLabelDone": {"he": "מקווים שנהניתם בטיול", "en": "Hope you enjoyed the trip!"}, "pack_doc1": {"he": "דרכונים (בתוקף 6 חודשים)", "en": "Passports (valid 6+ months)"}, "pack_doc2": {"he": "אישורי טיסה מודפסים", "en": "Printed flight confirmations"}, "pack_doc3": {"he": "אישורי המלונות", "en": "Hotel confirmations"}, "pack_doc4": {"he": "כרטיס ביטוח Passport Card", "en": "Passport Card insurance card"}, "pack_doc5": {"he": "Visit Japan Web — QR מוכן", "en": "Visit Japan Web — QR ready"}, "pack_doc6": {"he": "מזומן ין להתחלה", "en": "Starter cash in yen"}, "pack_doc7": {"he": "כרטיסי teamLab ופיקסאר", "en": "teamLab and Pixar tickets"}, "pack_el1": {"he": "מתאם חשמל יפני (Type A)", "en": "Japanese power adapter (Type A)"}, "pack_el2": {"he": "מטען נייד (פאוור בנק)", "en": "Portable charger (power bank)"}, "pack_el3": {"he": "eSIM או כרטיס SIM ליפן", "en": "eSIM or SIM card for Japan"}, "pack_el4": {"he": "Suica ב-Apple/Google Wallet", "en": "Suica in Apple/Google Wallet"}, "pack_el5": {"he": "כבלים ומטענים", "en": "Cables and chargers"}, "pack_el6": {"he": "אוזניות", "en": "Headphones"}, "pack_cl1": {"he": "בגדים קלים ומאווררים", "en": "Light, breathable clothes"}, "pack_cl2": {"he": "שכבה קלה לערבים", "en": "Light layer for evenings"}, "pack_cl3": {"he": "מטרייה קומפקטית", "en": "Compact umbrella"}, "pack_cl4": {"he": "נעלי הליכה נוחות", "en": "Comfortable walking shoes"}, "pack_cl5": {"he": "גרביים (נעליים יוצאות במקדשים)", "en": "Socks (shoes come off at temples)"}, "pack_cl6": {"he": "תיק יום קטן", "en": "Small day bag"}, "pack_cl7": {"he": "תרופות אישיות ומרשמים", "en": "Personal medication and prescriptions"}, "pack_cl8": {"he": "שקית קטנה לאשפה (אין פחים ברחוב)", "en": "Small trash bag (no bins on the street)"}, "emPolice": {"he": "משטרה", "en": "Police"}, "emAmbulanceFire": {"he": "אמבולנס וכיבוי אש", "en": "Ambulance & Fire"}, "emTouristHotline": {"he": "מוקד תיירים 24/7 (אנגלית)", "en": "24/7 Tourist Hotline (English)"}, "emTouristHotlineDesc": {"he": "Japan Visitor Hotline — תמיכה, אובדן ומצבי חירום", "en": "Japan Visitor Hotline — support, lost items, and emergencies"}, "emEmbassy": {"he": "שגרירות ישראל בטוקיו", "en": "Israeli Embassy in Tokyo"}, "emInsurance": {"he": "ביטוח — Passport Card", "en": "Insurance — Passport Card"}, "emInsuranceDesc": {"he": "מספר המוקד הרפואי מופיע על גב הכרטיס ובאפליקציה. כדאי לצלם את הכרטיס לפני היציאה.", "en": "The medical hotline number is on the back of the card and in the app. Worth photographing the card before you leave."}, "emCardBlock": {"he": "חסימת כרטיס אשראי", "en": "Blocking a Credit Card"}, "emCardBlockDesc": {"he": "לרשום את מספר מוקד החסימה מגב הכרטיס לפני היציאה — מחוץ לישראל לא תמיד יש גישה לאפליקציה.", "en": "Write down the blocking hotline number from the back of the card before you leave — outside Israel you don't always have access to the app."}, "weatherTokyo": {"he": "תחזית לטוקיו (Tokyo)", "en": "Weather for Tokyo"}, "weatherKyoto": {"he": "תחזית לקיוטו (Kyoto)", "en": "Weather for Kyoto"}, "weatherOsaka": {"he": "תחזית לאוסקה (Osaka)", "en": "Weather for Osaka"}, "appJrEast": {"he": "JR East — הזמנת N'EX", "en": "JR East — Book N'EX"}, "appSmartEx": {"he": "Smart EX — שינקנסן טוקיו-קיוטו-אוסקה", "en": "Smart EX — Shinkansen Tokyo-Kyoto-Osaka"}, "appKlook": {"he": "Klook — גיבוי כרטיסים", "en": "Klook — Backup Tickets"}, "appKuroneko": {"he": "Kuroneko Yamato — טאקיובין", "en": "Kuroneko Yamato — Luggage Forwarding"}, "appTabelog": {"he": "Tabelog — ביקורות מסעדות", "en": "Tabelog — Restaurant Reviews"}, "appsCatTransport": {"he": "תחבורה", "en": "Transport"}, "appsCatAttractions": {"he": "אטרקציות וכרטיסים", "en": "Attractions & Tickets"}, "appsCatFood": {"he": "מסעדות", "en": "Restaurants"}, "appsCatGeneral": {"he": "כללי", "en": "General"}, "bookingInsurance": {"he": "ביטוח נסיעות רפואי", "en": "Travel Medical Insurance"}, "bookingAirportTransfer": {"he": "משדה התעופה למלון", "en": "Airport to Hotel"}, "dayEditToggle": {"he": "עריכת היום", "en": "Edit day"}, "dayEditClose": {"he": "סגירה", "en": "Close"}, "dayEditAddRow": {"he": "הוספת שורה", "en": "Add row"}, "formSave": {"he": "שמירה", "en": "Save"}, "formCancel": {"he": "ביטול", "en": "Cancel"}, "ariaDelete": {"he": "מחיקה", "en": "Delete"}, "ariaMoveUp": {"he": "העברה למעלה", "en": "Move up"}, "ariaMoveDown": {"he": "העברה למטה", "en": "Move down"}, "addHotelButton": {"he": "הוספת מלון", "en": "Add hotel"}, "hotelNamePlaceholder": {"he": "שם המלון", "en": "Hotel name"}, "hotelDatesPlaceholder": {"he": "תאריכים (למשל: 5–7.10.2026, 2 לילות)", "en": "Dates (e.g. Oct 5–7, 2026, 2 nights)"}, "hotelAddressPlaceholder": {"he": "כתובת", "en": "Address"}, "hotelRefPlaceholder": {"he": "מספר הזמנה (לא חובה)", "en": "Booking reference (optional)"}, "hotelNameRequired": {"he": "צריך לפחות שם מלון", "en": "A hotel name is required"}, "mapsOpenButton": {"he": "פתיחה במפות", "en": "Open in Maps"}, "hotelsNotConfirmedTitle": {"he": "מלונות — טרם אושרו", "en": "Hotels — Not Yet Confirmed"}, "hotelsNotConfirmedBody": {"he": "שמות המלונות בגיונגג'ו, בוסאן, ג'ינג'ו וסיאול עדיין לא נמצאו במיילים — יש להשלים בהמשך.", "en": "Hotel names in Gyeongju, Busan, Jinju, and Seoul haven't been found in the emails yet — to be completed later."}, "japanFlOutDatetime": {"he": "", "en": ""}, "japanFlOutRoute": {"he": "", "en": ""}, "japanFlOutLanding": {"he": "", "en": ""}, "japanFlBackDatetime": {"he": "", "en": ""}, "japanFlBackRoute": {"he": "", "en": ""}, "japanFlBackLanding": {"he": "", "en": ""}, "japanHeroTitle": {"he": "מסלול טיול", "en": "Trip Itinerary"}, "japanHeroDates": {"he": "", "en": ""}, "japanHeroCities": {"he": "", "en": ""}, "japanFooter": {"he": "מסלול מותאם אישית · טוקיו (Tokyo) · קיוטו (Kyoto) · אוסקה (Osaka) · 2026", "en": "Personalized Itinerary · Tokyo · Kyoto · Osaka · 2026"}, "weatherSeoul": {"he": "תחזית לסיאול (Seoul)", "en": "Weather for Seoul"}, "weatherBusan": {"he": "תחזית לבוסאן (Busan)", "en": "Weather for Busan"}, "weatherGyeongju": {"he": "תחזית לגיונגג'ו (Gyeongju)", "en": "Weather for Gyeongju"}, "weatherJeju": {"he": "תחזית לג'ג'ו (Jeju)", "en": "Weather for Jeju"}, "weatherBangkok": {"he": "תחזית לבנגקוק (Bangkok)", "en": "Weather for Bangkok"}, "weatherChiangMai": {"he": "תחזית לצ'יאנג מאי (Chiang Mai)", "en": "Weather for Chiang Mai"}, "weatherKohSamui": {"he": "תחזית לקו סמוי (Koh Samui)", "en": "Weather for Koh Samui"}, "weatherRome": {"he": "תחזית לרומא (Rome)", "en": "Weather for Rome"}, "weatherFlorence": {"he": "תחזית לפירנצה (Florence)", "en": "Weather for Florence"}, "weatherSiena": {"he": "תחזית לסיינה (Siena)", "en": "Weather for Siena"}, "weatherLoading": {"he": "טוען תחזית…", "en": "Loading forecast…"}, "weatherError": {"he": "לא ניתן לטעון תחזית כרגע — יש לבדוק חיבור לאינטרנט.", "en": "Couldn't load the forecast right now — check your internet connection."}, "tileRestaurants": {"he": "מסעדות והמלצות אוכל", "en": "Restaurants & Food"}, "titleRestaurants": {"he": "מסעדות והמלצות אוכל", "en": "Restaurants & Food Recommendations"}, "restaurantsDesc": {"he": "כל המקומות שכבר מוזכרים בתוך \"יום אחר יום\", מרוכזים כאן לפי עיר.", "en": "Every spot already mentioned inside \"Day by Day\", gathered here by city."}, "restaurantsEmpty": {"he": "עדיין לא נוסף תוכן מסעדות למסלול הזה.", "en": "No restaurant recommendations added to this itinerary yet."}, "tileAttractions": {"he": "אטרקציות לסמן", "en": "Attractions Checklist"}, "titleAttractions": {"he": "אטרקציות לסמן", "en": "Attractions Checklist"}, "attractionsDesc": {"he": "הסימונים נשמרים במכשיר שלכם — אפשר לסמן בהדרגה ולחזור מתי שרוצים.", "en": "Your checkmarks are saved on this device — check things off gradually and come back anytime."}, "attractionsEmpty": {"he": "עדיין לא נוספה רשימת אטרקציות למסלול הזה.", "en": "No attractions checklist added to this itinerary yet."}, "attractionsReset": {"he": "איפוס הסימונים", "en": "Reset Checkmarks"}, "tileBudget": {"he": "מעקב תקציב", "en": "Budget Tracker"}, "titleBudget": {"he": "מעקב תקציב", "en": "Budget Tracker"}, "budgetIllustrative": {"he": "הסכומים נשמרים רק במכשיר הזה.", "en": "Amounts are saved only on this device."}, "budgetTotalLabel": {"he": "סה\"כ הוצאות", "en": "Total spent"}, "budgetTargetLabel": {"he": "תקציב יעד (לא חובה)", "en": "Target Budget (optional)"}, "budgetAddHeading": {"he": "הוספת הוצאה", "en": "Add an Expense"}, "budgetCatPlaceholder": {"he": "קטגוריה (למשל: מלון)", "en": "Category (e.g. hotel)"}, "budgetAmtPlaceholder": {"he": "סכום", "en": "Amount"}, "budgetAddButton": {"he": "הוספה", "en": "Add"}};
+var UI_STRINGS = {"back": {"he": "→ חזרה לתפריט", "en": "← Back to Menu"}, "eyebrow": {"he": "מסלול מותאם אישית", "en": "Personalized Itinerary"}, "print": {"he": "הדפסה / PDF", "en": "Print / PDF"}, "cdDays": {"he": "ימים", "en": "Days"}, "cdHours": {"he": "שעות", "en": "Hours"}, "cdMin": {"he": "דק׳", "en": "Min"}, "cdSec": {"he": "שנ׳", "en": "Sec"}, "flOut": {"he": "הלוך", "en": "Outbound"}, "flBack": {"he": "חזור", "en": "Return"}, "tileDays": {"he": "יום אחר יום", "en": "Day by Day"}, "titleDays": {"he": "יום אחר יום", "en": "Day by Day"}, "tileConverter": {"he": "מחשבון המרה", "en": "Currency Converter"}, "titleConverter": {"he": "מחשבון המרה", "en": "Currency Converter"}, "tileWeather": {"he": "תחזית מזג אוויר", "en": "Weather Forecast"}, "titleWeather": {"he": "תחזית מזג אוויר", "en": "Weather Forecast"}, "tileBookings": {"he": "פרטי הזמנות", "en": "Bookings"}, "titleBookings": {"he": "פרטי הזמנות", "en": "Bookings"}, "tilePacking": {"he": "רשימת אריזה", "en": "Packing List"}, "titlePacking": {"he": "רשימת אריזה", "en": "Packing List"}, "tileTips": {"he": "טיפים מעשיים", "en": "Practical Tips"}, "titleTips": {"he": "טיפים מעשיים", "en": "Practical Tips"}, "tileApps": {"he": "אפליקציות שימושיות", "en": "Useful Apps"}, "titleApps": {"he": "אפליקציות ולינקים שימושיים", "en": "Useful Apps & Links"}, "tileEmergency": {"he": "מספרי חירום", "en": "Emergency Numbers"}, "titleEmergency": {"he": "מספרים לשעת חירום", "en": "Emergency Numbers"}, "tileDocuments": {"he": "מסמכים ואישורים", "en": "Documents"}, "titleDocuments": {"he": "מסמכים ואישורים", "en": "Documents"}, "tileTranslate": {"he": "מתרגם עברית-יפנית", "en": "Hebrew-Japanese Translator"}, "titleTranslate": {"he": "מתרגם עברית-יפנית", "en": "Hebrew-Japanese Translator"}, "titleTransit": {"he": "תחבורה ציבורית — איך להתארגן", "en": "Getting Around — Public Transit"}, "daysSelectPrompt": {"he": "בחרו יום כדי לראות את הלו\"ז שלו", "en": "Select a day to see its schedule"}, "daysShowAll": {"he": "הצג את כל הימים", "en": "Show All Days"}, "cityTokyo": {"he": "טוקיו", "en": "Tokyo"}, "cityKyoto": {"he": "קיוטו", "en": "Kyoto"}, "cityOsaka": {"he": "אוסקה", "en": "Osaka"}, "cityTravelDay": {"he": "יום נסיעה", "en": "Travel Day"}, "converterAmountLabel": {"he": "סכום ב-", "en": "Amount in "}, "packingDesc": {"he": "הסימונים נשמרים במכשיר שלכם — אפשר לסמן בהדרגה ולחזור מתי שרוצים.", "en": "Your checkmarks are saved on this device — check things off gradually and come back anytime."}, "packingReset": {"he": "איפוס הסימונים", "en": "Reset Checkmarks"}, "packingCatDocs": {"he": "מסמכים וכספים", "en": "Documents & Money"}, "packingCatElec": {"he": "אלקטרוניקה", "en": "Electronics"}, "packingCatClothes": {"he": "בגדים וציוד", "en": "Clothes & Gear"}, "packingAddHeading": {"he": "הוסיפו פריט משלכם", "en": "Add your own item"}, "packingAddPlaceholder": {"he": "למשל: כרית לטיסה", "en": "e.g. a travel pillow"}, "packingAddButton": {"he": "הוספה", "en": "Add"}, "docsDesc": {"he": "כרטיסי כניסה, ויזה, כרטיסי טיסה ועוד — כל קובץ נשמר רק על המכשיר הזה (לא מועלה לשום שרת), כך שאם עוברים מכשיר צריך להעלות מחדש.", "en": "Entry tickets, visas, boarding passes and more — every file is saved only on this device (never uploaded to a server), so you'll need to re-upload on a different device."}, "docsUpload": {"he": "העלאת קובץ", "en": "Upload File"}, "docsEmpty": {"he": "עדיין לא הועלו מסמכים.", "en": "No documents uploaded yet."}, "weatherDesc": {"he": "תחזיות מזג אוויר אמינות רק כ-10-14 ימים מראש — כדאי לבדוק שוב סמוך ליציאה.", "en": "Weather forecasts are only reliable about 10-14 days ahead — worth checking again closer to departure."}, "emergencyTodoLabel": {"he": "להשלים", "en": "To Do"}, "emergencyTodoText": {"he": "הוסיפו כאן את טלפוני שלושת המלונות מתוך אישורי ההזמנה — זה המספר שתחפשו אם מזוודה או מפתח נשארים מאחור.", "en": "Add the three hotels' phone numbers here from the booking confirmations — that's the number to call if a bag or key gets left behind."}, "translateDirHeJa": {"he": "עברית ← יפנית", "en": "Hebrew → Japanese"}, "translateDirJaHe": {"he": "יפנית ← עברית", "en": "Japanese → Hebrew"}, "translateInputPlaceholder": {"he": "הקלידו טקסט, או צלמו כל טקסט ביפנית למטה", "en": "Type text, or photograph any Japanese text below"}, "translateButton": {"he": "תרגום", "en": "Translate"}, "translatePhotoButton": {"he": "צילום טקסט", "en": "Photo of Text"}, "translateOutputLabel": {"he": "תרגום:", "en": "Translation:"}, "translateTip": {"he": "טיפ: זיהוי טקסט מתמונה עובד הכי טוב על כתב ברור וישר, ודורש חיבור לאינטרנט. אפשר לתקן את הטקסט שזוהה בתיבה למעלה לפני התרגום. לתרגום מדויק יותר אפשר גם להעתיק את הטקסט ל-Google Translate (במסך \"אפליקציות שימושיות\").", "en": "Tip: photo text recognition works best on clear, straight writing and requires an internet connection. You can fix the recognized text in the box above before translating. For a more accurate translation you can also copy the text to Google Translate (on the \"Useful Apps\" screen)."}, "converterRateEstimate": {"he": "שער משוער", "en": "Estimated rate"}, "converterExampleLabel": {"he": "לדוגמה: ", "en": "e.g. "}, "converterRateLabel": {"he": "שער · ", "en": "Rate · "}, "cdLabelDefault": {"he": "ספירה לאחור להמראה", "en": "Countdown to Departure"}, "cdLabelOutbound": {"he": "ספירה לאחור להמראה (הלוך)", "en": "Countdown to Departure (Outbound)"}, "cdLabelReturn": {"he": "ספירה לאחור להמראה (חזור)", "en": "Countdown to Departure (Return)"}, "cdLabelDone": {"he": "מקווים שנהניתם בטיול", "en": "Hope you enjoyed the trip!"}, "cdLabelTrip": {"he": "ספירה לאחור לטיול", "en": "Countdown to the Trip"}, "pack_doc1": {"he": "דרכונים (בתוקף 6 חודשים)", "en": "Passports (valid 6+ months)"}, "pack_doc2": {"he": "אישורי טיסה מודפסים", "en": "Printed flight confirmations"}, "pack_doc3": {"he": "אישורי המלונות", "en": "Hotel confirmations"}, "pack_doc4": {"he": "כרטיס ביטוח Passport Card", "en": "Passport Card insurance card"}, "pack_doc5": {"he": "Visit Japan Web — QR מוכן", "en": "Visit Japan Web — QR ready"}, "pack_doc6": {"he": "מזומן ין להתחלה", "en": "Starter cash in yen"}, "pack_doc7": {"he": "כרטיסי teamLab ופיקסאר", "en": "teamLab and Pixar tickets"}, "pack_el1": {"he": "מתאם חשמל יפני (Type A)", "en": "Japanese power adapter (Type A)"}, "pack_el2": {"he": "מטען נייד (פאוור בנק)", "en": "Portable charger (power bank)"}, "pack_el3": {"he": "eSIM או כרטיס SIM ליפן", "en": "eSIM or SIM card for Japan"}, "pack_el4": {"he": "Suica ב-Apple/Google Wallet", "en": "Suica in Apple/Google Wallet"}, "pack_el5": {"he": "כבלים ומטענים", "en": "Cables and chargers"}, "pack_el6": {"he": "אוזניות", "en": "Headphones"}, "pack_cl1": {"he": "בגדים קלים ומאווררים", "en": "Light, breathable clothes"}, "pack_cl2": {"he": "שכבה קלה לערבים", "en": "Light layer for evenings"}, "pack_cl3": {"he": "מטרייה קומפקטית", "en": "Compact umbrella"}, "pack_cl4": {"he": "נעלי הליכה נוחות", "en": "Comfortable walking shoes"}, "pack_cl5": {"he": "גרביים (נעליים יוצאות במקדשים)", "en": "Socks (shoes come off at temples)"}, "pack_cl6": {"he": "תיק יום קטן", "en": "Small day bag"}, "pack_cl7": {"he": "תרופות אישיות ומרשמים", "en": "Personal medication and prescriptions"}, "pack_cl8": {"he": "שקית קטנה לאשפה (אין פחים ברחוב)", "en": "Small trash bag (no bins on the street)"}, "emPolice": {"he": "משטרה", "en": "Police"}, "emAmbulanceFire": {"he": "אמבולנס וכיבוי אש", "en": "Ambulance & Fire"}, "emTouristHotline": {"he": "מוקד תיירים 24/7 (אנגלית)", "en": "24/7 Tourist Hotline (English)"}, "emTouristHotlineDesc": {"he": "Japan Visitor Hotline — תמיכה, אובדן ומצבי חירום", "en": "Japan Visitor Hotline — support, lost items, and emergencies"}, "emEmbassy": {"he": "שגרירות ישראל בטוקיו", "en": "Israeli Embassy in Tokyo"}, "emInsurance": {"he": "ביטוח — Passport Card", "en": "Insurance — Passport Card"}, "emInsuranceDesc": {"he": "מספר המוקד הרפואי מופיע על גב הכרטיס ובאפליקציה. כדאי לצלם את הכרטיס לפני היציאה.", "en": "The medical hotline number is on the back of the card and in the app. Worth photographing the card before you leave."}, "emCardBlock": {"he": "חסימת כרטיס אשראי", "en": "Blocking a Credit Card"}, "emCardBlockDesc": {"he": "לרשום את מספר מוקד החסימה מגב הכרטיס לפני היציאה — מחוץ לישראל לא תמיד יש גישה לאפליקציה.", "en": "Write down the blocking hotline number from the back of the card before you leave — outside Israel you don't always have access to the app."}, "weatherTokyo": {"he": "תחזית לטוקיו (Tokyo)", "en": "Weather for Tokyo"}, "weatherKyoto": {"he": "תחזית לקיוטו (Kyoto)", "en": "Weather for Kyoto"}, "weatherOsaka": {"he": "תחזית לאוסקה (Osaka)", "en": "Weather for Osaka"}, "appJrEast": {"he": "JR East — הזמנת N'EX", "en": "JR East — Book N'EX"}, "appSmartEx": {"he": "Smart EX — שינקנסן טוקיו-קיוטו-אוסקה", "en": "Smart EX — Shinkansen Tokyo-Kyoto-Osaka"}, "appKlook": {"he": "Klook — גיבוי כרטיסים", "en": "Klook — Backup Tickets"}, "appKuroneko": {"he": "Kuroneko Yamato — טאקיובין", "en": "Kuroneko Yamato — Luggage Forwarding"}, "appTabelog": {"he": "Tabelog — ביקורות מסעדות", "en": "Tabelog — Restaurant Reviews"}, "appsCatTransport": {"he": "תחבורה", "en": "Transport"}, "appsCatAttractions": {"he": "אטרקציות וכרטיסים", "en": "Attractions & Tickets"}, "appsCatFood": {"he": "מסעדות", "en": "Restaurants"}, "appsCatGeneral": {"he": "כללי", "en": "General"}, "bookingInsurance": {"he": "ביטוח נסיעות רפואי", "en": "Travel Medical Insurance"}, "bookingAirportTransfer": {"he": "משדה התעופה למלון", "en": "Airport to Hotel"}, "dayEditToggle": {"he": "עריכת היום", "en": "Edit day"}, "dayEditClose": {"he": "סגירה", "en": "Close"}, "dayEditAddRow": {"he": "הוספת שורה", "en": "Add row"}, "formSave": {"he": "שמירה", "en": "Save"}, "formCancel": {"he": "ביטול", "en": "Cancel"}, "ariaDelete": {"he": "מחיקה", "en": "Delete"}, "ariaMoveUp": {"he": "העברה למעלה", "en": "Move up"}, "ariaMoveDown": {"he": "העברה למטה", "en": "Move down"}, "addHotelButton": {"he": "הוספת מלון", "en": "Add hotel"}, "hotelNamePlaceholder": {"he": "שם המלון", "en": "Hotel name"}, "hotelDatesPlaceholder": {"he": "תאריכים (למשל: 5–7.10.2026, 2 לילות)", "en": "Dates (e.g. Oct 5–7, 2026, 2 nights)"}, "hotelAddressPlaceholder": {"he": "כתובת", "en": "Address"}, "hotelRefPlaceholder": {"he": "מספר הזמנה (לא חובה)", "en": "Booking reference (optional)"}, "hotelNameRequired": {"he": "צריך לפחות שם מלון", "en": "A hotel name is required"}, "mapsOpenButton": {"he": "פתיחה במפות", "en": "Open in Maps"}, "hotelsNotConfirmedTitle": {"he": "מלונות — טרם אושרו", "en": "Hotels — Not Yet Confirmed"}, "hotelsNotConfirmedBody": {"he": "שמות המלונות בגיונגג'ו, בוסאן, ג'ינג'ו וסיאול עדיין לא נמצאו במיילים — יש להשלים בהמשך.", "en": "Hotel names in Gyeongju, Busan, Jinju, and Seoul haven't been found in the emails yet — to be completed later."}, "japanFlOutDatetime": {"he": "", "en": ""}, "japanFlOutRoute": {"he": "", "en": ""}, "japanFlOutLanding": {"he": "", "en": ""}, "japanFlBackDatetime": {"he": "", "en": ""}, "japanFlBackRoute": {"he": "", "en": ""}, "japanFlBackLanding": {"he": "", "en": ""}, "japanHeroTitle": {"he": "מסלול טיול", "en": "Trip Itinerary"}, "japanHeroDates": {"he": "", "en": ""}, "japanHeroCities": {"he": "", "en": ""}, "japanFooter": {"he": "מסלול מותאם אישית · טוקיו (Tokyo) · קיוטו (Kyoto) · אוסקה (Osaka) · 2026", "en": "Personalized Itinerary · Tokyo · Kyoto · Osaka · 2026"}, "weatherSeoul": {"he": "תחזית לסיאול (Seoul)", "en": "Weather for Seoul"}, "weatherBusan": {"he": "תחזית לבוסאן (Busan)", "en": "Weather for Busan"}, "weatherGyeongju": {"he": "תחזית לגיונגג'ו (Gyeongju)", "en": "Weather for Gyeongju"}, "weatherJeju": {"he": "תחזית לג'ג'ו (Jeju)", "en": "Weather for Jeju"}, "weatherBangkok": {"he": "תחזית לבנגקוק (Bangkok)", "en": "Weather for Bangkok"}, "weatherChiangMai": {"he": "תחזית לצ'יאנג מאי (Chiang Mai)", "en": "Weather for Chiang Mai"}, "weatherKohSamui": {"he": "תחזית לקו סמוי (Koh Samui)", "en": "Weather for Koh Samui"}, "weatherRome": {"he": "תחזית לרומא (Rome)", "en": "Weather for Rome"}, "weatherFlorence": {"he": "תחזית לפירנצה (Florence)", "en": "Weather for Florence"}, "weatherSiena": {"he": "תחזית לסיינה (Siena)", "en": "Weather for Siena"}, "weatherLoading": {"he": "טוען תחזית…", "en": "Loading forecast…"}, "weatherError": {"he": "לא ניתן לטעון תחזית כרגע — יש לבדוק חיבור לאינטרנט.", "en": "Couldn't load the forecast right now — check your internet connection."}, "tileRestaurants": {"he": "מסעדות והמלצות אוכל", "en": "Restaurants & Food"}, "titleRestaurants": {"he": "מסעדות והמלצות אוכל", "en": "Restaurants & Food Recommendations"}, "restaurantsDesc": {"he": "כל המקומות שכבר מוזכרים בתוך \"יום אחר יום\", מרוכזים כאן לפי עיר.", "en": "Every spot already mentioned inside \"Day by Day\", gathered here by city."}, "restaurantsEmpty": {"he": "עדיין לא נוסף תוכן מסעדות למסלול הזה.", "en": "No restaurant recommendations added to this itinerary yet."}, "tileAttractions": {"he": "אטרקציות לסמן", "en": "Attractions Checklist"}, "titleAttractions": {"he": "אטרקציות לסמן", "en": "Attractions Checklist"}, "attractionsDesc": {"he": "הסימונים נשמרים במכשיר שלכם — אפשר לסמן בהדרגה ולחזור מתי שרוצים.", "en": "Your checkmarks are saved on this device — check things off gradually and come back anytime."}, "attractionsEmpty": {"he": "עדיין לא נוספה רשימת אטרקציות למסלול הזה.", "en": "No attractions checklist added to this itinerary yet."}, "attractionsReset": {"he": "איפוס הסימונים", "en": "Reset Checkmarks"}, "tileBudget": {"he": "מעקב תקציב", "en": "Budget Tracker"}, "titleBudget": {"he": "מעקב תקציב", "en": "Budget Tracker"}, "budgetIllustrative": {"he": "הסכומים נשמרים רק במכשיר הזה.", "en": "Amounts are saved only on this device."}, "budgetTotalLabel": {"he": "סה\"כ הוצאות", "en": "Total spent"}, "budgetTargetLabel": {"he": "תקציב יעד (לא חובה)", "en": "Target Budget (optional)"}, "budgetAddHeading": {"he": "הוספת הוצאה", "en": "Add an Expense"}, "budgetCatPlaceholder": {"he": "קטגוריה (למשל: מלון)", "en": "Category (e.g. hotel)"}, "budgetAmtPlaceholder": {"he": "סכום", "en": "Amount"}, "budgetAddButton": {"he": "הוספה", "en": "Add"}};
 
 var CITY_COORDS = {
   seoul: [37.5665, 126.9780], busan: [35.1796, 129.0756], gyeongju: [35.8562, 129.2247], jeju: [33.4996, 126.5312],
@@ -1548,7 +1568,7 @@ function pabHomeColors(){
   function tick(){
     var now=(window.PAB_DEMO_NOW?window.PAB_DEMO_NOW(out):new Date()), target=null, label=UI_STRINGS.cdLabelDone[CURRENT_LANG];
     renderFlightCard(now);
-    if(now<out){target=out;label=UI_STRINGS.cdLabelOutbound[CURRENT_LANG];}
+    if(now<out){target=out;label=UI_STRINGS[(__demo&&__demo.noFlights)?'cdLabelTrip':'cdLabelOutbound'][CURRENT_LANG];}   /* no flights (agent builder): counts to day 1, never "to departure" */
     else if(now<back){target=back;label=UI_STRINGS.cdLabelReturn[CURRENT_LANG];}
     document.getElementById('cd-label').textContent=label;
     var ids=['cd-days','cd-hrs','cd-min','cd-sec'];
@@ -1564,17 +1584,26 @@ function pabHomeColors(){
 
 var FX_CURRENCY = (DESTINATIONS[CURRENT_DESTINATION] || DESTINATIONS.japan).currency || DESTINATIONS.japan.currency;
 var rateUSD=FX_CURRENCY.defaultRateUSD, rateILS=FX_CURRENCY.defaultRateILS;
-function fmtUsd(n){return '$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
-function fmtIls(n){return n.toLocaleString('he-IL',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₪';}
+/* 2026-12-16 (Moshe, a USD trip showed NaN): never NaN/Infinity on screen; a local currency that IS USD or ILS gets a two-currency converter (no duplicate leg) */
+function fxOk(n){ return typeof n==='number' && isFinite(n); }
+function fxNA(){ return (typeof CURRENT_LANG!=='undefined'&&CURRENT_LANG==='en')?'Rate not available':'השער לא זמין'; }
+function fmtUsd(n){ if(!fxOk(n)) return fxNA(); return '$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function fmtIls(n){ if(!fxOk(n)) return fxNA(); return n.toLocaleString('he-IL',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₪';}
+function fxLegs(){ var c=FX_CURRENCY.code; if(c==='USD') rateUSD=1; if(c==='ILS') rateILS=1;
+  var u=document.getElementById('fx-usd'), i=document.getElementById('fx-ils');
+  if(u&&u.parentNode&&u.parentNode.parentNode) u.parentNode.parentNode.style.display=c==='USD'?'none':'';
+  if(i&&i.parentNode&&i.parentNode.parentNode) i.parentNode.parentNode.style.display=c==='ILS'?'none':''; }
 function recalc(){
+  fxLegs();
   var sym=FX_CURRENCY.symbol;
   var fxR=function(x){ return x>=10 ? Math.round(x) : x.toFixed(2); }; /* EUR/GBP are worth more than $1/₪1 — Math.round alone showed '₪1.00 ≈ €0' */
-  document.getElementById('fx-summary').textContent='$1.00 ≈ '+sym+fxR(1/rateUSD)+' · ₪1.00 ≈ '+sym+fxR(1/rateILS);
+  var legs=[]; if(FX_CURRENCY.code!=='USD') legs.push(fxOk(1/rateUSD)?'$1.00 ≈ '+sym+fxR(1/rateUSD):fxNA()); if(FX_CURRENCY.code!=='ILS') legs.push(fxOk(1/rateILS)?'₪1.00 ≈ '+sym+fxR(1/rateILS):fxNA());
+  document.getElementById('fx-summary').textContent=legs.join(' · ');
   var y=parseFloat(document.getElementById('fx-yen').value);
-  if(isNaN(y)){document.getElementById('fx-usd').textContent='—';document.getElementById('fx-ils').textContent='—';document.getElementById('fx-example').textContent='';return;}
+  if(isNaN(y)||y<0||y>1e7){document.getElementById('fx-usd').textContent='—';document.getElementById('fx-ils').textContent='—';document.getElementById('fx-example').textContent='';return;}
   document.getElementById('fx-usd').textContent=fmtUsd(y*rateUSD);
   document.getElementById('fx-ils').textContent=fmtIls(y*rateILS);
-  document.getElementById('fx-example').textContent=UI_STRINGS.converterExampleLabel[CURRENT_LANG]+sym+y.toLocaleString('en-US')+' ≈ '+fmtUsd(y*rateUSD)+' ≈ '+fmtIls(y*rateILS);
+  document.getElementById('fx-example').textContent=UI_STRINGS.converterExampleLabel[CURRENT_LANG]+sym+y.toLocaleString('en-US')+(FX_CURRENCY.code!=='USD'?' ≈ '+fmtUsd(y*rateUSD):'')+(FX_CURRENCY.code!=='ILS'?' ≈ '+fmtIls(y*rateILS):'');
 }
 /* tapping the amount field clears it so a new amount can be typed right away; leaving it empty restores the previous amount */
 function fxFocus(el){ el.dataset.prev = el.value; el.value=''; recalc(); }
@@ -1596,9 +1625,10 @@ function applyFxCurrency(){
 var FX_CURRENCY_LIST = (DESTINATIONS[CURRENT_DESTINATION] || {}).currencies || null;
 function loadFxRates(){
   var code=FX_CURRENCY.code;
-  fetch('https://api.frankfurter.dev/v1/latest?from='+code+'&to=USD,ILS').then(function(r){return r.json();}).then(function(d){
+  var to=['USD','ILS'].filter(function(c){ return c!==code; }); if(!to.length){ recalc(); return; }
+  fetch('https://api.frankfurter.dev/v1/latest?from='+code+'&to='+to.join(',')).then(function(r){return r.json();}).then(function(d){
     if(FX_CURRENCY.code!==code) return;
-    rateUSD=d.rates.USD; rateILS=d.rates.ILS;
+    var rt=(d&&d.rates)||{}; rateUSD=code==='USD'?1:(fxOk(rt.USD)?rt.USD:rateUSD); rateILS=code==='ILS'?1:(fxOk(rt.ILS)?rt.ILS:rateILS);
     document.getElementById('fx-ratedate').textContent=UI_STRINGS.converterRateLabel[CURRENT_LANG]+d.date; recalc();
   }).catch(function(){});
 }
@@ -1690,6 +1720,35 @@ function showAllDays(){
   document.querySelector('[data-selected-label]').textContent=UI_STRINGS.daysSelectPrompt[CURRENT_LANG];
 }
 
+  /* an even number of small tiles, always (pab-style "Home tiles: an even number", Dana 15.12.2026): when the
+     count comes out odd, add a tile, never stretch or drop one. budget first (it needs no trip content), then the
+     first hidden tile that has content. a tile a layer hid on purpose stays hidden. every call first takes back the
+     tile it added last time (data-pab-even), so a layer that adds its own tile later (cruise) still ends even. */
+  window.pabEvenTiles = function(t){ try{
+    t = t || window.__pabTripForTiles || {};
+    [].forEach.call(document.querySelectorAll('.home-tile[data-pab-even]'), function(b){ b.style.background = b.getAttribute('data-pab-even'); b.removeAttribute('data-pab-even'); b.style.display = 'none'; });
+    var small = function(){ return [].filter.call(document.querySelectorAll('.home-nav .home-tile'), function(b){
+      var c = getComputedStyle(b); return c.display !== 'none' && c.gridColumn.replace(/\s/g,'') !== '1/-1'; }).length; };
+    if(small() % 2 === 0) return true;
+    /* content = the trip's own html, or (a page with no trip applied) something in the list other than the "no content yet" note */
+    var has = function(field, list){ if(t.heroTitle) return !!(typeof trField === 'function' && trField(t, field));
+      var L = document.getElementById(list); return !!L && [].some.call(L.children, function(c){ return !/Empty$/.test(c.getAttribute('data-i18n') || '') && c.textContent.trim(); }); };
+    var cand = [['tile-budget', true], ['tile-restaurants', has('restaurantsHtml', 'restaurants-list')], ['tile-attractions', has('attractionsHtml', 'attractions-list')]];
+    for(var i = 0; i < cand.length; i++){
+      var el = document.getElementById(cand[i][0]);
+      if(!el || !cand[i][1] || getComputedStyle(el).display !== 'none' || el.style.getPropertyPriority('display') === 'important') continue;
+      el.style.display = '';
+      if(getComputedStyle(el).display === 'none'){ el.style.display = 'none'; continue; }   /* hidden by a stylesheet rule: leave it */
+      /* its colour continues the tile cycle from the tile before it (budget is --tile-1 in the markup: red under red, design-review 15.12) */
+      var orig = el.style.background || '', prev = el.previousElementSibling;
+      while(prev && !(prev.classList.contains('home-tile') && getComputedStyle(prev).display !== 'none')) prev = prev.previousElementSibling;
+      var k = prev && /--tile-(\d)/.exec(prev.style.background || '');
+      if(k) el.style.background = 'var(--tile-' + (+k[1] % 4 + 1) + ')';
+      el.setAttribute('data-pab-even', orig); return true;
+    }
+    return false;
+  }catch(e){ return true; } };
+window.addEventListener('load', function(){ window.pabEvenTiles(); setTimeout(window.pabEvenTiles, 300); });   /* layers that add or hide tiles run after the trip is applied */
 var SCREENS=['days','converter','weather','bookings','packing','tips','emergency','apps','documents','translate','restaurants','attractions','budget'];
 function showScreen(name){
   SCREENS.forEach(function(s){
@@ -2218,15 +2277,19 @@ function renderCustomBookings(){
       (b.dates ? '<p style="margin:0;font:var(--type-body);color:var(--ink-4)">'+escapeHtml(b.dates)+'</p>' : '') +
       (b.address ? '<p style="margin:4px 0 0;font:var(--type-body);color:var(--ink-4)"><span dir="ltr">'+escapeHtml(b.address)+'</span></p>' : '') +
       (b.ref ? '<div style="display:inline-block;margin-top:8px;background:var(--surface-muted);color:var(--ink-6);border-radius:var(--radius-pill);padding:4px 10px;font:var(--fw-bold) var(--text-12)/1.2 var(--font-ui)">'+escapeHtml(b.ref)+'</div>' : '') +
-      (b.address ? '<a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(b.name+' '+b.address)+'" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;margin-top:12px;min-height:36px;padding:8px 14px;background:var(--blue-100);color:var(--blue-600);border-radius:var(--radius-pill);font:var(--fw-bold) var(--text-13)/1 var(--font-ui);text-decoration:none">'+escapeHtml(trUI('mapsOpenButton'))+'</a>' : '');
+      (b.name ? '<a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(b.name+(b.address?' '+b.address:''))+'" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;margin-top:12px;min-height:36px;padding:8px 14px;background:var(--blue-100);color:var(--blue-600);border-radius:var(--radius-pill);font:var(--fw-bold) var(--text-13)/1 var(--font-ui);text-decoration:none">'+escapeHtml(trUI('mapsOpenButton'))+'</a>' : '');
     if(addBtn) grid.insertBefore(card, addBtn); else grid.appendChild(card);
   });
 }
 
 function loadDocsFromSupabase(){
+  /* the latest call wins: a slower earlier call (signing takes time) must not overwrite a newer list (the docs layer keeps booking/kind) */
+  var seq = window.pabDocSeq = (window.pabDocSeq || 0) + 1;
   fetch(SUPABASE_URL + '/rest/v1/trip_documents?trip_key=eq.' + encodeURIComponent(tripKey()) + '&select=*&order=uploaded_at.asc', {headers: sbHeaders()})
     .then(function(r){ return r.ok ? r.json() : []; })
+    .then(function(rows){ return sbSignDocs(rows.map(function(row){ return row.storage_path; })).then(function(){ return rows; }); })
     .then(function(rows){
+      if(seq !== window.pabDocSeq) return;
       var arr = rows.map(function(row){
         var isImg = /\\.(jpe?g|png|gif|webp)$/i.test(row.filename) || /\\.(jpe?g|png|gif|webp)$/i.test(row.storage_path);
         return {id: row.id, name: row.filename, type: isImg ? 'image/jpeg' : 'application/pdf', size: 0, dataUrl: sbPublicUrl(row.storage_path), storage_path: row.storage_path};
@@ -2585,8 +2648,73 @@ a[style*="text-decoration-color:var(--blue-300)"].pab-nw{white-space:nowrap}
         tpl.parentNode.appendChild(z); }
     }
   }
-  decorate();
-  var dq=0; new MutationObserver(function(){ if(dq) return; dq=requestAnimationFrame(function(){ dq=0; decorate(); }); }).observe(document.body,{childList:true,subtree:true});
+  /* 1c. every trip, like the API trips (Dana 2026-12-16): chips show the name only (" | category" dropped); the small map of a day is centred on the day's
+         first place; under it ONE line: the city + "פתיחה במפה", which opens Google Maps directions through the day's places in order (a route to look at,
+         not navigation). The chip keeps its split: the name opens the place, the arrow navigates (trip-app-rules "צ'יפ של מקום"). A caption that already
+         has a directions link (API trips, build_api_shell.py) is left alone. */
+  function dayRoutes(){
+    [].forEach.call(document.querySelectorAll('[data-daycard] .pab-chip>a[data-pab-nav]'),function(a){
+      var t=a.textContent||''; if(/\s[|｜]\s/.test(t)) a.textContent=t.split(/\s*[|｜]\s*/)[0].trim(); });
+    [].forEach.call(document.querySelectorAll('[data-daycard] .day-map-box'),function(box){
+      if(box.getAttribute('data-pab-route')) return;
+      var cap=box.querySelector('.day-map-caption'), ca=cap&&cap.querySelector('a'), fr=box.querySelector('iframe');
+      if(!cap||!ca||/\/maps\/dir\//.test(ca.getAttribute('href')||'')){ box.setAttribute('data-pab-route','skip'); return; }
+      var card=box.closest('[data-daycard]'), sp=cap.querySelector('span'), city=((sp&&sp.textContent)||'').trim();
+      var parts=city.split(/\s*,\s*/), ctx=parts.length>2?parts.slice(-2).join(', '):city;
+      var qs=[].map.call(card.querySelectorAll('.pab-chip>a[data-pab-nav]'),function(a){
+        var m=/[?&]query=([^&#]+)/.exec(a.getAttribute('href')||''); var q=''; try{ q=m?decodeURIComponent(m[1].replace(/\+/g,' ')).trim():''; }catch(_){}
+        if(q&&ctx&&q.indexOf(',')<0&&q.toLowerCase().indexOf(parts[parts.length>2?parts.length-2:0].toLowerCase())<0) q+=', '+ctx;
+        return q; }).filter(Boolean);
+      var E=encodeURIComponent, url;
+      if(qs.length>1){ url='https://www.google.com/maps/dir/?api=1&origin='+E(qs[0])+'&destination='+E(qs[qs.length-1]);
+        if(qs.length>2) url+='&waypoints='+qs.slice(1,-1).slice(0,8).map(E).join('%7C'); }
+      else url='https://www.google.com/maps/search/?api=1&query='+E(qs[0]||city);
+      if(qs.length&&fr) fr.setAttribute('src','https://maps.google.com/maps?q='+E(qs[0])+'&z=14&output=embed');
+      var L=(typeof CURRENT_LANG!=='undefined'&&CURRENT_LANG)||document.documentElement.lang||'he';
+      var lbl=L==='en'?'Open in Maps':L==='es'?'Abrir en el mapa':'פתיחה במפה';
+      var esc=function(x){ return String(x).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+      box.setAttribute('data-pab-route','1');
+      cap.style.flexWrap='nowrap';
+      cap.innerHTML='<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0"><bdi>'+esc(city)+'</bdi></span><a href="'+esc(url)+'" target="_blank" rel="noopener" style="flex-shrink:0;font:var(--fw-bold) var(--text-14)/1.3 var(--font-ui);color:var(--blue-600);text-decoration:underline;text-underline-offset:3px">'+esc(lbl)+'</a>';
+    });
+    /* a hotel card in the bookings screen without a map link gets one (name + the trip's city), like the API trips. A card titled only "מלון" has no name to look up and is left as it is. */
+    var dc=null; try{ dc=(typeof CURRENT_DESTINATION!=='undefined'&&CURRENT_DESTINATION!=='japan'&&DAY_CITIES[CURRENT_DESTINATION])||JAPAN_DAY_CITIES; }catch(_){}
+    var c0=''; if(dc){ for(var k in dc){ if(dc[k]){ c0=String(dc[k]); break; } } } var cp=c0.split(/\s*,\s*/); c0=cp.length>2?cp.slice(-2).join(', '):c0;
+    [].forEach.call(document.querySelectorAll('[data-screen="bookings"] h3'),function(h){
+      var card=h.parentNode, t=(h.textContent||'').trim();
+      if(!card||card.getAttribute('data-pab-hotel')||card.closest('[data-daycard]')) return; card.setAttribute('data-pab-hotel','1');
+      if(/משדה|שדה התעופה|העברה|הסעה|transfer|airport|traslado/i.test(t)||!/(^|\s)(מלון|לינה)|hotel|hostel|h[oô]tel|alojamiento|apartment|ryokan|guesthouse/i.test(t+' '+((card.querySelector('div[style*="display:inline-block"]')||{}).textContent||''))) return;
+      if(card.querySelector('a[href*="google.com/maps"],a[href*="maps.google"]')) return;
+      if(/^(מלון|מלונות|לינה|hotels?|alojamiento|lodging|accommodation)$/i.test(t)) return;
+      var q=t.replace(/\s*\(.*?\)\s*/g,' ').trim(); if(c0&&q.toLowerCase().indexOf(cp[cp.length>2?cp.length-2:0].toLowerCase())<0) q+=', '+c0;
+      var L=(typeof CURRENT_LANG!=='undefined'&&CURRENT_LANG)||'he', a=document.createElement('a');
+      a.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q); a.target='_blank'; a.rel='noopener';
+      a.textContent=L==='en'?'Open in Maps':L==='es'?'Abrir en el mapa':'פתיחה במפה';
+      a.style.cssText='display:inline-block;margin-top:10px;font:var(--fw-bold) var(--text-14)/1.3 var(--font-ui);color:var(--blue-600);text-decoration:underline;text-underline-offset:3px';
+      card.appendChild(a);
+    });
+  }
+  /* 1c+ (Dana 2026-12-16): a day that has the new link under its map keeps only that link; the older "מסלול היום ב-Google Maps" button
+         (add_route_maps.py, .pab-route) is hidden in that card. Hidden by CSS, not removed, so add_route_maps' own observer does not re-add it. */
+  function routeOnce(){
+    [].forEach.call(document.querySelectorAll('[data-daycard]'),function(card){
+      if(card.hasAttribute('data-pab-maproute')) return;
+      var ca=card.querySelector('.day-map-box .day-map-caption a');
+      if(ca&&/google\.com\/maps|maps\.google/.test(ca.getAttribute('href')||'')) card.setAttribute('data-pab-maproute','1');
+    });
+  }
+  /* 1c++ (qa 16.12): a map link already in a bookings card (the old pill "פתיחה במפות") looks and reads like every other map link: underlined "פתיחה במפה" */
+  function hotelLinks(){
+    [].forEach.call(document.querySelectorAll('[data-screen="bookings"] a[href*="google.com/maps"]:not([data-pab-ml]),[data-screen="bookings"] a[href*="maps.google"]:not([data-pab-ml])'),function(a){
+      a.setAttribute('data-pab-ml','1'); var t=(a.textContent||'').trim();
+      if(!/^(פתיחה במפות?|Open in (Google )?Maps|Abrir en (el mapa|Google Maps))$/i.test(t)) return;
+      var L=(typeof CURRENT_LANG!=='undefined'&&CURRENT_LANG)||'he'; a.textContent=L==='en'?'Open in Maps':L==='es'?'Abrir en el mapa':'פתיחה במפה';
+      a.style.cssText='display:inline-flex;align-items:center;margin-top:10px;min-height:44px;font:var(--fw-bold) var(--text-14)/1.3 var(--font-ui);color:var(--blue-600);text-decoration:underline;text-underline-offset:3px;background:none;padding:0;border-radius:0';
+    });
+  }
+  var rst=document.createElement('style'); rst.textContent='[data-pab-maproute] .pab-route{display:none!important}'; document.head.appendChild(rst);
+  decorate(); dayRoutes(); routeOnce(); hotelLinks();
+  var dq=0; new MutationObserver(function(){ if(dq) return; dq=requestAnimationFrame(function(){ dq=0; decorate(); dayRoutes(); routeOnce(); hotelLinks(); }); }).observe(document.body,{childList:true,subtree:true});
 
   /* 1b. the small map of each day is an embedded Google map: tapping inside it opened a broken Google page (404 "/maps/undefined&q=...").
          The embed stays as a picture; a tap on it opens the real Google Maps (the same link as the "open in maps" button). */
@@ -2610,7 +2738,7 @@ a[style*="text-decoration-color:var(--blue-300)"].pab-nw{white-space:nowrap}
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') heal(); });
 
   /* 3. emergency screen: Foreign Ministry situation room + the Israeli embassy of the destination */
-  var MFA={t:'חדר מצב משרד החוץ, 24/7',tel:'+97225303155',show:'+972-2-530-3155',note:'אפשר גם בוואטסאפ: +972-50-507-3969'};
+  var MFA={t:'חדר מצב משרד החוץ, 24/7',tel:'+97225303155',show:'+972-2-530-3155',wa:'972505073969',waShow:'+972-50-507-3969'};   /* WhatsApp: its own wa.me link (UX review 16.12) */
   var EMB={
     portugal:[{t:'שגרירות ישראל בליסבון: חירום',tel:'+351934158450',show:'+351 934 158 450',note:'שיחה או וואטסאפ'},{t:'שגרירות ישראל בליסבון',tel:'+351210455500',show:'+351 210 455 500',note:'R. António Enes 16, ליסבון'}],
     japan:[{t:'שגרירות ישראל בטוקיו',tel:'+81332640911',show:'+81 3 3264 0911',note:'3 Nibanchō, Chiyoda, טוקיו'}],
@@ -2625,16 +2753,18 @@ a[style*="text-decoration-color:var(--blue-300)"].pab-nw{white-space:nowrap}
     argentina:[{t:'שגרירות ישראל בבואנוס איירס: חירום',tel:'+5491139501427',show:'+54 9 11 3950 1427'},{t:'שגרירות ישראל בבואנוס איירס',tel:'+541137244500',show:'+54 11 3724 4500',note:'Av. de Mayo 701'}],
     chile:[{t:'שגרירות ישראל בסנטיאגו: חירום',tel:'+56932444276',show:'+56 9 3244 4276'},{t:'שגרירות ישראל בסנטיאגו',tel:'+56227500500',show:'+56 2 2750 0500',note:'Alonso de Córdova 5320, Las Condes'}],
     usawest:[{t:'הקונסוליה בסן פרנסיסקו: חירום',tel:'+14153180843',show:'+1 415 318 0843'},{t:'הקונסוליה בסן פרנסיסקו',tel:'+14158447500',show:'+1 415 844 7500',note:'456 Montgomery St, Suite 2100'},{t:'הקונסוליה בלוס אנג׳לס: חירום',tel:'+13238353270',show:'+1 323 835 3270',note:'וואטסאפ, לחירום בלבד'},{t:'הקונסוליה בלוס אנג׳לס',tel:'+13238525500',show:'+1 323 852 5500',note:'11766 Wilshire Blvd, Suite 1600'}],   // embassies.gov.il/sanfrancisco and /los-angeles, checked 2026-11-29
-    brazil:[{t:'שגרירות ישראל בברזיליה: חירום',tel:'+5561996974271',show:'+55 61 99697 4271',note:'שיחה או וואטסאפ'},{t:'שגרירות ישראל בברזיליה',tel:'+556121050500',show:'+55 61 2105 0500'}]
+    brazil:[{t:'שגרירות ישראל בברזיליה: חירום',tel:'+5561996974271',show:'+55 61 99697 4271',note:'שיחה או וואטסאפ'},{t:'שגרירות ישראל בברזיליה',tel:'+556121050500',show:'+55 61 2105 0500'}],
+    guatemala:[{t:'שגרירות ישראל בגואטמלה: חירום',tel:'+50243900192',show:'+502 4390 0192',note:'וואטסאפ בלבד. אפשר גם במרכזייה'},{t:'שגרירות ישראל בגואטמלה',tel:'+50223178500',show:'+502 2317 8500',note:'9a Avenida, Ciudad de Guatemala'}],   // embassies.gov.il/guatemala/en/contacts, checked 2026-12-16
+    costarica:[{t:'שגרירות ישראל בסאן חוזה: חירום',tel:'+50671810960',show:'+506 7181 0960',note:'מחוץ לשעות הפעילות, רק במצב מסכן חיים'},{t:'שגרירות ישראל בסאן חוזה',tel:'+50622216444',show:'+506 2221 6444',note:'Edificio Centro Colón, Piso 1, Paseo Colón'}]   // embassies.gov.il/costarica/en/contacts, checked 2026-12-16
   };
   function keysFor(d){
     d=String(d||'');
     /* API trips (one page for every trip, CURRENT_DESTINATION 'api'): the country comes from the trip itself (2026-11-30: a Korea trip showed Tokyo's embassy) */
-    if(d==='api'){ var r=(window.__PAB&&window.__PAB.raw)||{}, c=((r.destination&&r.destination.country)||'')+' '+(r.title||''), M=[[/korea|קוריאה/i,'korea'],[/japan|יפן/i,'japan'],[/thailand|תאילנד/i,'thailand'],[/ital|איטליה/i,'italy'],[/france|צרפת/i,'france'],[/united kingdom|england|london|אנגליה|בריטניה|לונדון/i,'uk'],[/albania|אלבניה/i,'albania'],[/portugal|פורטוגל/i,'portugal'],[/tanzania|טנזניה/i,'tanzania'],[/vietnam|וייטנאם/i,'vietnam'],[/argentin|ארגנטינה/i,'argentina'],[/chile|צ'?׳?ילה/i,'chile'],[/brazil|ברזיל/i,'brazil']], out=[];
+    if(d==='api'){ var r=(window.__PAB&&window.__PAB.raw)||{}, c=((r.destination&&r.destination.country)||'')+' '+(r.title||''), M=[[/korea|קוריאה/i,'korea'],[/japan|יפן/i,'japan'],[/thailand|תאילנד/i,'thailand'],[/ital|איטליה/i,'italy'],[/france|צרפת/i,'france'],[/united kingdom|england|london|אנגליה|בריטניה|לונדון/i,'uk'],[/albania|אלבניה/i,'albania'],[/portugal|פורטוגל/i,'portugal'],[/tanzania|טנזניה/i,'tanzania'],[/vietnam|וייטנאם/i,'vietnam'],[/argentin|ארגנטינה/i,'argentina'],[/chile|צ'?׳?ילה/i,'chile'],[/brazil|ברזיל/i,'brazil'],[/guatemala|גואטמלה/i,'guatemala'],[/costa rica|קוסטה ריקה/i,'costarica']], out=[];
       M.forEach(function(x){ if(x[0].test(c)) out.push(x[1]); }); return out; }
     if(/^japan/.test(d)) return ['japan']; if(/^thailand/.test(d)) return ['thailand']; if(/^(italy|milano)/.test(d)) return ['italy'];
     if(/^korea/.test(d)) return ['korea']; if(/^normandy|^avishag-/.test(d)) return ['france']; if(/^paris-london/.test(d)) return ['france','uk'];
-    if(/^albania/.test(d)) return ['albania']; if(/^portugal/.test(d)) return ['portugal']; if(/^[a-z]+-tanzania/.test(d)) return ['tanzania']; if(/^[a-z]+-vietnam/.test(d)) return ['vietnam']; if(/^pegasus-/.test(d)) return ['argentina','chile','brazil']; if(/^neta-usa/.test(d)) return ['usawest'];   /* no full trip keys here: the demo builders refuse a master that names their trip */ return [];
+    if(/^albania/.test(d)) return ['albania']; if(/^portugal/.test(d)) return ['portugal']; if(/^[a-z]+-tanzania/.test(d)) return ['tanzania']; if(/^[a-z]+-vietnam/.test(d) || /^vietnam-(?!example)/.test(d)) return ['vietnam']; if(/^pegasus-/.test(d)) return ['argentina','chile','brazil']; if(/^neta-usa/.test(d)) return ['usawest']; if(/^[a-z]+-guatemala/.test(d)) return ['guatemala','costarica'];   /* no full trip keys here: the demo builders refuse a master that names their trip */ return [];
   }
   function digits(s){ return String(s||'').replace(/\D/g,''); }
   /* the same text, with each phone number and each Latin run (an address) in its own <bdi dir="ltr">, so in Hebrew a "+972-…" keeps its plus
@@ -2664,6 +2794,9 @@ a[style*="text-decoration-color:var(--blue-300)"].pab-nw{white-space:nowrap}
       a.appendChild(t); a.appendChild(n);
       if(c.note){ var s=document.createElement('div'); s.style.cssText='margin-top:6px;font:var(--fw-medium) var(--text-13)/1.4 var(--font-ui);color:var(--ink-6)'; ltrRuns(s,c.note); a.appendChild(s); }
       g.appendChild(a);
+      if(c.wa){ var w=document.createElement('a'); w.className='pab-emg'; w.href='https://wa.me/'+c.wa; w.target='_blank'; w.rel='noopener';
+        w.style.cssText=a.style.cssText; var wt=document.createElement('div'); wt.style.cssText=t.style.cssText; wt.textContent='חדר המצב בוואטסאפ';
+        var wn=document.createElement('div'); wn.setAttribute('dir','ltr'); wn.style.cssText=n.style.cssText; wn.textContent=c.waShow; w.appendChild(wt); w.appendChild(wn); g.appendChild(w); }
     });
   }
   /* 6. the home buttons never touch the screen edge: older demo pages lack the side padding the Japan master keeps around them (Dana, 2026-11-04) */
@@ -2806,6 +2939,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 </script>
 <!-- /pab-a11y -->
 
+
 <!-- pab-doc-actions --><script>
 (function(){
   if(!document.getElementById('doc-list') || typeof loadDocs!=='function') return;
@@ -2890,9 +3024,12 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
         return (r.status===400 && !PRIV) ? send({trip_key:TK,filename:filename,storage_path:path}) : r; });
     };
     window.loadDocsFromSupabase=function(){
+      var seq=window.pabDocSeq=(window.pabDocSeq||0)+1;   // latest call wins (the master's first call may finish later)
       fetch(SUPABASE_URL+'/rest/v1/trip_documents?trip_key=eq.'+encodeURIComponent(TK)+'&select=*&order=uploaded_at.asc',{headers:sbHeaders()})
         .then(function(r){ return r.ok?r.json():null; })
-        .then(function(rows){ if(!rows) return;
+        // trip-documents is private from 16.12: sign the paths first (sbSignDocs in the master); sbPublicUrl then returns the signed link
+        .then(function(rows){ return (rows && !SECURE && typeof sbSignDocs==='function') ? sbSignDocs(rows.map(function(x){ return x.storage_path; })).then(function(){ return rows; }) : rows; })
+        .then(function(rows){ if(!rows||seq!==window.pabDocSeq) return;
           save(rows.map(function(row){ var img=/\.(jpe?g|png|gif|webp|heic|heif)$/i.test(row.filename)||/\.(jpe?g|png|gif|webp|heic|heif)$/i.test(row.storage_path);
             return {id:row.id, name:row.filename, type:img?'image/jpeg':'application/pdf', size:0, dataUrl:(SECURE||typeof sbPublicUrl!=='function')?'':sbPublicUrl(row.storage_path),
               storage_path:row.storage_path, shared:row.shared!==false, owner:row.owner||null, booking:row.booking||null, kind:row.kind||null,
@@ -2909,8 +3046,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
   // stored PDFs get a short-lived link ahead of time, so the tap opens it straight away (a window opened after a wait is blocked on phones)
   var SIGNED={};
   function presign(d){ if(!SB||!SECURE||!d.storage_path||isImgDoc(d)) return; var c=SIGNED[d.storage_path]; if(c&&c.exp>Date.now()+60000) return;
-    fetch(SUPABASE_URL+'/storage/v1/object/sign/trip-docs/'+d.storage_path,{method:'POST',headers:sbHeaders(),body:JSON.stringify({expiresIn:1800})})
-      .then(function(r){ return r.ok?r.json():null; }).then(function(j){ if(j&&j.signedURL) SIGNED[d.storage_path]={url:SUPABASE_URL+'/storage/v1'+j.signedURL,exp:Date.now()+1700000}; }).catch(function(){}); }
+    // a file not moved yet still lives in trip-documents (older trips): sign it there instead
+    var sg=function(b){ return fetch(SUPABASE_URL+'/storage/v1/object/sign/'+b+'/'+d.storage_path,{method:'POST',headers:sbHeaders(),body:JSON.stringify({expiresIn:1800})}).then(function(r){ return r.ok?r.json():null; }); };
+    sg('trip-docs').then(function(j){ return (j&&j.signedURL)?j:sg('trip-documents'); })
+      .then(function(j){ if(j&&j.signedURL) SIGNED[d.storage_path]={url:SUPABASE_URL+'/storage/v1'+j.signedURL,exp:Date.now()+1700000}; }).catch(function(){}); }
   function openSigned(d){ var c=SIGNED[d.storage_path]; if(!c||c.exp<Date.now()) return false;
     if(/android/i.test(navigator.userAgent)){ var fn=String(d.name||'document'); if(!/\.pdf$/i.test(fn)) fn+='.pdf'; location.href=c.url+(c.url.indexOf('?')<0?'?':'&')+'download='+encodeURIComponent(fn); return true; }
     var w=window.open(c.url,'_blank'); if(!w) location.href=c.url; return true; }
@@ -2978,6 +3117,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
       if(img && typeof sbBlobUrl==='function') return sbBlobUrl(d.storage_path).then(function(u){ show(d, u, true); }).catch(function(){ if(typeof appOpen==='function') appOpen(id); });
       if(!img && openSigned(d)) return;
       if(typeof appOpen==='function') return appOpen(id);
+      if(typeof sbBlobUrl==='function') return sbBlobUrl(d.storage_path).then(function(u){ show(d, u, img); }).catch(function(){ alert(t('openFail')); });
     }
     show(d, d.dataUrl, img);
   };
@@ -3436,7 +3576,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
   var vp=document.querySelector('meta[name=viewport]'); if(vp) vp.content='width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover';
   function lang(){ return (typeof CURRENT_LANG!=='undefined'&&CURRENT_LANG==='en')?'en':'he'; }
   var css=document.createElement('style');
-  css.textContent='#pab-mytrips{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:880;width:46px;height:46px;border-radius:50%;'+
+  css.textContent='#pab-mytrips{position:fixed;left:calc(var(--pm-coll,0px) + 14px);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:880;width:46px;height:46px;border-radius:50%;'+
     'border:2px solid #fff;background:#17352A;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;padding:0}'+
     'html.pab-in-app body{padding-top:env(safe-area-inset-top,0px)!important}'+
     'body.pm-chatmode #pab-mytrips,#doc-viewer~#pab-mytrips{display:none}@media print{#pab-mytrips{display:none}}';
@@ -3485,7 +3625,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
     var txt=function(id){ var el=document.getElementById(id); return el?(el.textContent||'').trim():''; };
     var code=function(s){ var m=String(s||'').match(/\(([A-Z]{3})\)/g); return m?m.map(function(x){ return x.slice(1,4); }):[]; };
     var site=document.querySelector('meta[property="og:site_name"]'); site=site?site.content:'';
-    var out=code(d&&d.flOutRoute||txt('fl-out-route')), back=code(d&&d.flBackRoute||txt('fl-back-route'));
+    /* a trip with no flights (agent builder, noFlights): no route and no home airport. The page still holds the template's hidden
+       Japan route in #fl-out-route, so never fall back to it (2026-12-15) */
+    var nf=!!(d&&d.noFlights);
+    var out=nf?[]:code(d&&d.flOutRoute||txt('fl-out-route')), back=nf?[]:code(d&&d.flBackRoute||txt('fl-back-route'));
     var s={v:1,
       title:(d&&d.heroTitle)||txt('hero-title'), dates:(d&&d.heroDates)||txt('hero-dates'), cities:(d&&d.heroCities)||txt('hero-cities'),
       start:(d&&d.flOutISO)||'', end:(d&&(d.flBackLandingISO||d.flBackISO))||'',
@@ -3610,18 +3753,29 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
   /* ---- home tile ---- */
   var nav=document.querySelector('.home-nav'), ref=document.querySelector('[data-screen="attractions"]')||document.querySelector('[data-screen="tips"]');
   if(!nav||!ref) return;
+  /* the floating buttons stay on the trip, not on the window (Dana 15.12: on a wide screen the chat button sat in the window's corner,
+     far from the trip). The trip's column is measured: --pm-colr / --pm-coll = the space right / left of it, --pm-colc = its middle. */
+  (function(){
+    var col=function(){ var e=document.querySelector('.home-nav'); while(e&&e.parentElement&&e.parentElement!==document.body) e=e.parentElement; return e&&e.parentElement===document.body?e:null; };
+    var put=function(){ var c=col(), R=document.documentElement; if(!c) return; var r=c.getBoundingClientRect(), W=R.clientWidth;
+      if(r.width<120) return; var L=Math.max(0,Math.round(r.left)), Rt=Math.max(0,Math.round(W-r.right));
+      R.style.setProperty('--pm-coll',L+'px'); R.style.setProperty('--pm-colr',Rt+'px'); R.style.setProperty('--pm-colc',Math.round(L+(W-L-Rt)/2)+'px'); };
+    put(); window.addEventListener('resize',put); window.addEventListener('load',put); setTimeout(put,600);
+  })();
   var st=document.createElement('style');
   st.textContent=''+
     'body.pm-chatmode #home-illustration,body.pm-chatmode #a2hs-banner,body.pm-chatmode #app-footer,body.pm-chatmode #pab-brand,body.pm-chatmode [data-screen="chat"]>div:first-child,body.pm-chatmode [data-screen="chat"]>h2{display:none!important}'+
     'body.pm-chatmode div:has(>button[onclick="window.print()"]),body.pm-chatmode button[onclick="window.print()"]{display:none!important}'+
     /* the messages button in the header (Dana 14.12, header-messages-button.jpg, A1): a 46px circle, see-through until something is unread,
        then filled cream with the trip's dark colour; the count in the dark colour, never red. The language switch sits 10px beside it */
-    '#pm-fab{position:fixed;right:20px;top:calc(13px + env(safe-area-inset-top,0px));z-index:900;width:46px;height:46px;border:0;border-radius:50%;background:rgba(255,255,255,.2);box-shadow:0 0 0 1.5px rgba(255,255,255,.7);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:background .2s,color .2s,box-shadow .2s;-webkit-tap-highlight-color:transparent}'+
-    '#pm-fab.unread{background:#FFFDF8;box-shadow:0 2px 8px rgba(0,0,0,.25);color:var(--hm-d,var(--navy-800))}'+
-    '#pm-fab.solid:not(.unread){background:#FFFDF8;box-shadow:0 0 0 1.5px var(--hm-d,var(--navy-800)),0 2px 6px rgba(0,0,0,.12);color:var(--hm-d,var(--navy-800))}'+
-    '#pm-fab:focus-visible{outline:2px solid #fff;outline-offset:2px}#pm-fab.solid:focus-visible{outline-color:var(--hm-d,var(--navy-800))}'+
-    '#pm-fab svg{width:26px;height:26px}body.pm-ls #lang-switch{right:76px!important}'+
-    '#pm-fab .fb{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;box-sizing:border-box;border-radius:10px;background:var(--hm-d,var(--navy-800));color:#fff;font:700 11.5px/20px var(--font-ui);text-align:center;padding:0 5px;box-shadow:0 0 0 2px #FFFDF8}'+
+    /* 15.12 (pab-style "Icons"): a bare icon, never inside a circle. A 40px tap area, no border, fill or shadow, centred on the language pill's line */
+    '#pm-fab{position:absolute;right:calc(var(--pm-colr,0px) + 23px);top:calc(16px + env(safe-area-inset-top,0px));z-index:900;width:40px;height:40px;border:0;border-radius:0;background:none;box-shadow:none;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:color .2s;-webkit-tap-highlight-color:transparent}'+
+    '#pm-fab.solid{color:var(--hm-d,var(--navy-800))}'+
+    '#pm-fab:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:8px}#pm-fab.solid:focus-visible{outline-color:var(--hm-d,var(--navy-800))}'+
+    '#pm-fab svg{width:24px;height:24px}body.pm-ls #lang-switch{right:72px!important}'+
+    /* the count: cream with the trip's dark colour (well over 4.5:1), a dark ring so it reads on the photo too; inside the header */
+    '#pm-fab .fb{position:absolute;top:0;right:-2px;min-width:20px;height:20px;box-sizing:border-box;border-radius:10px;background:#FFFDF8;color:var(--hm-d,var(--navy-800));font:700 11.5px/20px var(--font-ui);text-align:center;padding:0 5px;box-shadow:0 0 0 1.5px var(--hm-d,var(--navy-800))}'+
+    '#pm-fab.solid .fb{background:var(--hm-d,var(--navy-800));color:#FFFDF8;box-shadow:0 0 0 1.5px #FFFDF8}'+
     '#pm-fab .fl{display:none}'+
     '.pm-card{background:var(--surface-card);border:1px solid var(--border-card);border-radius:14px;padding:13px 15px;margin-bottom:10px;text-align:start}'+
     '.pm-card.pin{border:1.5px solid var(--blue-600)}.pm-meta{display:flex;justify-content:space-between;gap:8px;font:var(--fw-bold) 12px/1.4 var(--font-ui);color:var(--ink-6)}'+
@@ -3641,7 +3795,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
     '.pm-b{max-width:80%;border-radius:18px;padding:8px 12px 6px;box-shadow:0 1px 2px rgba(14,30,60,.12)}.pm-b div{font:var(--fw-medium) var(--text-15,15px)/1.45 var(--font-ui);white-space:pre-wrap;overflow-wrap:anywhere}'+
     '.pm-b small{display:block;text-align:end;font:var(--fw-medium) 10.5px/1.3 var(--font-ui);margin-top:3px;opacity:.7}'+
     '.pm-b.them{align-self:flex-start;background:var(--surface-card);color:var(--ink-1);border-start-start-radius:6px}.pm-b.them div{color:var(--ink-1)}'+
-    '.pm-b.me{align-self:flex-end;background:var(--navy-800);border-start-end-radius:6px}.pm-b.me div,.pm-b.me small{color:#fff}'+
+    '.pm-b.me{align-self:flex-end;background:var(--navy-800);border-start-end-radius:6px}.pm-b.me div,.pm-b.me small{color:#fff}.pm-b.me small{opacity:1}'+
     '.pm-sys{align-self:center;text-align:center;font:var(--fw-medium) 13px/1.55 var(--font-ui);color:var(--ink-6);background:var(--surface-card);border-radius:14px;padding:12px 16px;margin:auto 6px;max-width:300px;box-shadow:0 1px 2px rgba(14,30,60,.08)}'+
     '.pm-cbar{display:flex;align-items:flex-end;gap:8px;padding:10px 12px 12px;background:var(--surface-card);border-top:1px solid var(--border-card)}.pm-cin{flex:1;min-height:44px;max-height:120px;resize:none;border-radius:22px;padding:10px 16px;background:#fff;border:1px solid color-mix(in srgb,var(--navy-800) 40%,transparent)}'+
     /* 2026-12-13 (Dana: the field looked disabled): white, a clear border in the trip's dark colour, 2px on focus, a dark placeholder */
@@ -3711,15 +3865,15 @@ window.PabHomeTop=function(o){
   function tx(he,en,es){ return o.tx(he,en,es); }
   function when(a){ var d=new Date(a); if(isNaN(d.getTime())) return ''; return d.getDate()+'.'+(d.getMonth()+1)+', '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }
   var LK='<svg class="lk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
-  function live(k){ var x=S[k]; return x&&x.n>0?x:null; }
-  function count(){ var a=live('all'), p=live('priv'); return (a?a.n:0)+(p?p.n:0); }
+  function live(k){ var x=S[k]; return x&&(x.n>0||x.pin)?x:null; }   /* pin: a pinned message (a meeting point) stays until the guide removes it */
+  function count(){ var a=live('all'), p=live('priv'); return (a?a.n||0:0)+(p?p.n||0:0); }
   var last='';
   function paint(){
     /* "ועוד הודעה לכולם": the label colour, except Japan's brighter red label: no red text in the bar (handoff), the dark colour instead */
     try{ var V=window.pabHomeColors(); if(V) wrap.style.setProperty('--hm-more', V.ink==='#B3202F'?V.d:V.ink); }catch(e){}
     var he=o.lang()==='he', a=live('all'), p=live('priv'), show=!(S.all&&S.all.show===false)&&!(S.priv&&S.priv.show===false);
     cur=p||a;
-    var key=JSON.stringify([show,a&&[a.n,a.msg],p&&[p.kind,p.n],o.lang()]); if(key===last) return; last=key;
+    var key=JSON.stringify([show,a&&[a.n,a.msg,!!a.pin],p&&[p.kind,p.n],o.lang()]); if(key===last) return; last=key;
     wrap.setAttribute('dir',he?'rtl':'ltr'); wrap.hidden=!show||!cur;
     if(!cur){ bar.innerHTML=''; bar.removeAttribute('aria-label'); return; }
     var meta, main, more='', label;
@@ -3735,13 +3889,13 @@ window.PabHomeTop=function(o){
     } else {
       var m=a.msg||{}, t=String(m.text||'').replace(/\s+/g,' ').trim(); if(t.length>100) t=t.slice(0,100).replace(/\s+\S*$/,'')+'…';
       var w=when(m.at); main=t;
-      meta=esc(tx('הודעה לכולם','Message to everyone','Mensaje para todos'))+(w?' · <span dir="ltr" style="white-space:nowrap">'+w+'</span>':'');
+      meta=esc(a.pin?tx('נעוץ · הודעה לכולם','Pinned · message to everyone','Fijado · mensaje para todos'):tx('הודעה לכולם','Message to everyone','Mensaje para todos'))+(w?' · <span dir="ltr" style="white-space:nowrap">'+w+'</span>':'');
       label=[tx('הודעה לכולם','Message to everyone','Mensaje para todos'),w,t].filter(Boolean).join(', ');
     }
     bar.innerHTML='<span class="dotw" aria-hidden="true"><span class="dot"></span></span>'+
       '<span class="nt"><span class="nm">'+meta+'</span><span class="nx" dir="auto">'+esc(main)+'</span>'+(more?'<span class="more">'+esc(more)+'</span>':'')+'</span>'+
       '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(he?'m15 6-6 6 6 6':'m9 6 6 6-6 6')+'"/></svg>';
-    bar.setAttribute('aria-label',(p&&p.kind==='waiting')?label:label+', '+tx('לא נקראה','Unread','Sin leer'));
+    bar.setAttribute('aria-label',(p&&p.kind==='waiting')||(!p&&a&&a.pin)?label:label+', '+tx('לא נקראה','Unread','Sin leer'));
   }
   var sig={};
   function set(k,v){ var g=JSON.stringify(v||null); S[k]=v||null; if(sig[k]===g){ paint(); return; } sig[k]=g; paint(); try{ document.dispatchEvent(new CustomEvent('pab:hometop')); }catch(e){} }
@@ -3770,7 +3924,7 @@ window.PabHomeTop=function(o){
       /* the 20px more above the title is room for the button row; a trip without the button keeps its header as it was */
       var hd=has&&lsw.parentElement; if(hd){ if(!hd.hasAttribute('data-pm-pad')) hd.setAttribute('data-pm-pad', String(parseFloat(getComputedStyle(hd).paddingTop)||0)); var p0=+hd.getAttribute('data-pm-pad'); hd.style.paddingTop=(shown?p0+20:p0)+'px'; }
       var ref=has?lsw:document.querySelector('.dest-stamp'); if(!ref||!ref.offsetParent) return;
-      var r=ref.getBoundingClientRect(), mid=r.top+(window.scrollY||0)+r.height/2; if(mid>23) tile2.style.top=Math.round(mid-23)+'px';
+      var r=ref.getBoundingClientRect(), mid=r.top+(window.scrollY||0)+r.height/2; if(mid>20) tile2.style.top=Math.round(mid-20)+'px';
     }catch(e){} }
   window.addEventListener('scroll',fabLook,{passive:true}); window.addEventListener('resize',function(){ fabPlace(tile2.style.display!=='none'||document.body.classList.contains('pm-ls')); fabLook(); }); setTimeout(fabLook,0);
 
@@ -4070,7 +4224,8 @@ window.PabPushRow=function(o){
 @media print{#a2hs-banner,#a2hs-sheet{display:none !important}}
 </style><div id="a2hs-banner" data-noprint hidden><span class="a2hs-badge"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 8v6M9 11h6"/><path d="M11 18.5h2"/></svg></span><div class="a2hs-txt"><div class="a2hs-t">הוסיפו למסך הבית</div><div class="a2hs-s">ונפתח בלחיצה אחת.</div></div><button type="button" class="a2hs-how" onclick="a2hsOpen()">איך?</button></div><div id="a2hs-sheet" role="dialog" aria-modal="true" aria-labelledby="a2hs-title"><div class="a2hs-bg" onclick="a2hsClose()"></div><div class="a2hs-panel"><div class="a2hs-grab"></div><h3 id="a2hs-title">הוספה למסך הבית</h3><p class="a2hs-sub">פעם אחת, ואחר כך האפליקציה תמיד בהישג יד.</p><div class="a2hs-tabs" role="tablist"><button type="button" role="tab" data-os="ios" onclick="a2hsTab('ios')">אייפון</button><button type="button" role="tab" data-os="android" onclick="a2hsTab('android')">אנדרואיד</button></div><div data-os-panel="ios"><ol class="a2hs-steps"><li><span class="a2hs-n">1</span><span>פותחים את הקישור ב-<b>Safari</b>.</span></li><li><span class="a2hs-n">2</span><span>לוחצים על כפתור השיתוף <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l4-4 4 4"/><path d="M12 3v12"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></span> בתחתית המסך. בגרסאות חדשות הוא מאחורי שלוש הנקודות <b>•••</b>.</span></li><li><span class="a2hs-n">3</span><span>גוללים למטה ובוחרים <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span> <b>הוספה למסך הבית</b>. לא רואים? לוחצים קודם על <b>עוד</b>.</span></li><li><span class="a2hs-n">4</span><span>לוחצים <b>הוסף</b>. זהו!</span></li></ol></div><div data-os-panel="android" hidden><ol class="a2hs-steps"><li><span class="a2hs-n">1</span><span>פותחים את הקישור ב-<b>Chrome</b>. נפתח בתוך וואטסאפ? לוחצים <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></span> ואז <b style="white-space:nowrap">פתיחה ב-Chrome</b>.</span></li><li><span class="a2hs-n">2</span><span>לוחצים על שלוש הנקודות <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></span> למעלה.</span></li><li><span class="a2hs-n">3</span><span>בוחרים <b>הוספה למסך הבית</b> או <b style="white-space:nowrap">התקנת אפליקציה</b>.</span></li><li><span class="a2hs-n">4</span><span>מאשרים. זהו!</span></li></ol></div><button type="button" class="a2hs-done" onclick="a2hsClose()">הבנתי</button></div></div><script>
 (function(){
-  var standalone = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  var standalone = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)
+    || /PackAndBoardApp\//.test(navigator.userAgent||''); /* inside the P&B phone app (add_app_shell.py marker): no card (Dana 16.12) */
   var b=document.getElementById('a2hs-banner'), pr=document.querySelector('button[onclick="window.print()"]');
   var spot = document.getElementById('app-footer') || (pr && pr.closest('div[data-noprint]'));
   if(spot && spot.parentNode){ spot.parentNode.insertBefore(b, spot); }
@@ -4180,7 +4335,7 @@ window.PabPushRow=function(o){
       var b=card.querySelector('#pab-save-btn'); if(b) b.addEventListener('click',save);
     }
     function when(t){ var d=new Date(+t); return d.getDate()+'.'+(d.getMonth()+1)+' '+tx('בשעה','at')+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }
-    var HINT=function(){ return '<div style="margin-top:10px;border-top:1px solid var(--border-hair);padding-top:10px;font:var(--fw-medium) 12.5px/1.5 var(--font-ui);color:var(--ink-6)">'+tx('באייפון: שיתוף, ואז "הוספה למסך הבית", כדי שהעותק לא יימחק.','On iPhone: Share, then "Add to Home Screen", so the saved copy is not deleted.')+'</div>'; };
+    var HINT=function(){ if(/PackAndBoardApp\//.test(navigator.userAgent||'')||navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)) return ''; /* app or home screen: hint not needed (Dana 16.12) */ return '<div style="margin-top:10px;border-top:1px solid var(--border-hair);padding-top:10px;font:var(--fw-medium) 12.5px/1.5 var(--font-ui);color:var(--ink-6)">'+tx('באייפון: שיתוף, ואז "הוספה למסך הבית", כדי שהעותק לא יימחק.','On iPhone: Share, then "Add to Home Screen", so the saved copy is not deleted.')+'</div>'; };
     function idle(){
       var s=null; try{ s=JSON.parse(localStorage.getItem(KEY)); }catch(e){}
       if(s && s.t && !s.failed){
@@ -4222,9 +4377,9 @@ window.PabPushRow=function(o){
         var d=docs[i], ok=false, big=false;
         view('dl',tx('שומרים את המדריך…','Saving the guide…'),tx('מסמכים: ','Documents: ')+i+tx(' מתוך ',' of ')+docs.length+tx('. אל תסגרו את הדף.','. Please keep this page open.'),'',bar(i,docs.length));
         try{
-          var urls=[SUPABASE_URL+'/storage/v1/object/authenticated/trip-docs/'+d.storage_path, SUPABASE_URL+'/storage/v1/object/public/trip-documents/'+d.storage_path];
+          var urls=[SUPABASE_URL+'/storage/v1/object/authenticated/trip-docs/'+d.storage_path, SUPABASE_URL+'/storage/v1/object/authenticated/trip-documents/'+d.storage_path, SUPABASE_URL+'/storage/v1/object/public/trip-documents/'+d.storage_path];
           for(var u=0;u<urls.length && !ok;u++){
-            var rr=await fetch(urls[u],{headers:u===0?sbHeaders():{}}).catch(function(){ return null; });
+            var rr=await fetch(urls[u],{headers:u<2?sbHeaders():{}}).catch(function(){ return null; });
             if(rr && rr.ok){ await rr.blob(); await sleep(150); ok=!!(await caches.match(urls[u])); if(!ok) big=true; }
           }
         }catch(e){}

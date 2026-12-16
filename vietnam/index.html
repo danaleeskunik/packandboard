@@ -474,7 +474,7 @@ window.PAB_DEMO_NOW=function(out){ var n=new Date(); if(!out||isNaN(out.getTime(
           <div id="fl-back-landing" data-i18n="japanFlBackLanding" style="margin-top:6px;font:var(--fw-medium) var(--text-13)/1.4 var(--font-ui);color:var(--ink-7)"></div>
         </div>
       </div>
-      <div id="hero-booking-ref"></div></div>
+      <div id="hero-booking-ref"></div>
       </div>
       </div>
     </div>
@@ -1601,7 +1601,7 @@ function recalc(){
   var legs=[]; if(FX_CURRENCY.code!=='USD') legs.push(fxOk(1/rateUSD)?'$1.00 ≈ '+sym+fxR(1/rateUSD):fxNA()); if(FX_CURRENCY.code!=='ILS') legs.push(fxOk(1/rateILS)?'₪1.00 ≈ '+sym+fxR(1/rateILS):fxNA());
   document.getElementById('fx-summary').textContent=legs.join(' · ');
   var y=parseFloat(document.getElementById('fx-yen').value);
-  if(isNaN(y)){document.getElementById('fx-usd').textContent='—';document.getElementById('fx-ils').textContent='—';document.getElementById('fx-example').textContent='';return;}
+  if(isNaN(y)||y<0||y>1e7){document.getElementById('fx-usd').textContent='—';document.getElementById('fx-ils').textContent='—';document.getElementById('fx-example').textContent='';return;}
   document.getElementById('fx-usd').textContent=fmtUsd(y*rateUSD);
   document.getElementById('fx-ils').textContent=fmtIls(y*rateILS);
   document.getElementById('fx-example').textContent=UI_STRINGS.converterExampleLabel[CURRENT_LANG]+sym+y.toLocaleString('en-US')+(FX_CURRENCY.code!=='USD'?' ≈ '+fmtUsd(y*rateUSD):'')+(FX_CURRENCY.code!=='ILS'?' ≈ '+fmtIls(y*rateILS):'');
@@ -2278,7 +2278,7 @@ function renderCustomBookings(){
       (b.dates ? '<p style="margin:0;font:var(--type-body);color:var(--ink-4)">'+escapeHtml(b.dates)+'</p>' : '') +
       (b.address ? '<p style="margin:4px 0 0;font:var(--type-body);color:var(--ink-4)"><span dir="ltr">'+escapeHtml(b.address)+'</span></p>' : '') +
       (b.ref ? '<div style="display:inline-block;margin-top:8px;background:var(--surface-muted);color:var(--ink-6);border-radius:var(--radius-pill);padding:4px 10px;font:var(--fw-bold) var(--text-12)/1.2 var(--font-ui)">'+escapeHtml(b.ref)+'</div>' : '') +
-      (b.address ? '<a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(b.name+' '+b.address)+'" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;margin-top:12px;min-height:36px;padding:8px 14px;background:var(--blue-100);color:var(--blue-600);border-radius:var(--radius-pill);font:var(--fw-bold) var(--text-13)/1 var(--font-ui);text-decoration:none">'+escapeHtml(trUI('mapsOpenButton'))+'</a>' : '');
+      (b.name ? '<a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(b.name+(b.address?' '+b.address:''))+'" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;margin-top:12px;min-height:36px;padding:8px 14px;background:var(--blue-100);color:var(--blue-600);border-radius:var(--radius-pill);font:var(--fw-bold) var(--text-13)/1 var(--font-ui);text-decoration:none">'+escapeHtml(trUI('mapsOpenButton'))+'</a>' : '');
     if(addBtn) grid.insertBefore(card, addBtn); else grid.appendChild(card);
   });
 }
@@ -2649,8 +2649,73 @@ a[style*="text-decoration-color:var(--blue-300)"].pab-nw{white-space:nowrap}
         tpl.parentNode.appendChild(z); }
     }
   }
-  decorate();
-  var dq=0; new MutationObserver(function(){ if(dq) return; dq=requestAnimationFrame(function(){ dq=0; decorate(); }); }).observe(document.body,{childList:true,subtree:true});
+  /* 1c. every trip, like the API trips (Dana 2026-12-16): chips show the name only (" | category" dropped); the small map of a day is centred on the day's
+         first place; under it ONE line: the city + "פתיחה במפה", which opens Google Maps directions through the day's places in order (a route to look at,
+         not navigation). The chip keeps its split: the name opens the place, the arrow navigates (trip-app-rules "צ'יפ של מקום"). A caption that already
+         has a directions link (API trips, build_api_shell.py) is left alone. */
+  function dayRoutes(){
+    [].forEach.call(document.querySelectorAll('[data-daycard] .pab-chip>a[data-pab-nav]'),function(a){
+      var t=a.textContent||''; if(/\s[|｜]\s/.test(t)) a.textContent=t.split(/\s*[|｜]\s*/)[0].trim(); });
+    [].forEach.call(document.querySelectorAll('[data-daycard] .day-map-box'),function(box){
+      if(box.getAttribute('data-pab-route')) return;
+      var cap=box.querySelector('.day-map-caption'), ca=cap&&cap.querySelector('a'), fr=box.querySelector('iframe');
+      if(!cap||!ca||/\/maps\/dir\//.test(ca.getAttribute('href')||'')){ box.setAttribute('data-pab-route','skip'); return; }
+      var card=box.closest('[data-daycard]'), sp=cap.querySelector('span'), city=((sp&&sp.textContent)||'').trim();
+      var parts=city.split(/\s*,\s*/), ctx=parts.length>2?parts.slice(-2).join(', '):city;
+      var qs=[].map.call(card.querySelectorAll('.pab-chip>a[data-pab-nav]'),function(a){
+        var m=/[?&]query=([^&#]+)/.exec(a.getAttribute('href')||''); var q=''; try{ q=m?decodeURIComponent(m[1].replace(/\+/g,' ')).trim():''; }catch(_){}
+        if(q&&ctx&&q.indexOf(',')<0&&q.toLowerCase().indexOf(parts[parts.length>2?parts.length-2:0].toLowerCase())<0) q+=', '+ctx;
+        return q; }).filter(Boolean);
+      var E=encodeURIComponent, url;
+      if(qs.length>1){ url='https://www.google.com/maps/dir/?api=1&origin='+E(qs[0])+'&destination='+E(qs[qs.length-1]);
+        if(qs.length>2) url+='&waypoints='+qs.slice(1,-1).slice(0,8).map(E).join('%7C'); }
+      else url='https://www.google.com/maps/search/?api=1&query='+E(qs[0]||city);
+      if(qs.length&&fr) fr.setAttribute('src','https://maps.google.com/maps?q='+E(qs[0])+'&z=14&output=embed');
+      var L=(typeof CURRENT_LANG!=='undefined'&&CURRENT_LANG)||document.documentElement.lang||'he';
+      var lbl=L==='en'?'Open in Maps':L==='es'?'Abrir en el mapa':'פתיחה במפה';
+      var esc=function(x){ return String(x).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+      box.setAttribute('data-pab-route','1');
+      cap.style.flexWrap='nowrap';
+      cap.innerHTML='<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0"><bdi>'+esc(city)+'</bdi></span><a href="'+esc(url)+'" target="_blank" rel="noopener" style="flex-shrink:0;font:var(--fw-bold) var(--text-14)/1.3 var(--font-ui);color:var(--blue-600);text-decoration:underline;text-underline-offset:3px">'+esc(lbl)+'</a>';
+    });
+    /* a hotel card in the bookings screen without a map link gets one (name + the trip's city), like the API trips. A card titled only "מלון" has no name to look up and is left as it is. */
+    var dc=null; try{ dc=(typeof CURRENT_DESTINATION!=='undefined'&&CURRENT_DESTINATION!=='japan'&&DAY_CITIES[CURRENT_DESTINATION])||JAPAN_DAY_CITIES; }catch(_){}
+    var c0=''; if(dc){ for(var k in dc){ if(dc[k]){ c0=String(dc[k]); break; } } } var cp=c0.split(/\s*,\s*/); c0=cp.length>2?cp.slice(-2).join(', '):c0;
+    [].forEach.call(document.querySelectorAll('[data-screen="bookings"] h3'),function(h){
+      var card=h.parentNode, t=(h.textContent||'').trim();
+      if(!card||card.getAttribute('data-pab-hotel')||card.closest('[data-daycard]')) return; card.setAttribute('data-pab-hotel','1');
+      if(/משדה|שדה התעופה|העברה|הסעה|transfer|airport|traslado/i.test(t)||!/(^|\s)(מלון|לינה)|hotel|hostel|h[oô]tel|alojamiento|apartment|ryokan|guesthouse/i.test(t+' '+((card.querySelector('div[style*="display:inline-block"]')||{}).textContent||''))) return;
+      if(card.querySelector('a[href*="google.com/maps"],a[href*="maps.google"]')) return;
+      if(/^(מלון|מלונות|לינה|hotels?|alojamiento|lodging|accommodation)$/i.test(t)) return;
+      var q=t.replace(/\s*\(.*?\)\s*/g,' ').trim(); if(c0&&q.toLowerCase().indexOf(cp[cp.length>2?cp.length-2:0].toLowerCase())<0) q+=', '+c0;
+      var L=(typeof CURRENT_LANG!=='undefined'&&CURRENT_LANG)||'he', a=document.createElement('a');
+      a.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q); a.target='_blank'; a.rel='noopener';
+      a.textContent=L==='en'?'Open in Maps':L==='es'?'Abrir en el mapa':'פתיחה במפה';
+      a.style.cssText='display:inline-block;margin-top:10px;font:var(--fw-bold) var(--text-14)/1.3 var(--font-ui);color:var(--blue-600);text-decoration:underline;text-underline-offset:3px';
+      card.appendChild(a);
+    });
+  }
+  /* 1c+ (Dana 2026-12-16): a day that has the new link under its map keeps only that link; the older "מסלול היום ב-Google Maps" button
+         (add_route_maps.py, .pab-route) is hidden in that card. Hidden by CSS, not removed, so add_route_maps' own observer does not re-add it. */
+  function routeOnce(){
+    [].forEach.call(document.querySelectorAll('[data-daycard]'),function(card){
+      if(card.hasAttribute('data-pab-maproute')) return;
+      var ca=card.querySelector('.day-map-box .day-map-caption a');
+      if(ca&&/google\.com\/maps|maps\.google/.test(ca.getAttribute('href')||'')) card.setAttribute('data-pab-maproute','1');
+    });
+  }
+  /* 1c++ (qa 16.12): a map link already in a bookings card (the old pill "פתיחה במפות") looks and reads like every other map link: underlined "פתיחה במפה" */
+  function hotelLinks(){
+    [].forEach.call(document.querySelectorAll('[data-screen="bookings"] a[href*="google.com/maps"]:not([data-pab-ml]),[data-screen="bookings"] a[href*="maps.google"]:not([data-pab-ml])'),function(a){
+      a.setAttribute('data-pab-ml','1'); var t=(a.textContent||'').trim();
+      if(!/^(פתיחה במפות?|Open in (Google )?Maps|Abrir en (el mapa|Google Maps))$/i.test(t)) return;
+      var L=(typeof CURRENT_LANG!=='undefined'&&CURRENT_LANG)||'he'; a.textContent=L==='en'?'Open in Maps':L==='es'?'Abrir en el mapa':'פתיחה במפה';
+      a.style.cssText='display:inline-flex;align-items:center;margin-top:10px;min-height:44px;font:var(--fw-bold) var(--text-14)/1.3 var(--font-ui);color:var(--blue-600);text-decoration:underline;text-underline-offset:3px;background:none;padding:0;border-radius:0';
+    });
+  }
+  var rst=document.createElement('style'); rst.textContent='[data-pab-maproute] .pab-route{display:none!important}'; document.head.appendChild(rst);
+  decorate(); dayRoutes(); routeOnce(); hotelLinks();
+  var dq=0; new MutationObserver(function(){ if(dq) return; dq=requestAnimationFrame(function(){ dq=0; decorate(); dayRoutes(); routeOnce(); hotelLinks(); }); }).observe(document.body,{childList:true,subtree:true});
 
   /* 1b. the small map of each day is an embedded Google map: tapping inside it opened a broken Google page (404 "/maps/undefined&q=...").
          The embed stays as a picture; a tap on it opens the real Google Maps (the same link as the "open in maps" button). */
@@ -2874,6 +2939,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 })();
 </script>
 <!-- /pab-a11y -->
+
 
 <!-- pab-teaser -->
 <script>
@@ -4186,7 +4252,8 @@ window.PabPushRow=function(o){
 @media print{#a2hs-banner,#a2hs-sheet{display:none !important}}
 </style><div id="a2hs-banner" data-noprint hidden><span class="a2hs-badge"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 8v6M9 11h6"/><path d="M11 18.5h2"/></svg></span><div class="a2hs-txt"><div class="a2hs-t">הוסיפו למסך הבית</div><div class="a2hs-s">ונפתח בלחיצה אחת.</div></div><button type="button" class="a2hs-how" onclick="a2hsOpen()">איך?</button></div><div id="a2hs-sheet" role="dialog" aria-modal="true" aria-labelledby="a2hs-title"><div class="a2hs-bg" onclick="a2hsClose()"></div><div class="a2hs-panel"><div class="a2hs-grab"></div><h3 id="a2hs-title">הוספה למסך הבית</h3><p class="a2hs-sub">פעם אחת, ואחר כך האפליקציה תמיד בהישג יד.</p><div class="a2hs-tabs" role="tablist"><button type="button" role="tab" data-os="ios" onclick="a2hsTab('ios')">אייפון</button><button type="button" role="tab" data-os="android" onclick="a2hsTab('android')">אנדרואיד</button></div><div data-os-panel="ios"><ol class="a2hs-steps"><li><span class="a2hs-n">1</span><span>פותחים את הקישור ב-<b>Safari</b>.</span></li><li><span class="a2hs-n">2</span><span>לוחצים על כפתור השיתוף <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l4-4 4 4"/><path d="M12 3v12"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></span> בתחתית המסך. בגרסאות חדשות הוא מאחורי שלוש הנקודות <b>•••</b>.</span></li><li><span class="a2hs-n">3</span><span>גוללים למטה ובוחרים <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span> <b>הוספה למסך הבית</b>. לא רואים? לוחצים קודם על <b>עוד</b>.</span></li><li><span class="a2hs-n">4</span><span>לוחצים <b>הוסף</b>. זהו!</span></li></ol></div><div data-os-panel="android" hidden><ol class="a2hs-steps"><li><span class="a2hs-n">1</span><span>פותחים את הקישור ב-<b>Chrome</b>. נפתח בתוך וואטסאפ? לוחצים <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></span> ואז <b style="white-space:nowrap">פתיחה ב-Chrome</b>.</span></li><li><span class="a2hs-n">2</span><span>לוחצים על שלוש הנקודות <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></span> למעלה.</span></li><li><span class="a2hs-n">3</span><span>בוחרים <b>הוספה למסך הבית</b> או <b style="white-space:nowrap">התקנת אפליקציה</b>.</span></li><li><span class="a2hs-n">4</span><span>מאשרים. זהו!</span></li></ol></div><button type="button" class="a2hs-done" onclick="a2hsClose()">הבנתי</button></div></div><script>
 (function(){
-  var standalone = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  var standalone = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)
+    || /PackAndBoardApp\//.test(navigator.userAgent||''); /* inside the P&B phone app (add_app_shell.py marker): no card (Dana 16.12) */
   var b=document.getElementById('a2hs-banner'), pr=document.querySelector('button[onclick="window.print()"]');
   var spot = document.getElementById('app-footer') || (pr && pr.closest('div[data-noprint]'));
   if(spot && spot.parentNode){ spot.parentNode.insertBefore(b, spot); }
@@ -4296,7 +4363,7 @@ window.PabPushRow=function(o){
       var b=card.querySelector('#pab-save-btn'); if(b) b.addEventListener('click',save);
     }
     function when(t){ var d=new Date(+t); return d.getDate()+'.'+(d.getMonth()+1)+' '+tx('בשעה','at')+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }
-    var HINT=function(){ return '<div style="margin-top:10px;border-top:1px solid var(--border-hair);padding-top:10px;font:var(--fw-medium) 12.5px/1.5 var(--font-ui);color:var(--ink-6)">'+tx('באייפון: שיתוף, ואז "הוספה למסך הבית", כדי שהעותק לא יימחק.','On iPhone: Share, then "Add to Home Screen", so the saved copy is not deleted.')+'</div>'; };
+    var HINT=function(){ if(/PackAndBoardApp\//.test(navigator.userAgent||'')||navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)) return ''; /* app or home screen: hint not needed (Dana 16.12) */ return '<div style="margin-top:10px;border-top:1px solid var(--border-hair);padding-top:10px;font:var(--fw-medium) 12.5px/1.5 var(--font-ui);color:var(--ink-6)">'+tx('באייפון: שיתוף, ואז "הוספה למסך הבית", כדי שהעותק לא יימחק.','On iPhone: Share, then "Add to Home Screen", so the saved copy is not deleted.')+'</div>'; };
     function idle(){
       var s=null; try{ s=JSON.parse(localStorage.getItem(KEY)); }catch(e){}
       if(s && s.t && !s.failed){
