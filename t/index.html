@@ -2648,7 +2648,7 @@ function renderCustomBookings(){
       (b.dates ? '<p style="margin:0;font:var(--type-body);color:var(--ink-4)">'+escapeHtml(b.dates)+'</p>' : '') +
       (b.address ? '<p style="margin:4px 0 0;font:var(--type-body);color:var(--ink-4)"><span dir="ltr">'+escapeHtml(b.address)+'</span></p>' : '') +
       (b.ref ? '<div style="display:inline-block;margin-top:8px;background:var(--surface-muted);color:var(--ink-6);border-radius:var(--radius-pill);padding:4px 10px;font:var(--fw-bold) var(--text-12)/1.2 var(--font-ui)">'+escapeHtml(b.ref)+'</div>' : '') +
-      (b.address ? '<a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(b.name+' '+b.address)+'" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;margin-top:12px;min-height:36px;padding:8px 14px;background:var(--blue-100);color:var(--blue-600);border-radius:var(--radius-pill);font:var(--fw-bold) var(--text-13)/1 var(--font-ui);text-decoration:none">'+escapeHtml(trUI('mapsOpenButton'))+'</a>' : '');
+      (b.name ? '<a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(b.name+(b.address?' '+b.address:''))+'" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;margin-top:12px;min-height:36px;padding:8px 14px;background:var(--blue-100);color:var(--blue-600);border-radius:var(--radius-pill);font:var(--fw-bold) var(--text-13)/1 var(--font-ui);text-decoration:none">'+escapeHtml(trUI('mapsOpenButton'))+'</a>' : '');
     if(addBtn) grid.insertBefore(card, addBtn); else grid.appendChild(card);
   });
 }
@@ -3019,8 +3019,64 @@ a[style*="text-decoration-color:var(--blue-300)"].pab-nw{white-space:nowrap}
         tpl.parentNode.appendChild(z); }
     }
   }
-  decorate();
-  var dq=0; new MutationObserver(function(){ if(dq) return; dq=requestAnimationFrame(function(){ dq=0; decorate(); }); }).observe(document.body,{childList:true,subtree:true});
+  /* 1c. every trip, like the API trips (Dana 2026-12-16): chips show the name only (" | category" dropped); the small map of a day is centred on the day's
+         first place; under it ONE line: the city + "פתיחה במפה", which opens Google Maps directions through the day's places in order (a route to look at,
+         not navigation). The chip keeps its split: the name opens the place, the arrow navigates (trip-app-rules "צ'יפ של מקום"). A caption that already
+         has a directions link (API trips, build_api_shell.py) is left alone. */
+  function dayRoutes(){
+    [].forEach.call(document.querySelectorAll('[data-daycard] .pab-chip>a[data-pab-nav]'),function(a){
+      var t=a.textContent||''; if(/\s[|｜]\s/.test(t)) a.textContent=t.split(/\s*[|｜]\s*/)[0].trim(); });
+    [].forEach.call(document.querySelectorAll('[data-daycard] .day-map-box'),function(box){
+      if(box.getAttribute('data-pab-route')) return;
+      var cap=box.querySelector('.day-map-caption'), ca=cap&&cap.querySelector('a'), fr=box.querySelector('iframe');
+      if(!cap||!ca||/\/maps\/dir\//.test(ca.getAttribute('href')||'')){ box.setAttribute('data-pab-route','skip'); return; }
+      var card=box.closest('[data-daycard]'), sp=cap.querySelector('span'), city=((sp&&sp.textContent)||'').trim();
+      var parts=city.split(/\s*,\s*/), ctx=parts.length>2?parts.slice(-2).join(', '):city;
+      var qs=[].map.call(card.querySelectorAll('.pab-chip>a[data-pab-nav]'),function(a){
+        var m=/[?&]query=([^&#]+)/.exec(a.getAttribute('href')||''); var q=''; try{ q=m?decodeURIComponent(m[1].replace(/\+/g,' ')).trim():''; }catch(_){}
+        if(q&&ctx&&q.indexOf(',')<0&&q.toLowerCase().indexOf(parts[parts.length>2?parts.length-2:0].toLowerCase())<0) q+=', '+ctx;
+        return q; }).filter(Boolean);
+      var E=encodeURIComponent, url;
+      if(qs.length>1){ url='https://www.google.com/maps/dir/?api=1&origin='+E(qs[0])+'&destination='+E(qs[qs.length-1]);
+        if(qs.length>2) url+='&waypoints='+qs.slice(1,-1).slice(0,8).map(E).join('%7C'); }
+      else url='https://www.google.com/maps/search/?api=1&query='+E(qs[0]||city);
+      if(qs.length&&fr) fr.setAttribute('src','https://maps.google.com/maps?q='+E(qs[0])+'&z=14&output=embed');
+      var L=(typeof CURRENT_LANG!=='undefined'&&CURRENT_LANG)||document.documentElement.lang||'he';
+      var lbl=L==='en'?'Open in Maps':L==='es'?'Abrir en el mapa':'פתיחה במפה';
+      var esc=function(x){ return String(x).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+      box.setAttribute('data-pab-route','1');
+      cap.style.flexWrap='nowrap';
+      cap.innerHTML='<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0"><bdi>'+esc(city)+'</bdi></span><a href="'+esc(url)+'" target="_blank" rel="noopener" style="flex-shrink:0;font:var(--fw-bold) var(--text-14)/1.3 var(--font-ui);color:var(--blue-600);text-decoration:underline;text-underline-offset:3px">'+esc(lbl)+'</a>';
+    });
+    /* a hotel card in the bookings screen without a map link gets one (name + the trip's city), like the API trips. A card titled only "מלון" has no name to look up and is left as it is. */
+    var dc=null; try{ dc=(typeof CURRENT_DESTINATION!=='undefined'&&CURRENT_DESTINATION!=='japan'&&DAY_CITIES[CURRENT_DESTINATION])||JAPAN_DAY_CITIES; }catch(_){}
+    var c0=''; if(dc){ for(var k in dc){ if(dc[k]){ c0=String(dc[k]); break; } } } var cp=c0.split(/\s*,\s*/); c0=cp.length>2?cp.slice(-2).join(', '):c0;
+    [].forEach.call(document.querySelectorAll('[data-screen="bookings"] h3'),function(h){
+      var card=h.parentNode, t=(h.textContent||'').trim();
+      if(!card||card.getAttribute('data-pab-hotel')||card.closest('[data-daycard]')) return; card.setAttribute('data-pab-hotel','1');
+      if(/משדה|שדה התעופה|העברה|הסעה|transfer|airport|traslado/i.test(t)||!/(^|\s)(מלון|לינה)|hotel|hostel|h[oô]tel|alojamiento|apartment|ryokan|guesthouse/i.test(t+' '+((card.querySelector('div[style*="display:inline-block"]')||{}).textContent||''))) return;
+      if(card.querySelector('a[href*="google.com/maps"],a[href*="maps.google"]')) return;
+      if(/^(מלון|מלונות|לינה|hotels?|alojamiento|lodging|accommodation)$/i.test(t)) return;
+      var q=t.replace(/\s*\(.*?\)\s*/g,' ').trim(); if(c0&&q.toLowerCase().indexOf(cp[cp.length>2?cp.length-2:0].toLowerCase())<0) q+=', '+c0;
+      var L=(typeof CURRENT_LANG!=='undefined'&&CURRENT_LANG)||'he', a=document.createElement('a');
+      a.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q); a.target='_blank'; a.rel='noopener';
+      a.textContent=L==='en'?'Open in Maps':L==='es'?'Abrir en el mapa':'פתיחה במפה';
+      a.style.cssText='display:inline-block;margin-top:10px;font:var(--fw-bold) var(--text-14)/1.3 var(--font-ui);color:var(--blue-600);text-decoration:underline;text-underline-offset:3px';
+      card.appendChild(a);
+    });
+  }
+  /* 1c+ (Dana 2026-12-16): a day that has the new link under its map keeps only that link; the older "מסלול היום ב-Google Maps" button
+         (add_route_maps.py, .pab-route) is hidden in that card. Hidden by CSS, not removed, so add_route_maps' own observer does not re-add it. */
+  function routeOnce(){
+    [].forEach.call(document.querySelectorAll('[data-daycard]'),function(card){
+      if(card.hasAttribute('data-pab-maproute')) return;
+      var ca=card.querySelector('.day-map-box .day-map-caption a');
+      if(ca&&/google\.com\/maps|maps\.google/.test(ca.getAttribute('href')||'')) card.setAttribute('data-pab-maproute','1');
+    });
+  }
+  var rst=document.createElement('style'); rst.textContent='[data-pab-maproute] .pab-route{display:none!important}'; document.head.appendChild(rst);
+  decorate(); dayRoutes(); routeOnce();
+  var dq=0; new MutationObserver(function(){ if(dq) return; dq=requestAnimationFrame(function(){ dq=0; decorate(); dayRoutes(); routeOnce(); }); }).observe(document.body,{childList:true,subtree:true});
 
   /* 1b. the small map of each day is an embedded Google map: tapping inside it opened a broken Google page (404 "/maps/undefined&q=...").
          The embed stays as a picture; a tap on it opens the real Google Maps (the same link as the "open in maps" button). */
@@ -5007,7 +5063,7 @@ body.pab-inner header{padding:18px 24px 16px!important}
 body.pab-inner .app-screen>div:first-child{margin-top:16px}
 body.pab-inner header [data-i18n="eyebrow"],body.pab-inner #hero-dates,body.pab-inner #hero-cities,body.pab-inner #hero-watermark{display:none!important}
 body.pab-inner #hero-title{font-size:22px!important;margin:46px 0 0!important}
-body.pab-inner .app-screen .screen-illustration{display:none!important}
+body.pab-inner .app-screen:not([data-screen="days"]) .screen-illustration{display:none!important}
 html.pab-he body *{letter-spacing:normal!important}
 .app-screen h2{text-align:start!important}
 .app-screen h2[data-i18n^="title"],.app-screen h2#translate-title{margin:8px 0 14px!important;padding-bottom:0!important;border-bottom:0!important}
