@@ -766,7 +766,7 @@
     <div id="home-flight-card">
       <div id="fl-full">
       <div id="cd-label-wrap"><span id="cd-label">ספירה לאחור להמראה</span></div>
-      <div dir="rtl" data-dir-flip class="hfc-cd">
+      <div dir="ltr" class="hfc-cd">
         <div><div class="hfc-num"><span id="cd-days">--</span></div><div data-i18n="cdDays" class="hfc-unit">ימים</div></div>
         <div><div class="hfc-num"><span id="cd-hrs">--</span></div><div data-i18n="cdHours" class="hfc-unit">שעות</div></div>
         <div><div class="hfc-num"><span id="cd-min">--</span></div><div data-i18n="cdMin" class="hfc-unit">דק׳</div></div>
@@ -5014,10 +5014,10 @@ html.pab-he body *{letter-spacing:normal!important}
       if(f==='showScreen'&&name==='packing') packFix(); return r; }; });
 
   /* 4. countdown: days first in the reading direction */
-  function cdDir(){ var c=$('.hfc-cd'); if(c) c.setAttribute('dir',he()?'rtl':'ltr'); }
+  function cdDir(){ var c=$('.hfc-cd'); if(c){ c.setAttribute('dir','ltr'); c.removeAttribute('data-dir-flip'); } }
   cdDir();
-  /* 4 + 12. day chips: right to left in Hebrew; a tap scrolls to that day */
-  function pillDir(){ var p=$('[data-pill]'); if(p&&p.parentNode) p.parentNode.setAttribute('dir',he()?'rtl':'ltr'); }
+  /* 4 + 12. day chips: always left to right, day 1 on the left, in every language (Dana 16.12.2026); a tap scrolls to that day */
+  function pillDir(){ var p=$('[data-pill]'); if(p&&p.parentNode) p.parentNode.setAttribute('dir','ltr'); }
   pillDir();
   if(typeof window.selectDay==='function'){ var sd=window.selectDay; window.selectDay=function(btn){ var r=sd.apply(this,arguments);
     var n=btn&&btn.getAttribute('data-pill'), c=n&&$('[data-daycard="'+n+'"]'); if(c) setTimeout(function(){ var y=c.getBoundingClientRect().top+window.scrollY-12; window.scrollTo({top:y,behavior:'smooth'}); },30); return r; }; }
