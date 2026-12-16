@@ -398,7 +398,7 @@ window.PAB_DEMO_NOW=function(out){ var n=new Date(); if(!out||isNaN(out.getTime(
   var KEY='pab.install.dismissed';
   function dismissed(){try{return localStorage.getItem(KEY)==='1';}catch(e){return false;}}
   var ua=navigator.userAgent||'', ios=/iPhone|iPad|iPod/.test(ua), android=/Android/.test(ua), deferred=null;
-  if(standalone||dismissed()||!(ios||android)) return;
+  if(standalone||dismissed()||!(ios||android)||/PackAndBoardApp/.test(ua)) return;
   function bar(){
     var d=document.getElementById('pab-install'); if(d) return d;
     d=document.createElement('div'); d.id='pab-install'; d.setAttribute('data-noprint','');
