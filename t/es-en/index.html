@@ -35,6 +35,7 @@
   /* the city's name in Latin letters: name_en of the city, the city itself when already Latin, or the last part most of the day's place queries end with */
   function cityEn(trip, city) { city = String(city || '').trim(); var cs = (trip.destination && trip.destination.cities) || [];
     for (var i = 0; i < cs.length; i++) if (cs[i].name === city && cs[i].name_en) return cs[i].name_en;
+    if (trip.__cityEn && trip.__cityEn[city]) return trip.__cityEn[city];
     if (isLatin(city)) return city;
     var n = {}, best = '', bn = 0; (trip.days || []).forEach(function (d) { if ((d.city || '') !== city) return; (d.places || []).forEach(function (p) { var q = String(p.query || p.name_en || ''), k = q.split(',').pop().trim(); if (q.indexOf(',') > 0 && isLatin(k)) { n[k] = (n[k] || 0) + 1; if (n[k] > bn) { bn = n[k]; best = k; } } }); });
     /* a city written differently from the days' cities (a hotel in "קופנהגן" on a Spanish trip): the place queries of the whole trip, when they all end with one city */
@@ -184,6 +185,18 @@
   var WATERMARK = '<svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg"><g fill="#fff"><path d="M10 80 L45 30 L65 58 L80 40 L112 80 Z"/></g></svg>';
 
   /** trip = the structured trip from the API, brand = {name, logo_url, colors}.  Returns everything the app needs under one destination key. */
+  /* a Hebrew trip whose cities came in Latin letters ("Copenhagen", qa 16.12): the Hebrew name shows everywhere (title line, day cards, weather, lists),
+     the Latin name stays as name_en for the map links. The Hebrew name: the city's name_he, else a short list of common destinations. */
+  var HE_CITY = { copenhagen: 'קופנהגן', paris: 'פריז', london: 'לונדון', rome: 'רומא', roma: 'רומא', milan: 'מילאנו', florence: 'פירנצה', venice: 'ונציה', naples: 'נאפולי',
+    barcelona: 'ברצלונה', madrid: 'מדריד', seville: 'סביליה', lisbon: 'ליסבון', porto: 'פורטו', amsterdam: 'אמסטרדם', berlin: 'ברלין', munich: 'מינכן', vienna: 'וינה',
+    prague: 'פראג', budapest: 'בודפשט', athens: 'אתונה', istanbul: 'איסטנבול', zurich: 'ציריך', geneva: 'ז\'נבה', brussels: 'בריסל', stockholm: 'שטוקהולם', oslo: 'אוסלו',
+    helsinki: 'הלסינקי', reykjavik: 'רייקיאוויק', dublin: 'דבלין', edinburgh: 'אדינבורו', warsaw: 'ורשה', krakow: 'קרקוב', tbilisi: 'טביליסי', batumi: 'בטומי',
+    'new york': 'ניו יורק', tokyo: 'טוקיו', kyoto: 'קיוטו', osaka: 'אוסקה', bangkok: 'בנגקוק', hanoi: 'האנוי', seoul: 'סיאול', dubai: 'דובאי', tirana: 'טירנה', nice: 'ניס' };
+  function heCities(trip) { var map = {}, cs = (trip.destination && trip.destination.cities) || [];
+    function he(n) { n = String(n || '').trim(); if (!isLatin(n)) return ''; if (map[n]) return map[n]; for (var i = 0; i < cs.length; i++) if (cs[i].name === n && cs[i].name_he && !isLatin(cs[i].name_he)) return cs[i].name_he; return HE_CITY[n.toLowerCase()] || ''; }
+    cs.forEach(function (c) { var h = he(c.name); if (h) { map[c.name] = h; if (!c.name_en) c.name_en = c.name; c.name = h; } });
+    (trip.days || []).forEach(function (d) { var h = he(d.city); if (h) { map[d.city] = h; d.city = h; } if (d.region && he(d.region)) d.region = he(d.region); });
+    var back = {}; Object.keys(map).forEach(function (en) { back[map[en]] = en; }); try { Object.defineProperty(trip, '__cityEn', { value: back, enumerable: false, configurable: true }); } catch (e) {} }
   function build(trip, brand) {
     brand = brand || { name: '', logo_url: '', colors: [] };
     var langs = [trip.language || 'he'].concat(Object.keys(trip.translations || {}).filter(function (l) { return l !== trip.language && L[l]; }));
@@ -307,6 +320,7 @@
   function nz(h) { return h || '<!-- none -->'; }
   function buildOne(trip, brand, sharedTheme) {
     LANG = L[trip.language] ? trip.language : 'he';
+    if (LANG === 'he') heCities(trip);
     ['transit', 'food', 'checklist', 'apps', 'tips', 'packing', 'emergency', 'bookings', 'flights'].forEach(function (k) { if (!Array.isArray(trip[k])) trip[k] = []; });
     var PL = LANG === 'en' ? 'en' : LANG === 'es' ? 'es' : 'he';
     if (!trip.packing.length) trip.packing = DEF_PACK[PL].map(function (g) { return { group: g[0], items: g[1].slice() }; });   /* ours when the partner sent none */
@@ -1980,7 +1994,7 @@ function recalc(){
   var legs=[]; if(FX_CURRENCY.code!=='USD') legs.push(fxOk(1/rateUSD)?'$1.00 ≈ '+sym+fxR(1/rateUSD):fxNA()); if(FX_CURRENCY.code!=='ILS') legs.push(fxOk(1/rateILS)?'₪1.00 ≈ '+sym+fxR(1/rateILS):fxNA());
   document.getElementById('fx-summary').textContent=legs.join(' · ');
   var y=parseFloat(document.getElementById('fx-yen').value);
-  if(isNaN(y)){document.getElementById('fx-usd').textContent='—';document.getElementById('fx-ils').textContent='—';document.getElementById('fx-example').textContent='';return;}
+  if(isNaN(y)||y<0||y>1e7){document.getElementById('fx-usd').textContent='—';document.getElementById('fx-ils').textContent='—';document.getElementById('fx-example').textContent='';return;}
   document.getElementById('fx-usd').textContent=fmtUsd(y*rateUSD);
   document.getElementById('fx-ils').textContent=fmtIls(y*rateILS);
   document.getElementById('fx-example').textContent=UI_STRINGS.converterExampleLabel[CURRENT_LANG]+sym+y.toLocaleString('en-US')+(FX_CURRENCY.code!=='USD'?' ≈ '+fmtUsd(y*rateUSD):'')+(FX_CURRENCY.code!=='ILS'?' ≈ '+fmtIls(y*rateILS):'');
@@ -3083,9 +3097,18 @@ a[style*="text-decoration-color:var(--blue-300)"].pab-nw{white-space:nowrap}
       if(ca&&/google\.com\/maps|maps\.google/.test(ca.getAttribute('href')||'')) card.setAttribute('data-pab-maproute','1');
     });
   }
+  /* 1c++ (qa 16.12): a map link already in a bookings card (the old pill "פתיחה במפות") looks and reads like every other map link: underlined "פתיחה במפה" */
+  function hotelLinks(){
+    [].forEach.call(document.querySelectorAll('[data-screen="bookings"] a[href*="google.com/maps"]:not([data-pab-ml]),[data-screen="bookings"] a[href*="maps.google"]:not([data-pab-ml])'),function(a){
+      a.setAttribute('data-pab-ml','1'); var t=(a.textContent||'').trim();
+      if(!/^(פתיחה במפות?|Open in (Google )?Maps|Abrir en (el mapa|Google Maps))$/i.test(t)) return;
+      var L=(typeof CURRENT_LANG!=='undefined'&&CURRENT_LANG)||'he'; a.textContent=L==='en'?'Open in Maps':L==='es'?'Abrir en el mapa':'פתיחה במפה';
+      a.style.cssText='display:inline-flex;align-items:center;margin-top:10px;min-height:44px;font:var(--fw-bold) var(--text-14)/1.3 var(--font-ui);color:var(--blue-600);text-decoration:underline;text-underline-offset:3px;background:none;padding:0;border-radius:0';
+    });
+  }
   var rst=document.createElement('style'); rst.textContent='[data-pab-maproute] .pab-route{display:none!important}'; document.head.appendChild(rst);
-  decorate(); dayRoutes(); routeOnce();
-  var dq=0; new MutationObserver(function(){ if(dq) return; dq=requestAnimationFrame(function(){ dq=0; decorate(); dayRoutes(); routeOnce(); }); }).observe(document.body,{childList:true,subtree:true});
+  decorate(); dayRoutes(); routeOnce(); hotelLinks();
+  var dq=0; new MutationObserver(function(){ if(dq) return; dq=requestAnimationFrame(function(){ dq=0; decorate(); dayRoutes(); routeOnce(); hotelLinks(); }); }).observe(document.body,{childList:true,subtree:true});
 
   /* 1b. the small map of each day is an embedded Google map: tapping inside it opened a broken Google page (404 "/maps/undefined&q=...").
          The embed stays as a picture; a tap on it opens the real Google Maps (the same link as the "open in maps" button). */
@@ -4715,7 +4738,7 @@ body.pab-gs-open{overflow:hidden}
   var LSK='packandboard.t.chat.'+P.tid;
   function lsg(k){ try{ return localStorage.getItem(LSK+'.'+k); }catch(e){ return null; } }
   function hidden(){ return document.visibilityState==='hidden'; }
-  var mode='rev', legacyAt=0, last=0, busy=false, lastTrip=Date.now(), lastEdit=Date.now(), timer=null;
+  var gTick=0, mode='rev', legacyAt=0, last=0, busy=false, lastTrip=Date.now(), lastEdit=Date.now(), timer=null;
   function emit(d){ document.dispatchEvent(new CustomEvent('pab:check',{detail:d})); }
   function legacy(why){
     var now=Date.now(), d={legacy:true};
@@ -4731,7 +4754,10 @@ body.pab-gs-open{overflow:hidden}
     var guide=!!TOK, h={authorization:'Bearer '+(guide?TOK:P.rk)}, asker=lsg('asker'), q=[];
     /* the chat: a traveller who wrote, every check; the guide on a return and while the chats are on screen (each costs pab-api one KV
        list, Free allows 1,000 a day; a new question also reaches the guide's phone as a notification, and tapping it is a return) */
-    if(guide?(why!=='timer'||(window.__pabChatShown&&window.__pabChatShown())):(lsg('has')==='1'&&asker)) q.push('c=1');
+    /* qa 16.12: a new thread reached the guide only after a reload when the chats were not on screen. Now the guide's chat is checked on
+       every tick while the chats are shown (90 s) and every second tick otherwise (3 min, so the round button's count follows) */
+    if(why==='timer'&&guide) gTick++;
+    if(guide?(why!=='timer'||(window.__pabChatShown&&window.__pabChatShown())||gTick%2===0):(lsg('has')==='1'&&asker)) q.push('c=1');
     if(!guide&&asker) h['x-pab-asker']=asker;
     if(window.PAB_EDIT) q.push('e=1');
     fetch(P.api+'/v1/public/trips/'+P.tid+'/rev'+(q.length?'?'+q.join('&'):''),{headers:h,cache:'no-store'})
@@ -5156,11 +5182,13 @@ html.pab-he body *{letter-spacing:normal!important}
   try{ if(UI_STRINGS.tileApps&&UI_STRINGS.titleApps){ UI_STRINGS.titleApps=UI_STRINGS.tileApps; var ta=$('[data-i18n="titleApps"]'); if(ta) ta.textContent=UI_STRINGS.tileApps[lang()]||UI_STRINGS.tileApps.he; } }catch(e){}
 
   /* 5. the offline card promises documents and bookings only when the trip has them */
-  var hasDocs=(P.docs||[]).length>0, hasBook=(R.bookings||[]).length>0;
-  function offlineText(){ if(hasDocs&&hasBook) return; var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT), n;
-    while((n=w.nextNode())){ var t=n.nodeValue; if(t.indexOf('כולל המסמכים וההזמנות שלכם')>-1) n.nodeValue=t.replace(', כולל המסמכים וההזמנות שלכם',hasDocs?', כולל המסמכים שלכם':hasBook?', כולל פרטי ההזמנות':'');
-      else if(t.indexOf('including your documents and bookings')>-1) n.nodeValue=t.replace(', including your documents and bookings',hasBook?', including your bookings':''); } }
-  var offT=0; offlineText(); new MutationObserver(function(){ if(!hasDocs||!hasBook){ clearTimeout(offT); offT=setTimeout(offlineText,200); } }).observe(document.body,{childList:true,subtree:true,characterData:false});
+  /* read at each pass (the documents arrive after the first paint); flights only -> "the flight details" (qa 16.12, Copenhagen: the promise stayed) */
+  function offWhat(){ var Q=window.__PAB||P, RR=Q.raw||R, d=(Q.docs||[]).length>0, b=(RR.bookings||[]).length>0, f=(RR.flights||[]).length>0; return {d:d,b:b,f:f}; }
+  function offlineText(){ var o=offWhat(); if(o.d&&o.b) return; var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT), n;
+    var heTo=o.d?', כולל המסמכים שלכם':o.b?', כולל פרטי ההזמנות':o.f?', כולל פרטי הטיסות':'', enTo=o.d?', with your documents':o.b?', with your bookings':o.f?', with your flight details':'';
+    while((n=w.nextNode())){ var t=n.nodeValue; if(t.indexOf('כולל המסמכים וההזמנות שלכם')>-1) n.nodeValue=t.replace(/,? כולל המסמכים וההזמנות שלכם/,heTo);
+      else if(/(with|including) your documents and bookings/.test(t)) n.nodeValue=t.replace(/,? (with|including) your documents and bookings/,enTo); } }
+  var offT=0; offlineText(); new MutationObserver(function(){ clearTimeout(offT); offT=setTimeout(offlineText,200); }).observe(document.body,{childList:true,subtree:true,characterData:false});
 
   /* 6. weather: offline or a failed forecast, a retry, and the season's average meanwhile */
   var CLIMATE=[[/denmark|דנמרק|copenhagen|קופנהגן/i,[[-2,2],[-2,2],[0,5],[3,11],[7,16],[11,19],[14,22],[13,21],[10,17],[7,12],[3,7],[0,4]]],
@@ -5207,10 +5235,11 @@ html.pab-he body *{letter-spacing:normal!important}
       var y=parseFloat(el.value), note=document.getElementById('pab-fx-note');
       if(!note){ note=document.createElement('p'); note.id='pab-fx-note'; note.className='pab-note-msg'; el.parentNode.parentNode.insertBefore(note,el.parentNode.nextSibling); }
       note.textContent='';
-      if(!isNaN(y)&&y<0){ y=Math.abs(y); el.value=y; note.textContent=tx('סכום לא יכול להיות שלילי.','An amount cannot be negative.','Un importe no puede ser negativo.'); }
-      if(!isNaN(y)&&y>FXMAX){ y=FXMAX; el.value=y; note.textContent=tx('עד 10,000,000.','Up to 10,000,000.','Hasta 10.000.000.'); }
+      /* an invalid amount shows the note and no result (qa 16.12: the results kept the absolute / capped value) */
+      if(!isNaN(y)&&y<0) note.textContent=tx('סכום לא יכול להיות שלילי.','An amount cannot be negative.','Un importe no puede ser negativo.');
+      if(!isNaN(y)&&y>FXMAX) note.textContent=tx('עד 10,000,000.','Up to 10,000,000.','Hasta 10.000.000.');
       var a=document.getElementById('fx-usd'), b=document.getElementById('fx-ils'), ex=document.getElementById('fx-example');
-      if(isNaN(y)){ a.textContent='—'; b.textContent='—'; ex.textContent=''; return; }
+      if(isNaN(y)||y<0||y>FXMAX){ a.textContent='—'; b.textContent='—'; ex.textContent=''; return; }
       if(!swap){ a.textContent=fU(y*rateUSD); b.textContent=fI(y*rateILS); ex.textContent=''; }
       else { var loc=y/rateILS; b.textContent=OK(loc)?iso(sym+loc.toLocaleString('en-US',{maximumFractionDigits:2})):NA(); a.textContent=fU(loc*rateUSD); ex.textContent='';
         if(FX_CURRENCY.code==='USD'&&usdBox) usdBox.style.display='none'; } };
