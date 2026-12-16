@@ -3687,7 +3687,9 @@ window.PabHomeTop=function(o){
   fab.addEventListener('click',function(){   /* UX review 16.12: unread messages to everyone open straight on them, not on an empty private chat */
     if(!GUIDE&&!unreadChat()&&TOP.count()>0&&window.__pabOpenMsgs){ window.__pabOpenMsgs(); return; } showScreen('chat'); });
   document.body.appendChild(fab);
-  function fabLook(){ var s=document.querySelector('.dest-stamp'), hb=s&&s.offsetParent; var r=hb?hb.getBoundingClientRect():null, f=fab.getBoundingClientRect();
+  /* the trip header (the hero box that holds the switch and the stamp), when it is on screen. The stamp itself is hidden in API trips, so it cannot be the measure */
+  function fabHead(){ var x=document.getElementById('lang-switch')||document.querySelector('.dest-stamp'), hd=x&&(x.closest('header')||x.parentElement); return hd&&hd.offsetParent?hd:null; }
+  function fabLook(){ var hb=fabHead(); var r=hb?hb.getBoundingClientRect():null, f=fab.getBoundingClientRect();
     /* dark whenever it is not over the trip header: scrolled past it, or beside it on a wide screen (the header is narrower than the window) */
     fab.classList.toggle('solid', !r||r.bottom<74||f.left>r.right-4||f.right<r.left+4); }
   /* the corner (handoff 14.12): the button and the language switch in one row at the edge, 10px apart, centred on one line.
@@ -3696,10 +3698,17 @@ window.PabHomeTop=function(o){
       document.body.classList.toggle('pm-ls', has&&shown);
       /* the 20px more above the title is room for the button row; a trip without the button keeps its header as it was */
       var hd=has&&lsw.parentElement; if(hd){ if(!hd.hasAttribute('data-pm-pad')) hd.setAttribute('data-pm-pad', String(parseFloat(getComputedStyle(hd).paddingTop)||0)); var p0=+hd.getAttribute('data-pm-pad'); hd.style.paddingTop=(shown?p0+20:p0)+'px'; }
-      var ref=has?lsw:document.querySelector('.dest-stamp'); if(!ref||!ref.offsetParent) return;
-      var r=ref.getBoundingClientRect(), mid=r.top+(window.scrollY||0)+r.height/2; if(mid>20) fab.style.top=Math.round(mid-20)+'px';
+      /* no switch or stamp to line up with: the CSS corner, moved down under the "no internet" bar while it shows (it sits above the header and would cover the button) */
+      /* placed against the header's top, so the "no internet" bar above the header (add_offline.py) moves the button down with it and back */
+      var head=fabHead(), ht=head?head.getBoundingClientRect().top+(window.scrollY||0):null;
+      var ref=has?lsw:document.querySelector('.dest-stamp'); if(!ref||!ref.offsetParent){ if(ht===null) return;
+        /* no switch or stamp to line up with: the last place it had beside them, else the CSS corner */
+        fab.style.top=fab.__off!=null?Math.round(ht+fab.__off)+'px':(ht>0?'calc('+Math.round(16+ht)+'px + env(safe-area-inset-top,0px))':''); return; }
+      var r=ref.getBoundingClientRect(), mid=r.top+(window.scrollY||0)+r.height/2; if(mid>20){ fab.style.top=Math.round(mid-20)+'px'; if(ht!==null) fab.__off=mid-20-ht; }
     }catch(e){} }
   window.addEventListener('scroll',fabLook,{passive:true}); window.addEventListener('resize',function(){ fabPlace(fab.style.display!=='none'||document.body.classList.contains('pm-ls')); fabLook(); });
+  /* the offline bar (add_offline.py) comes and goes above the header: place the button again after it has been drawn */
+  ['online','offline'].forEach(function(ev){ window.addEventListener(ev,function(){ setTimeout(function(){ fabPlace(fab.style.display!=='none'||document.body.classList.contains('pm-ls')); fabLook(); },60); }); });
   var scr2=document.createElement('div'); scr2.className='app-screen'; scr2.setAttribute('data-screen','chat'); scr2.style.display='none';
   scr2.appendChild(ref.firstElementChild.cloneNode(true));
   var h2c=document.createElement('h2'); h2c.style.cssText='margin:0 0 16px;font:var(--type-section-title);color:var(--navy-800);text-align:center'; scr2.appendChild(h2c);
@@ -5111,7 +5120,8 @@ html.pab-he body *{letter-spacing:normal!important}
       a.href='https://translate.google.com/?sl='+(dirSrc?lc:'iw')+'&tl='+(dirSrc?'iw':lc)+'&op=translate&text='+encodeURIComponent(inp.value.trim()); a.textContent=tx('פתיחה ב-Google Translate','Open in Google Translate','Abrir en Google Translate');
       out.appendChild(document.createElement('br')); out.appendChild(a); }).observe(out,{childList:true,characterData:true,subtree:true});
     if(typeof window.translateText==='function'){ var tt=window.translateText; window.translateText=function(){ if(!inp.value.trim()){ if(st) st.textContent=tx('כתבו קודם טקסט לתרגום.','Type some text to translate first.','Escribe primero un texto.'); inp.focus(); return; } if(st) st.textContent=''; return tt.apply(this,arguments); }; }
-    function ph(){ var n=(T.translateLabel||'').replace(/^מתרגם עברית-/,''); if(!he()||!n) return; var fromHe=(typeof translateDirection==='undefined'||translateDirection==='he-ja');
+    function ph(){ var L=T.translateLabel; if(L&&typeof L==='object') L=L.he||'';   /* a trip with English too keeps {he,en} (agent_trip_to_app.py) */
+      var n=String(L||'').replace(/^מתרגם עברית-/,''); if(!he()||!n) return; var fromHe=(typeof translateDirection==='undefined'||translateDirection==='he-ja');
       inp.placeholder=fromHe?'כתבו כאן בעברית, ונתרגם ל'+n:'הקלידו טקסט ב'+n+', או צלמו טקסט למטה'; }
     if(typeof window.setTranslateDirection==='function'){ var sdir=window.setTranslateDirection; window.setTranslateDirection=function(){ var r=sdir.apply(this,arguments); ph(); return r; }; }
     ph(); }
