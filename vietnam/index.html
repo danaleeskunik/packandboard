@@ -2968,633 +2968,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
   var tl=window.toggleLanguage; if(typeof tl==='function') window.toggleLanguage=function(){ var r=tl.apply(this,arguments); apply(); return r; };
 })();
 </script>
-<!-- pab-doc-actions --><script>
-(function(){
-  if(!document.getElementById('doc-list') || typeof loadDocs!=='function') return;
-  var L=function(){ var l=(typeof CURRENT_LANG!=='undefined'&&CURRENT_LANG)||document.documentElement.lang||'he'; return /^en/.test(l)?'en':(/^es/.test(l)?'es':'he'); };
-  var T={open:{he:'פתיחה',en:'Open',es:'Abrir'},ren:{he:'שינוי שם',en:'Rename',es:'Cambiar nombre'},del:{he:'מחיקה',en:'Delete',es:'Eliminar'},
-    close:{he:'סגירה',en:'Close',es:'Cerrar'},ask:{he:'שם חדש למסמך:',en:'New name for the document:',es:'Nuevo nombre del documento:'},
-    sure:{he:'למחוק את "%s"? לא ניתן לשחזר.',en:'Delete "%s"? This can\'t be undone.',es:'¿Eliminar "%s"? No se puede deshacer.'},
-    sureAll:{he:'למחוק את "%s" לכל מי שבטיול? לא ניתן לשחזר.',en:'Delete "%s" for everyone on the trip? This can\'t be undone.',es:'¿Eliminar "%s" para todos los viajeros? No se puede deshacer.'},
-    sureGrp:{he:'למחוק את "%s" לכל הקבוצה? לא ניתן לשחזר.',en:'Delete "%s" for the whole group? This can\'t be undone.',es:'¿Eliminar "%s" para todo el grupo? No se puede deshacer.'},
-    delFail:{he:'המסמך לא נמחק. כדאי לבדוק את החיבור לאינטרנט ולנסות שוב.',en:'The document wasn\'t deleted. Check the internet connection and try again.',es:'No se eliminó el documento. Revisa la conexión a internet e inténtalo de nuevo.'},
-    upl:{he:'הוספת מסמך',en:'Add document',es:'Añadir documento'},
-    empty:{he:'עוד אין מסמכים. אפשר להעלות כרטיס טיסה, ויזה או אישור הזמנה.',en:'No documents yet. You can add a boarding pass, a visa or a booking confirmation.',es:'Aún no hay documentos. Puedes subir una tarjeta de embarque, un visado o una confirmación de reserva.'},
-    emptyT:{he:'עוד אין מסמכים. מסמכים מהסוכנות יופיעו כאן.',en:'No documents yet. Documents from the agency will appear here.',es:'Aún no hay documentos. Los documentos de la agencia aparecerán aquí.'},
-    uploading:{he:'מעלים את הקובץ…',en:'Uploading…',es:'Subiendo…'},
-    big:{he:'הקובץ "%s" גדול מ-8MB ולכן לא הועלה. אפשר להעלות צילום מסך שלו או PDF קטן יותר.',en:'"%s" is larger than 8 MB, so it wasn\'t uploaded. Try a screenshot of it or a smaller PDF.',es:'"%s" pesa más de 8 MB y no se subió. Prueba con una captura de pantalla o un PDF más pequeño.'},
-    upFail:{he:'הקובץ "%s" לא הועלה. כדאי לבדוק את החיבור לאינטרנט ולנסות שוב.',en:'"%s" wasn\'t uploaded. Check the internet connection and try again.',es:'No se pudo subir "%s". Revisa la conexión a internet e inténtalo de nuevo.'},
-    openFail:{he:'המסמך לא נפתח. כדאי לבדוק את החיבור לאינטרנט ולנסות שוב.',en:'The document didn\'t open. Check the internet connection and try again.',es:'No se abrió el documento. Revisa la conexión a internet e inténtalo de nuevo.'},
-    dl:{he:'המסמך יורד לטלפון. כשתופיע הודעה בתחתית המסך, לוחצים "פתיחה".',en:'Downloading the document. When a message appears at the bottom of the screen, tap "Open".',es:'Descargando el documento. Cuando aparezca un aviso abajo, toca "Abrir".'},
-    mine:{he:'רק אצלך',en:'Only you',es:'Solo tú'},
-    trav:{he:'אישי של נוסע',en:'A traveller\'s own',es:'De un viajero'},
-    grp:{he:'לכל הקבוצה',en:'Whole group',es:'Todo el grupo'},
-    bkdoc:{he:'פתיחת המסמך',en:'Open the document',es:'Abrir el documento'},
-    descF:{he:'כרטיסי טיסה, ויזות ואישורי הזמנה. קבצים שמעלים כאן משותפים לכל מי שנוסע איתכם בטיול הזה.',en:'Boarding passes, visas and booking confirmations. Files uploaded here are shared with everyone travelling with you on this trip.',es:'Tarjetas de embarque, visados y confirmaciones de reserva. Los archivos que se suben aquí se comparten con todos los que viajan contigo en este viaje.'},
-    descT:{he:'מסמכים מהסוכנות מופיעים כאן לכל הקבוצה. קובץ שמעלים לבד הוא אישי: הוא מופיע רק בטלפון הזה, ואף אחד אחר לא רואה אותו, גם לא הסוכנות.',en:'Documents from the agency appear here for the whole group. A file you upload yourself is personal: it appears only on this phone, and no one else can see it, not even the agency.',es:'Los documentos de la agencia aparecen aquí para todo el grupo. Un archivo que subes tú es personal: solo aparece en este móvil y nadie más lo ve, ni siquiera la agencia.'},
-    descM:{he:'קבצים שמעלים מכאן מופיעים לכל הקבוצה. קבצים אישיים של נוסעים לא מופיעים כאן.',en:'Files uploaded here appear for the whole group. Travellers\' personal files don\'t appear here.',es:'Los archivos que se suben aquí aparecen para todo el grupo. Los archivos personales de los viajeros no aparecen aquí.'},
-    fail:{he:'השם לא שונה. כדאי לבדוק את החיבור לאינטרנט ולנסות שוב.',en:'The name wasn\'t changed. Check the internet connection and try again.',es:'No se cambió el nombre. Revisa la conexión a internet e inténtalo de nuevo.'}};
-  var t=function(k){ return T[k][L()]; };
-  window.pabDocT=t;   /* the secured-trip opener (secure_supabase_docs.py) takes its messages from here, in the app's language */
-  // what kind of document it is (set by the admin with the booking it belongs to): shown as a small tag in the list
-  var KIND={flight:{he:'טיסה',en:'Flight',es:'Vuelo'},hotel:{he:'מלון',en:'Hotel',es:'Hotel'},train:{he:'רכבת',en:'Train',es:'Tren'},
-    entry:{he:'כרטיס כניסה',en:'Entry ticket',es:'Entrada'},visa:{he:'ויזה',en:'Visa',es:'Visado'},car:{he:'רכב',en:'Car',es:'Coche'},
-    transfer:{he:'הסעה',en:'Transfer',es:'Traslado'},insurance:{he:'ביטוח',en:'Insurance',es:'Seguro'},other:{he:'מסמך',en:'Document',es:'Documento'}};
-  var kindOf=function(d){ var k=KIND[d.kind]; return k?k[L()]:''; };
-  var esc=function(s){ return typeof escapeHtml==='function'?escapeHtml(s):String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); };
-  var ICON='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
-  var PEN=ICON+'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
-  var BIN=ICON+'<polyline points="3,6 5,6 21,6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
-  var FILE=ICON+'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><polyline points="14,3 14,8 19,8"/></svg>';
-  var RB='flex:0 0 44px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:none;border-radius:var(--radius-pill,999px);cursor:pointer;padding:0';
-  // the app's own opener (secured trips: fetches the file with the trip key / a signed link; PDFs on Android) is kept for stored files
-  var appOpen=window.openDoc;
-  var find=function(id){ return loadDocs().filter(function(x){return x.id===id;})[0]; };
-  // a stored file's type comes from its name (the app's own check never matched, so every stored picture counted as a PDF)
-  var isImgDoc=function(d){ return (d.type&&d.type.indexOf('image')===0&&!d.storage_path) || /\.(jpe?g|png|gif|webp|heic|heif)$/i.test((d.name||'')+' '+(d.storage_path||'').replace(/^.*\//,'')) || /\.(jpe?g|png|gif|webp|heic|heif)$/i.test(d.storage_path||''); };
-  var save=function(arr){ try{ localStorage.setItem(DOCS_KEY,JSON.stringify(arr)); }catch(e){} };
 
-  // ---- who is uploading (Dana 2026-11-18): in a group trip (trip_features 'private_docs') a document from the admin / trip manager
-  // is shared with the whole group, a traveller's own upload is seen only on that phone. Server rules: supabase_shared_docs.sql.
-  var SB=(typeof SUPABASE_URL!=='undefined'), SECURE=(typeof sbBlobUrl==='function');
-  var TK=(typeof tripKey==='function')?tripKey():(typeof CURRENT_DESTINATION!=='undefined'?CURRENT_DESTINATION:'');
-  var ASK=(function(){ var k='pab.msg.'+(typeof CURRENT_DESTINATION!=='undefined'?CURRENT_DESTINATION:TK)+'.asker', a=null; try{ a=localStorage.getItem(k); }catch(e){}
-    if(!a){ try{ var u=new Uint8Array(18); crypto.getRandomValues(u); a=Array.prototype.map.call(u,function(b){ return ('0'+b.toString(16)).slice(-2); }).join(''); }catch(e){ a=(Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).slice(0,32); }
-      try{ localStorage.setItem(k,a); }catch(e){} } return a; })();
-  // the manager key of THIS trip only (a manager link opened for another trip must not count here)
-  var MGR=(function(){ try{ var m=new URL(location.href).searchParams.get('m'); if(m) return m; var v=localStorage.getItem('pab.edit.'+TK+'.m'); if(v) return v; if(typeof CURRENT_DESTINATION!=='undefined' && CURRENT_DESTINATION!==TK){ v=localStorage.getItem('pab.edit.'+CURRENT_DESTINATION+'.m'); if(v) return v; } }catch(e){} return ''; })();
-  // the guide (a phone that opened the guide link) shares documents with the whole group too (server: pab_docs_admin accepts the guide key)
-  var GUIDE=(function(){ try{ if(/[?&#]traveler=1/.test(location.search+location.hash)) return ''; var g=/[#&]guide=([A-Za-z0-9]+)/.exec(location.hash||''); return g?g[1]:''; }catch(e){ return ''; } })();   /* from the address only (2026-12-10) */
-  var STAFF=!!(MGR||GUIDE);
-  var PK='pab.docs.'+TK+'.priv', PRIV=false; try{ PRIV=localStorage.getItem(PK)==='1'; }catch(e){}
-  // ---- personal documents for each participant (PROJECT_SPEC 2026-12-10, trip_features 'member_docs'): the participant identifies once per
-  // device with a phone code (Edge Function pab-member) and gets a token, kept here only. Its documents are sent only with that token
-  // (server rule: scripts/sql/trip_members.sql). Staff links (manager, guide) never identify and never see them.
-  var MKEY='packandboard.member.'+TK, ME=null; try{ ME=JSON.parse(localStorage.getItem(MKEY)||'null'); if(!ME||!/^[0-9a-f]{64}$/.test(ME.t||'')) ME=null; }catch(e){ ME=null; }
-  var MDK='packandboard.memberdocs.'+TK, MD=false; try{ MD=localStorage.getItem(MDK)==='1'; }catch(e){}
-  var mdOn=function(){ return MD && !STAFF && SB && SECURE; };
-  if(typeof sbHeaders==='function' && !sbHeaders.pabDocs){ var oh=sbHeaders; window.sbHeaders=function(x){ var h=oh(x); if(!h['x-pab-asker']) h['x-pab-asker']=ASK; if(MGR && !h['x-pab-manager']) h['x-pab-manager']=MGR; if(GUIDE && !h['x-pab-guide']) h['x-pab-guide']=GUIDE; if(ME && !STAFF && !h['x-pab-member']) h['x-pab-member']=ME.t; return h; }; window.sbHeaders.pabDocs=1; }
-  function desc(){
-    var set=function(key, k){ var e=document.querySelector('[data-i18n="'+key+'"]'); if(e) e.textContent=t(k);
-      try{ if(typeof UI_STRINGS!=='undefined') UI_STRINGS[key]={he:T[k].he,en:T[k].en,es:T[k].es}; }catch(x){} };
-    set('docsDesc', !PRIV?'descF':(STAFF?'descM':'descT'));
-    set('docsUpload','upl');
-    set('docsEmpty', (PRIV&&!STAFF)?'emptyT':'empty');
-  }
-  function canChange(d){ if(d.member) return !!d.mine; return !PRIV || STAFF || d.shared===false; }
-  if(SB && TK){
-    window.sbInsertDocRow=function(filename, path, extra){
-      var send=function(b){ return fetch(SUPABASE_URL+'/rest/v1/trip_documents',{method:'POST',headers:sbHeaders(),body:JSON.stringify(b)}); };
-      var row={trip_key:TK,filename:filename,storage_path:path,owner:ASK,shared:STAFF}; if(extra) for(var k in extra) if(extra[k]) row[k]=extra[k];
-      if(mdOn() && ME && ME.m){ row.member=ME.m; row.by_member=true; row.shared=false; }
-      return send(row).then(function(r){
-        // before supabase_shared_docs.sql has run the two columns do not exist yet: save it the old way
-        return (r.status===400 && !PRIV) ? send({trip_key:TK,filename:filename,storage_path:path}) : r; });
-    };
-    window.loadDocsFromSupabase=function(){
-      var seq=window.pabDocSeq=(window.pabDocSeq||0)+1;   // latest call wins (the master's first call may finish later)
-      fetch(SUPABASE_URL+'/rest/v1/trip_documents?trip_key=eq.'+encodeURIComponent(TK)+'&select=*&order=uploaded_at.asc',{headers:sbHeaders()})
-        .then(function(r){ return r.ok?r.json():null; })
-        // trip-documents is private from 16.12: sign the paths first (sbSignDocs in the master); sbPublicUrl then returns the signed link
-        .then(function(rows){ return (rows && !SECURE && typeof sbSignDocs==='function') ? sbSignDocs(rows.map(function(x){ return x.storage_path; })).then(function(){ return rows; }) : rows; })
-        .then(function(rows){ if(!rows||seq!==window.pabDocSeq) return;
-          save(rows.map(function(row){ var img=/\.(jpe?g|png|gif|webp|heic|heif)$/i.test(row.filename)||/\.(jpe?g|png|gif|webp|heic|heif)$/i.test(row.storage_path);
-            return {id:row.id, name:row.filename, type:img?'image/jpeg':'application/pdf', size:0, dataUrl:(SECURE||typeof sbPublicUrl!=='function')?'':sbPublicUrl(row.storage_path),
-              storage_path:row.storage_path, shared:row.shared!==false, owner:row.owner||null, booking:row.booking||null, kind:row.kind||null,
-              member:row.member||null, mine:!!(row.member&&row.by_member)}; }));
-          renderDocs(); })
-        .catch(function(){});
-    };
-    fetch(SUPABASE_URL+'/rest/v1/trip_features?trip_key=eq.'+encodeURIComponent(TK)+'&feature=in.(private_docs,member_docs)&select=feature,enabled',{headers:sbHeaders()})
-      .then(function(r){ return r.ok?r.json():null; }).then(function(r){ if(!r) return;
-        var on=function(f){ return r.some(function(x){ return x.feature===f&&x.enabled; }); };
-        PRIV=on('private_docs'); MD=on('member_docs');
-        try{ localStorage.setItem(PK,PRIV?'1':''); localStorage.setItem(MDK,MD?'1':''); }catch(e){} desc(); renderDocs(); if(window.pabMemberHint) pabMemberHint(); }).catch(function(){});
-  }
-  // stored PDFs get a short-lived link ahead of time, so the tap opens it straight away (a window opened after a wait is blocked on phones)
-  var SIGNED={};
-  function presign(d){ if(!SB||!SECURE||!d.storage_path||isImgDoc(d)) return; var c=SIGNED[d.storage_path]; if(c&&c.exp>Date.now()+60000) return;
-    // a file not moved yet still lives in trip-documents (older trips): sign it there instead
-    var sg=function(b){ return fetch(SUPABASE_URL+'/storage/v1/object/sign/'+b+'/'+d.storage_path,{method:'POST',headers:sbHeaders(),body:JSON.stringify({expiresIn:1800})}).then(function(r){ return r.ok?r.json():null; }); };
-    sg('trip-docs').then(function(j){ return (j&&j.signedURL)?j:sg('trip-documents'); })
-      .then(function(j){ if(j&&j.signedURL) SIGNED[d.storage_path]={url:SUPABASE_URL+'/storage/v1'+j.signedURL,exp:Date.now()+1700000}; }).catch(function(){}); }
-  function openSigned(d){ var c=SIGNED[d.storage_path]; if(!c||c.exp<Date.now()) return false;
-    if(/android/i.test(navigator.userAgent)){ var fn=String(d.name||'document'); if(!/\.pdf$/i.test(fn)) fn+='.pdf'; location.href=c.url+(c.url.indexOf('?')<0?'?':'&')+'download='+encodeURIComponent(fn); return true; }
-    var w=window.open(c.url,'_blank'); if(!w) location.href=c.url; return true; }
-  function fileDel(path){ if(!SB) return Promise.resolve(); var h=sbHeaders(); delete h['Content-Type'];
-    return fetch(SUPABASE_URL+'/storage/v1/object/'+(SECURE?'trip-docs':'trip-documents')+'/'+path,{method:'DELETE',headers:h}); }
-
-  window.renderDocs=function(){
-    var arr=loadDocs(), list=document.getElementById('doc-list'), empty=document.getElementById('doc-empty');
-    if(!list) return;
-    list.innerHTML='';
-    desc();
-    var mine=null;
-    if(window.pabMemberLayout && mdOn()){ var parts=pabMemberLayout(arr); arr=parts.group; mine=parts.mine; }
-    if(empty) empty.style.display=arr.length?'none':'block';
-    (mine?mine.items:[]).concat(arr).forEach(function(d){
-      var row=document.createElement('div');
-      row.className='pab-doc-row';
-      row.style.cssText='display:flex;align-items:center;gap:8px;background:var(--surface-sunken);border:1px solid var(--border-card);border-radius:12px;padding:10px 12px';
-      var isImg=isImgDoc(d);
-      var th=isImg&&(d.dataUrl||d.storage_path) ? '<img '+(d.dataUrl?'src="'+d.dataUrl+'"':'data-sbpath="'+esc(d.storage_path)+'" src=""')+' alt="" style="width:44px;height:44px;object-fit:cover;border-radius:8px;display:block">'
-        : '<span style="width:44px;height:44px;border-radius:8px;background:var(--blue-100);color:var(--blue-600);display:flex;align-items:center;justify-content:center">'+FILE+'</span>';
-      var size=(d.size&&typeof formatBytes==='function')?formatBytes(d.size):'';
-      var kt=kindOf(d), ok=canChange(d), tag=(d.member&&!d.mine&&window.pabMemberTag)?(kt?'<span style="display:inline-block;margin-top:3px;margin-inline-end:6px;padding:2px 8px;border-radius:999px;background:var(--surface-muted);color:var(--ink-5);font:var(--fw-bold) var(--text-12)/1.3 var(--font-ui)">'+esc(kt)+'</span>':'')+pabMemberTag():(kt?'<span style="display:inline-block;margin-top:3px;margin-inline-end:6px;padding:2px 8px;border-radius:999px;background:var(--surface-muted);color:var(--ink-5);font:var(--fw-bold) var(--text-12)/1.3 var(--font-ui)">'+esc(kt)+'</span>':'')+((PRIV||d.member)?'<span style="display:inline-block;margin-top:3px;padding:2px 8px;border-radius:999px;'+(d.shared!==false?'background:var(--blue-100);color:var(--blue-600)':'background:var(--surface-muted);color:var(--ink-5)')+';font:var(--fw-bold) var(--text-12)/1.3 var(--font-ui)">'+t(d.shared!==false?'grp':(STAFF?'trav':'mine'))+'</span>':'');
-      row.innerHTML='<button type="button" data-a="open" aria-label="'+esc(t('open')+': '+d.name)+'" title="'+t('open')+'" style="flex:0 0 44px;width:44px;height:44px;padding:0;border:none;background:none;cursor:pointer;border-radius:8px">'+th+'</button>'+
-        '<div style="flex:1;min-width:0"><div style="font:var(--fw-bold) var(--text-14)/1.3 var(--font-ui);color:var(--ink-1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><bdi>'+esc(d.name)+'</bdi></div>'+
-        (size?'<div style="font:var(--fw-medium) var(--text-12)/1.3 var(--font-ui);color:var(--ink-7)">'+size+'</div>':'')+tag+'</div>'+(ok?
-        '<button type="button" data-a="ren" aria-label="'+esc(t('ren')+': '+d.name)+'" title="'+t('ren')+'" style="'+RB+';background:var(--surface-muted);color:var(--ink-5)">'+PEN+'</button>'+
-        '<button type="button" data-a="del" aria-label="'+esc(t('del')+': '+d.name)+'" title="'+t('del')+'" style="'+RB+';background:var(--red-100);color:var(--red-600)">'+BIN+'</button>':'');
-      row.addEventListener('click',function(e){
-        var b=e.target.closest('button[data-a]'); if(!b) return;
-        var a=b.getAttribute('data-a');
-        if(a==='open') openDoc(d.id); else if(a==='ren') renameDoc(d.id); else deleteDoc(d.id);
-      });
-      ((mine&&mine.items.indexOf(d)>=0)?mine.list:list).appendChild(row);
-      presign(d);
-    });
-    if(typeof sbBlobUrl==='function') [].forEach.call(list.querySelectorAll('img[data-sbpath]'),function(im){ sbBlobUrl(im.getAttribute('data-sbpath')).then(function(u){ im.src=u; }).catch(function(){}); });
-  };
-
-  window.renameDoc=function(id){
-    var d=find(id); if(!d || !canChange(d)) return;
-    var next=prompt(t('ask'), d.name); if(next===null) return;
-    next=next.trim(); if(!next||next===d.name) return;
-    if(d.storage_path && typeof sbInsertDocRow==='function' && typeof sbDeleteDocRow==='function'){
-      sbInsertDocRow(next, d.storage_path).then(function(r){
-        if(r && r.ok===false) throw new Error('insert failed');
-        return sbDeleteDocRow(id);
-      }).then(function(){
-        if(typeof loadDocsFromSupabase==='function') loadDocsFromSupabase();
-        else { save(loadDocs().map(function(x){ if(x.id===id) x.name=next; return x; })); renderDocs(); }
-      }).catch(function(){ alert(t('fail')); });
-    } else {
-      save(loadDocs().map(function(x){ if(x.id===id) x.name=next; return x; })); renderDocs();
-    }
-  };
-
-  function closeV(){ var v=document.getElementById('doc-viewer'); if(v) v.remove(); document.removeEventListener('keydown',keyV); }
-  function keyV(e){ if(e.key==='Escape') closeV(); }
-  window.closeDocViewer=closeV;
-  window.openDoc=function(id){
-    var d=find(id); if(!d) return;
-    var img=isImgDoc(d);
-    if(!d.dataUrl && d.storage_path){
-      // stored picture: fetched with the trip key and shown here; stored PDF: the app's own opener (signed link, Android download)
-      if(img && typeof sbBlobUrl==='function') return sbBlobUrl(d.storage_path).then(function(u){ show(d, u, true); }).catch(function(){ if(typeof appOpen==='function') appOpen(id); });
-      if(!img && openSigned(d)) return;
-      if(typeof appOpen==='function') return appOpen(id);
-      if(typeof sbBlobUrl==='function') return sbBlobUrl(d.storage_path).then(function(u){ show(d, u, img); }).catch(function(){ alert(t('openFail')); });
-    }
-    show(d, d.dataUrl, img);
-  };
-  function show(d, src, isImg){
-    closeV();
-    var v=document.createElement('div'); v.id='doc-viewer'; v.setAttribute('role','dialog'); v.setAttribute('aria-label',d.name);
-    v.style.cssText='position:fixed;inset:0;z-index:9999;background:#111;display:flex;flex-direction:column';
-    v.innerHTML='<div style="flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;background:#1c1c1e">'+
-      '<button type="button" aria-label="'+t('close')+'" style="'+RB+';background:rgba(255,255,255,.14);color:#fff"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'+
-      '<div style="flex:1;min-width:0;color:#fff;font:var(--fw-bold) var(--text-14)/1.3 var(--font-ui);overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><bdi>'+esc(d.name)+'</bdi></div></div>'+
-      '<div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:auto">'+
-      (isImg?'<img src="'+src+'" alt="" style="max-width:100%;max-height:100%;object-fit:contain">':'<iframe src="'+src+'" title="'+esc(d.name)+'" style="border:0;width:100%;height:100%;background:#fff"></iframe>')+'</div>';
-    v.querySelector('button').addEventListener('click',closeV);
-    document.body.appendChild(v); document.addEventListener('keydown',keyV);
-  }
-
-  window.deleteDoc=function(id){
-    var d=find(id); if(!d || !canChange(d)) return;
-    var forAll=!d.member && (!PRIV || d.shared!==false);
-    if(!window.confirm(t(!forAll?'sure':(PRIV?'sureGrp':'sureAll')).replace('%s',d.name))) return;
-    // the file first, while its row still says whose it is (the server checks that), then the row
-    var okr=function(r){ if(r&&r.ok===false&&r.status!==404) throw new Error('del'); return r; };
-    var p=d.storage_path?fileDel(d.storage_path).then(okr):Promise.resolve();
-    p.then(function(){ return typeof sbDeleteDocRow==='function'?sbDeleteDocRow(id).then(okr):null; })
-      .catch(function(){ alert(t('delFail')); if(typeof loadDocsFromSupabase==='function') loadDocsFromSupabase(); });
-    save(loadDocs().filter(function(x){return x.id!==id;}));
-    renderDocs();
-  };
-
-  // uploading from the screen: a line while it works, the 8 MB limit checked after a picture is made smaller, messages in the app's language
-  var busy=0;
-  function status(on){ var el=document.getElementById('pab-doc-status'), l=document.getElementById('doc-list');
-    if(!el&&l){ el=document.createElement('div'); el.id='pab-doc-status'; el.setAttribute('role','status'); el.style.cssText='margin-top:14px;font:var(--fw-medium) var(--text-14)/1.5 var(--font-ui);color:var(--ink-6)'; l.parentNode.insertBefore(el,l); }
-    if(el){ el.textContent=on?t('uploading'):''; el.style.display=on?'block':'none'; } }
-  // the row first, then the file (QA 10.12): the server reads a file only when a row of the trip names it, and a participant may add the
-  // file of their own new row only. If the file fails, the row is taken back, so nothing is left half-way (a row is always the asker's own).
-  function rowThenFile(name, path, blob, type, extra){
-    return sbInsertDocRow(name, path, extra).then(function(r){ if(r&&r.ok===false) throw new Error('row'); return sbUploadFile(path, blob, type); })
-      .then(function(r){ if(!r.ok) throw new Error('upload'); })
-      .catch(function(e){
-        fetch(SUPABASE_URL+'/rest/v1/trip_documents?trip_key=eq.'+encodeURIComponent(TK)+'&storage_path=eq.'+encodeURIComponent(path),{method:'DELETE',headers:sbHeaders()}).catch(function(){});
-        throw e; });
-  }
-  if(SB && TK && typeof sbUploadFile==='function'){
-    window.handleDocUpload=function(files){
-      if(!files||!files.length) return;
-      [].forEach.call(files,function(file){
-        var isImage=file.type&&file.type.indexOf('image')===0;
-        if(!isImage && file.size>8*1024*1024){ alert(t('big').replace('%s',file.name)); return; }
-        busy++; status(true);
-        var done=function(){ busy=Math.max(0,busy-1); if(!busy) status(false); };
-        var up=function(blob, type){
-          if(blob.size>8*1024*1024){ done(); alert(t('big').replace('%s',file.name)); return; }
-          var path=TK+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
-          rowThenFile(file.name, path, blob, type)
-            .then(function(){ done(); loadDocsFromSupabase(); })
-            .catch(function(){ done(); alert(t('upFail').replace('%s',file.name)); });
-        };
-        if(isImage && typeof compressImageToBlob==='function') compressImageToBlob(file,function(b){ up(b||file,'image/jpeg'); });
-        else up(file, file.type||'application/pdf');
-      });
-      var inp=document.getElementById('doc-input'); if(inp) try{ inp.value=''; }catch(e){}
-    };
-  }
-
-  // one file into Documents, with optional fields of its row (booking, kind): the manager's booking form uses it (add_trip_editing.py)
-  window.pabUploadDoc=function(file, extra){
-    return new Promise(function(ok, no){
-      if(!SB||!TK||typeof sbUploadFile!=='function') return no(new Error('no server'));
-      if(file.size>8*1024*1024) return no(new Error('big'));
-      var up=function(blob, type){ var path=TK+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
-        rowThenFile(file.name, path, blob, type, extra).then(function(){ loadDocsFromSupabase(); ok(); }).catch(no); };
-      if(file.type&&file.type.indexOf('image')===0&&typeof compressImageToBlob==='function') compressImageToBlob(file,function(b){ up(b,'image/jpeg'); });
-      else up(file, file.type||'application/pdf');
-    });
-  };
-
-  // a document that belongs to a booking (row.booking) also gets a button on that booking's card, in "פרטי הזמנות" and on the home flight card.
-  // The card is the one with data-booking="<booking>", or else the one whose text holds it (a flight number, a confirmation code, a hotel name).
-  var painting=false;
-  function bookingCards(){ var g=document.getElementById('bookings-grid'), out=[].slice.call(document.querySelectorAll('[data-booking]'));
-    if(g) [].forEach.call(g.children,function(c){ if(out.indexOf(c)<0) out.push(c); });
-    var f=document.getElementById('home-flight-card'); if(f&&out.indexOf(f)<0) out.push(f); return out; }
-  function norm(x){ return String(x||'').toLowerCase().replace(/\s+/g,' ').trim(); }
-  window.paintBookingDocs=function(){
-    if(painting) return; painting=true;
-    try{
-      [].forEach.call(document.querySelectorAll('.pab-bk-doc'),function(n){ n.remove(); });
-      var docs=loadDocs().filter(function(d){ return d.booking; }); if(!docs.length) return;
-      var cards=bookingCards();
-      // every card that matches: a flight's ticket opens from the flights booking and from the home flight card
-      var by={}; docs.forEach(function(d){ var k=norm(d.booking);
-        var hit=cards.filter(function(x){ return norm(x.getAttribute('data-booking'))===k; });
-        if(!hit.length && k.length>=3) hit=cards.filter(function(x){ return norm(x.textContent).indexOf(k)>=0; });
-        hit.forEach(function(c){ var i=cards.indexOf(c); (by[i]=by[i]||{c:c,d:[]}).d.push(d); }); });
-      Object.keys(by).forEach(function(i){ var c=by[i].c, list=by[i].d;
-        var box=document.createElement('div'); box.className='pab-bk-doc'; box.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin-top:12px';
-        list.forEach(function(d){ var b=document.createElement('button'); b.type='button';
-          b.style.cssText='display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:8px 14px;border:none;cursor:pointer;background:var(--blue-100);color:var(--blue-600);border-radius:var(--radius-pill,999px);font:var(--fw-bold) var(--text-13)/1 var(--font-ui)';
-          b.innerHTML=FILE.replace('width="20" height="20"','width="16" height="16"')+'<span><bdi>'+esc(list.length>1?d.name:t('bkdoc'))+'</bdi></span>';
-          b.setAttribute('aria-label',t('bkdoc')+': '+d.name);
-          b.addEventListener('click',function(e){ e.stopPropagation(); openDoc(d.id); if(typeof presign==='function') presign(d); });
-          box.appendChild(b); });
-        c.appendChild(box); });
-      docs.forEach(function(d){ presign(d); });
-    } finally { painting=false; }
-  };
-  var rd=window.renderDocs; window.renderDocs=function(){ rd.apply(this,arguments); paintBookingDocs(); };
-  // the trip's bookings are drawn by the page's own scripts (and redrawn by editing): paint again whenever the cards change
-  var pt=null, watch=function(){ if(painting) return; clearTimeout(pt); pt=setTimeout(paintBookingDocs,120); };
-  ['bookings-grid','home-flight-card'].forEach(function(id){ var el=document.getElementById(id);
-    if(el&&window.MutationObserver) new MutationObserver(function(ms){ if(ms.every(function(m){ return [].every.call(m.addedNodes,function(n){ return n.classList&&n.classList.contains('pab-bk-doc'); })&&[].every.call(m.removedNodes,function(n){ return n.classList&&n.classList.contains('pab-bk-doc'); }); })) return; watch(); }).observe(el,{childList:true,subtree:true}); });
-
-  // =====================================================================================================================================
-  // Personal documents for each participant (PROJECT_SPEC 2026-12-10). Design: team/design-mocks/personal-docs/ (11 states).
-  // Words: team/design-mocks/personal-docs/copy.md (keys pd_*), all here in one dictionary, Hebrew and English (Spanish apps: English).
-  // A quiet panel at the top of the documents screen (not a gate), then "המסמכים שלך" and "לכל הקבוצה"; a reminder on the home screen
-  // 14 days before the flight and again 2 days before. Phone numbers are sent once to pab-member (which hashes them) and never kept here,
-  // except the last 4 digits for "מספר שמסתיים ב-".
-  var PD={
-    id_title:{he:'המסמכים האישיים שלך',en:'Your personal documents'},
-    id_text:{he:'כרטיס טיסה, ויזה או דרכון שהסוכנות הכינה בשבילך. מזדהים פעם אחת בטלפון הזה, עם קוד בוואטסאפ.',en:'Your boarding pass, visa or passport, prepared by the agency. Verify once on this phone with a WhatsApp code.'},
-    id_tip:{he:'כדאי להזדהות לפני הטיסה. בחו״ל SMS לא תמיד מגיע.',en:'Best to do this before your flight. Text messages don\'t always arrive abroad.'},
-    id_btn:{he:'הזדהות במספר טלפון',en:'Verify by phone'},
-    id_group_note:{he:'מסמכים מהסוכנות לכל הקבוצה מופיעים כאן גם בלי הזדהות.',en:'Documents from the agency for the whole group appear here without verifying.'},
-    step1:{he:'שלב 1 מתוך 2',en:'Step 1 of 2'}, phone_title:{he:'מספר הטלפון שלך',en:'Your phone number'},
-    phone_label:{he:'המספר שמסרת לסוכנות',en:'The number you gave the agency'},
-    phone_hint:{he:'אפשר מספר ישראלי או מספר עם קידומת מדינה, כמו <bdi dir="ltr">+44</bdi>.',en:'An Israeli number, or one with a country code, like <bdi dir="ltr">+44</bdi>.'},
-    phone_il:{he:'מספר ישראלי',en:'Israeli number'},
-    phone_intl:{he:'קידומת <bdi dir="ltr">{code}</bdi>: {country}',en:'Country code <bdi dir="ltr">{code}</bdi>: {country}'},
-    phone_privacy:{he:'המספר משמש רק לשליחת הקוד, ולא נשמר אצלנו.',en:'The number is used only to send the code. We don\'t keep it.'},
-    send_wa:{he:'שליחת קוד בוואטסאפ',en:'Send WhatsApp code'}, send_sms_nowa:{he:'אין וואטסאפ? שליחה ב-SMS',en:'No WhatsApp? Send by SMS'},
-    cancel:{he:'ביטול',en:'Cancel'},
-    phone_bad:{he:'המספר לא נראה שלם. אפשר להקליד מספר ישראלי, כמו <bdi dir="ltr">052-1234567</bdi>, או מספר עם קידומת מדינה.',en:'This number looks incomplete. Enter an Israeli number, like <bdi dir="ltr">052-1234567</bdi>, or one with a country code.'},
-    sending:{he:'שולחים קוד…',en:'Sending code…'},
-    step2:{he:'שלב 2 מתוך 2',en:'Step 2 of 2'}, code_title:{he:'הקלדת הקוד',en:'Enter the code'},
-    code_text_wa:{he:'אם המספר ברשימת הטיול, קוד בן 6 ספרות בדרך אליו בוואטסאפ.',en:'If this number is on the trip list, a 6-digit code is on its way by WhatsApp.'},
-    code_text_sms:{he:'אם המספר ברשימת הטיול, קוד בן 6 ספרות בדרך אליו ב-SMS.',en:'If this number is on the trip list, a 6-digit code is on its way by SMS.'},
-    code_to:{he:'המספר: <bdi dir="ltr">{phone}</bdi>',en:'Number: <bdi dir="ltr">{phone}</bdi>'},
-    change_num:{he:'שינוי מספר',en:'Change number'}, code_aria:{he:'קוד בן 6 ספרות',en:'6-digit code'},
-    code_valid:{he:'הקוד בתוקף 10 דקות.',en:'The code is valid for 10 minutes.'},
-    code_btn:{he:'אישור הקוד',en:'Confirm code'}, checking:{he:'בודקים את הקוד…',en:'Checking the code…'},
-    resend_wait:{he:'קוד חדש בעוד <bdi dir="ltr">{t}</bdi>',en:'New code in <bdi dir="ltr">{t}</bdi>'},
-    resend_wa:{he:'שליחה חוזרת בוואטסאפ',en:'Resend on WhatsApp'}, resend_sms:{he:'לא הגיע? שליחה ב-SMS',en:'Didn\'t get it? Send by SMS'},
-    resend_sms2:{he:'שליחה חוזרת ב-SMS',en:'Resend by SMS'},   /* new (dev, after design-review): the code already went by SMS */
-    err_wrong:{he:'<b>הקוד לא תואם.</b> כדאי לבדוק את ההודעה ולהקליד שוב. נשארו {n} ניסיונות.',en:'<b>That code doesn\'t match.</b> Check the message and try again. {n} tries left.'},
-    err_wrong_1:{he:'<b>הקוד לא תואם.</b> כדאי לבדוק את ההודעה ולהקליד שוב. נשאר ניסיון אחד.',en:'<b>That code doesn\'t match.</b> Check the message and try again. 1 try left.'},
-    err_expired:{he:'<b>הקוד כבר לא בתוקף.</b> עברו יותר מ-10 דקות. אפשר לבקש קוד חדש.',en:'<b>This code has expired.</b> It\'s been more than 10 minutes. You can ask for a new one.'},
-    new_wa:{he:'שליחת קוד חדש',en:'Send new code'}, new_sms:{he:'שליחה ב-SMS',en:'Send by SMS'},
-    err_tries:{he:'<b>יותר מדי ניסיונות.</b> אפשר לנסות שוב בעוד {min} דקות. בינתיים הטיול ומסמכי הקבוצה פתוחים כרגיל.',en:'<b>Too many tries.</b> You can try again in {min} minutes. The trip and group documents stay open in the meantime.'},
-    nocode_title:{he:'לא הגיע קוד?',en:'No code yet?'},
-    nocode_text:{he:'כדאי לבדוק שזה המספר שמסרת לסוכנות. אם כן, אפשר לפנות לסוכנות ולבקש שתוסיף אותו לרשימת הטיול.',en:'Check that this is the number you gave the agency. If it is, ask the agency to add it to the trip list.'},
-    err_sends:{he:'<b>נשלחו כבר כמה קודים.</b> אפשר לבקש קוד חדש בעוד שעה. קוד שכבר הגיע תקף 10 דקות מהשליחה.',en:'<b>Several codes have already been sent.</b> You can ask for a new one in an hour. A code you already got works for 10 minutes after it was sent.'},
-    have_code:{he:'הקלדת קוד',en:'Enter code'},
-    err_offline:{he:'אין חיבור לאינטרנט. אפשר להזדהות כשיש רשת.',en:'No internet connection. You can verify once you\'re online.'},
-    err_server:{he:'הקוד לא נשלח. כדאי לנסות שוב בעוד רגע.',en:'The code wasn\'t sent. Try again in a moment.'},
-    err_ended:{he:'ההזדהות בטלפון הזה הסתיימה, והמסמכים האישיים לא מוצגים כאן. אפשר להזדהות שוב.',en:'Verification on this phone has ended, so personal documents aren\'t shown here. You can verify again.'},
-    ok_n:{he:'זוהית. {n} מסמכים אישיים מהסוכנות מחכים כאן.',en:'You\'re verified. {n} personal documents from the agency are here.'},
-    ok_1:{he:'זוהית. מסמך אישי אחד מהסוכנות מחכה כאן.',en:'You\'re verified. 1 personal document from the agency is here.'},
-    ok_0:{he:'זוהית. מסמכים אישיים מהסוכנות יופיעו כאן כשיתווספו.',en:'You\'re verified. Personal documents from the agency will appear here once they\'re added.'},
-    who:{he:'מזוהה בטלפון הזה',en:'Verified on this phone'}, who_num:{he:'מספר שמסתיים ב-<bdi dir="ltr">{last4}</bdi>',en:'Number ending in <bdi dir="ltr">{last4}</bdi>'},
-    logout:{he:'יציאה',en:'Sign out'},
-    logout_sure:{he:'לצאת בטלפון הזה? המסמכים האישיים לא יוצגו כאן עד הזדהות מחדש. הם לא נמחקים.',en:'Sign out on this phone? Your personal documents won\'t show here until you verify again. They aren\'t deleted.'},
-    logout_done:{he:'יצאת. המסמכים האישיים לא מוצגים בטלפון הזה.',en:'You\'re signed out. Personal documents aren\'t shown on this phone.'},
-    sec_mine:{he:'המסמכים שלך',en:'Your documents'}, sec_mine_sub:{he:'רק אצלך',en:'Only you'}, sec_grp:{he:'לכל הקבוצה',en:'Whole group'},
-    tag_own:{he:'אישי',en:'Personal'}, tag_own_aria:{he:'מסמך אישי מהסוכנות. רק אצלך.',en:'Personal document from the agency. Only you can see it.'},
-    upl_note:{he:'מסמך שמוסיפים כאן הוא שלך: הוא מופיע בכל טלפון שהזדהית בו, ואף אחד אחר לא רואה אותו, גם לא הסוכנות.',en:'A document you add here is yours: it shows on every phone where you\'ve verified, and no one else can see it, not even the agency.'},
-    rem14_title:{he:'לפני הטיסה: הזדהות קצרה',en:'Before your flight: a quick check\u2011in'},
-    rem14_text:{he:'הסוכנות הכינה מסמכים אישיים לכל משתתף. הקוד מגיע בוואטסאפ, ועדיף לקבל אותו עוד בארץ.',en:'The agency has prepared personal documents for each traveller. The code comes by WhatsApp, and it\'s best to get it before you leave.'},
-    rem2_title:{he:'עוד יומיים טסים',en:'Your flight is in 2 days'},
-    rem2_text:{he:'המסמכים האישיים שלך מחכים במסמכים. כדאי להזדהות עכשיו, כי בחו״ל SMS לא תמיד מגיע.',en:'Your personal documents are waiting in Documents. Verify now: text messages don\'t always arrive abroad.'},
-    rem_btn:{he:'הזדהות',en:'Verify'}, rem_later:{he:'אחר כך',en:'Later'}, close:{he:'סגירה',en:'Close'}};
-  var pd=function(k, v){ var e=PD[k], s=e[L()==='he'?'he':'en']; if(v) for(var x in v) s=s.split('{'+x+'}').join(v[x]); return s; };
-  window.pabMemberText=PD;   /* one dictionary: the checks read it */
-  var COUNTRY={'1':['ארה״ב או קנדה','USA or Canada'],'7':['רוסיה','Russia'],'27':['דרום אפריקה','South Africa'],'30':['יוון','Greece'],'31':['הולנד','Netherlands'],'32':['בלגיה','Belgium'],
-    '33':['צרפת','France'],'34':['ספרד','Spain'],'36':['הונגריה','Hungary'],'39':['איטליה','Italy'],'40':['רומניה','Romania'],'41':['שווייץ','Switzerland'],'43':['אוסטריה','Austria'],
-    '44':['בריטניה','United Kingdom'],'45':['דנמרק','Denmark'],'46':['שוודיה','Sweden'],'47':['נורווגיה','Norway'],'48':['פולין','Poland'],'49':['גרמניה','Germany'],'52':['מקסיקו','Mexico'],
-    '54':['ארגנטינה','Argentina'],'55':['ברזיל','Brazil'],'61':['אוסטרליה','Australia'],'64':['ניו זילנד','New Zealand'],'81':['יפן','Japan'],'90':['טורקיה','Turkey'],
-    '351':['פורטוגל','Portugal'],'353':['אירלנד','Ireland'],'358':['פינלנד','Finland'],'359':['בולגריה','Bulgaria'],'380':['אוקראינה','Ukraine'],'420':['צ׳כיה','Czechia']};
-  // the same rules as normPhone in the Edge Function and norm_phone in scripts/trip_members.py
-  function normPhone(raw){ var s=String(raw==null?'':raw).trim(); if(!s||s.length>40) return null;
-    s=s.replace(/[\s\-(). ‎‏‪-‮⁦-⁩]/g,''); if(s.indexOf('00')===0) s='+'+s.slice(2);
-    if(s.charAt(0)==='+'){ var d=s.slice(1); if(!/^[1-9][0-9]{6,14}$/.test(d)) return null; if(d.indexOf('9720')===0) d='972'+d.slice(4);
-      if(d.indexOf('972')===0 && !/^972[1-9][0-9]{7,8}$/.test(d)) return null; return '+'+d; }
-    if(!/^[0-9]+$/.test(s)) return null; if(/^0[1-9][0-9]{7,8}$/.test(s)) return '+972'+s.slice(1); if(/^972[1-9][0-9]{7,8}$/.test(s)) return '+'+s;
-    if(/^5[0-9]{8}$/.test(s)) return '+972'+s; return null; }
-  window.pabNormPhone=normPhone;
-  function countryOf(e){ if(!e) return ''; if(e.indexOf('+972')===0) return pd('phone_il');
-    for(var n=3;n>=1;n--){ var c=e.slice(1,1+n); if(COUNTRY[c]) return pd('phone_intl',{code:'+'+c,country:COUNTRY[c][L()==='he'?0:1]}); }
-    return pd('phone_intl',{code:'+'+e.slice(1,e.length>11?4:3),country:L()==='he'?'מספר מחו״ל':'outside Israel'}); }
-  var I2=function(w,p){ return '<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'; };
-  var IC={ID:I2(22,'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4"/><path d="M15 10h3M15 13.5h3"/>'),
-    LOCK:I2(16,'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'), LOCK12:I2(12,'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
-    CHAT:I2(18,'<path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.5A8.4 8.4 0 1 1 21 11.5z"/>'), SMS:I2(16,'<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18h3"/>'),
-    ALERT:I2(20,'<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><circle cx="12" cy="16.5" r=".6" fill="currentColor"/>'),
-    INFO:I2(20,'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/>'), CLOCK:I2(20,'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
-    CHECK:I2(18,'<polyline points="5,12.5 10,17 19,7.5"/>'), X:I2(18,'<path d="M6 6l12 12M18 6L6 18"/>')};
-  // the look of the mock, in the app's own colour tokens (each trip's palette)
-  if(!document.getElementById('pab-md-style')){ var st=document.createElement('style'); st.id='pab-md-style'; st.textContent=
-    '.pmd{background:var(--blue-100);border-radius:14px;padding:16px;margin:0 0 18px;text-align:start}'+
-    '.pmd-head{display:flex;align-items:center;gap:12px}.pmd-ic{flex:0 0 40px;width:40px;height:40px;border-radius:12px;background:#fff;color:var(--navy-800);display:flex;align-items:center;justify-content:center}'+
-    '.pmd-title{font:700 15.5px/1.35 var(--font-ui);color:var(--ink-1);margin:0}.pmd-step{font:700 12px/1.3 var(--font-ui);color:var(--blue-600);margin:0 0 2px}'+
-    '.pmd-text{margin:10px 0 14px;font:500 14px/1.6 var(--font-ui);color:var(--ink-6)}.pmd-tip{margin:-8px 0 14px;font:500 13px/1.5 var(--font-ui);color:var(--ink-7)}'+
-    '.pmd-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:999px;padding:12px 20px;font:700 14.5px/1.2 var(--font-ui);min-height:44px;cursor:pointer;background:var(--blue-500);color:#fff}'+
-    '.pmd-btn[disabled]{background:var(--surface-muted);color:var(--ink-6);cursor:default}.pmd-btn svg{flex:0 0 auto}.pmd-block{width:100%}'+
-    '.pmd-link{background:none;border:none;padding:0;min-height:44px;display:inline-flex;align-items:center;gap:6px;font:700 14px/1.3 var(--font-ui);color:var(--blue-600);text-decoration:underline;text-underline-offset:3px;cursor:pointer}'+
-    '.pmd-link.muted{color:var(--ink-7);text-decoration:none;font-weight:500}.pmd-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:6px}'+
-    '.pmd-label{display:block;font:700 14px/1.3 var(--font-ui);color:var(--ink-2);margin:14px 0 8px}'+
-    '.pmd-tel{width:100%;box-sizing:border-box;height:52px;border:1.5px solid var(--border-card);border-radius:12px;background:#fff;padding:0 14px;font:500 18px/1 var(--font-ui);color:var(--ink-1);letter-spacing:.5px;text-align:left;direction:ltr}'+
-    '.pmd-tel:focus{outline:none;border-color:var(--navy-700);box-shadow:0 0 0 3px rgba(65,122,130,.25)}.pmd-tel.err{border-color:var(--red-600)}'+
-    '.pmd-code{letter-spacing:.55em;text-align:center;font:700 24px/1 var(--font-ui);height:56px;padding:0 0 0 .55em}'+
-    '[id^="pab-md"] bdi{white-space:nowrap}'+
-    '.pmd-codebox{max-width:360px;margin:0 auto}.pmd-tel[disabled]{background:var(--surface-muted);border-color:var(--border-card);color:var(--ink-7);cursor:not-allowed}'+
-    '.pmd-row.pmd-row-start{justify-content:flex-start;column-gap:20px;row-gap:0}.pmd-to .pmd-link{min-height:32px}.pmd-hintc p{text-wrap:pretty}.pmd-text,.pmd-note{text-wrap:pretty}'+
-    '.pmd-hint{margin:8px 0 0;font:500 13px/1.5 var(--font-ui);color:var(--ink-7)}.pmd-detect{display:flex;align-items:center;gap:6px;margin:8px 0 0;font:700 13px/1.4 var(--font-ui);color:var(--blue-600)}'+
-    '.pmd-privacy{display:flex;align-items:center;gap:8px;margin:14px 0;font:500 13px/1.5 var(--font-ui);color:var(--ink-6)}.pmd-privacy svg{flex:0 0 16px}'+
-    '.pmd-to{display:flex;align-items:center;gap:2px 8px;flex-wrap:wrap;margin:0 0 12px;font:500 14px/1.5 var(--font-ui);color:var(--ink-2)}.pmd-to bdi{font-weight:700}'+
-    '.pmd-valid{text-align:center;margin:8px 0 14px;font:500 13px/1.5 var(--font-ui);color:var(--ink-7)}.pmd-timer{font:500 14px/1.3 var(--font-ui);color:var(--ink-6)}'+
-    '.pmd-alert{display:flex;align-items:flex-start;gap:10px;border-radius:12px;padding:12px 14px;margin:6px 0 12px;font:500 14px/1.55 var(--font-ui)}.pmd-alert svg{flex:0 0 20px;margin-top:1px}'+
-    '.pmd-alert b{font-weight:700}.pmd-alert.bad{background:var(--red-100);color:#9E2238}.pmd-alert.info{background:#fff;color:var(--ink-2);border:1px solid var(--border-card)}'+
-    '.pmd-who{display:flex;align-items:center;gap:10px;background:var(--blue-100);border-radius:12px;padding:6px 12px;margin:0 0 16px}'+
-    '.pmd-who-ic{flex:0 0 32px;width:32px;height:32px;border-radius:50%;background:var(--navy-800);color:#fff;display:flex;align-items:center;justify-content:center}'+
-    '.pmd-who-t{flex:1;min-width:0;font:700 14px/1.35 var(--font-ui);color:var(--ink-1)}.pmd-who-t small{display:block;font:500 12.5px/1.35 var(--font-ui);color:var(--ink-6)}'+
-    '.pmd-sec{display:flex;align-items:center;justify-content:space-between;gap:8px;font:800 13.5px/1.2 var(--font-ui);letter-spacing:1.4px;color:var(--blue-600);padding-bottom:10px;border-bottom:1px solid var(--border-rule,var(--border-card));margin:4px 0 12px}'+
-    '.pmd-sec small{letter-spacing:0;font:500 12.5px/1.2 var(--font-ui);color:var(--ink-7)}'+
-    '.pmd-toast{display:flex;align-items:center;gap:8px;margin:0 0 14px;padding:10px 12px;border-radius:12px;background:#E5F2EC;color:#1E5A45;font:700 14px/1.4 var(--font-ui)}.pmd-toast svg{flex:0 0 18px}'+
-    '.pmd-note{margin:10px 0 18px;font:500 13px/1.55 var(--font-ui);color:var(--ink-6)}.pmd-desc{margin:0 0 16px;font:500 14px/1.6 var(--font-ui);color:var(--ink-6)}'+
-    '.pmd-own{display:inline-flex;align-items:center;gap:4px;margin-top:3px;padding:2px 8px;border-radius:999px;background:var(--navy-800);color:#fff;font:var(--fw-bold,700) var(--text-12,12px)/1.3 var(--font-ui)}'+
-    '.pmd-hintc{position:relative;display:flex;gap:12px;align-items:flex-start;margin-top:14px;background:var(--surface-card);border:1px solid var(--border-card);border-radius:14px;padding:14px 14px 12px;text-align:start}'+
-    '.pmd-hintc .pmd-ic{background:var(--blue-100)}.pmd-hintc .pmd-x{position:absolute;top:4px;inset-inline-end:4px;width:44px;height:44px;border:none;background:none;color:var(--ink-7);display:flex;align-items:center;justify-content:center;border-radius:999px;cursor:pointer}'+
-    '.pmd-hintc h3{margin:2px 0 4px;padding-inline-end:34px;font:700 15px/1.35 var(--font-ui);color:var(--ink-1)}.pmd-hintc p{margin:0 0 10px;font:500 13.5px/1.55 var(--font-ui);color:var(--ink-6)}'+
-    '.pmd-hintc .pmd-acts{display:flex;align-items:center;gap:14px}.pmd-hintc .pmd-btn{padding:10px 16px;min-height:44px;font-size:14px}';
-    document.head.appendChild(st); }
-
-  window.pabMemberTag=function(){ return '<span class="pmd-own" role="img" aria-label="'+esc(pd('tag_own_aria'))+'">'+IC.LOCK12+'<span aria-hidden="true">'+pd('tag_own')+'</span></span>'; };
-
-  // ---- the layout: panel, "המסמכים שלך" (identified, or own uploads from before), upload button + note, "לכל הקבוצה"
-  var F={};   // the panel's state: step intro|phone|code|who, phone, ch, err, sent, sends, busy, toast, ended
-  try{ F.ended=localStorage.getItem(MKEY+'.ended')==='1'; }catch(e){}
-  function el(id, tag, before, cls){ var e=document.getElementById(id); if(!e){ e=document.createElement(tag||'div'); e.id=id; if(cls) e.className=cls; before.parentNode.insertBefore(e, before); } return e; }
-  window.pabMemberLayout=function(arr){
-    var list=document.getElementById('doc-list'), card=list.parentNode, descP=card.querySelector('[data-i18n="docsDesc"]'), inp=document.getElementById('doc-input');
-    var upBtn=inp?inp.nextElementSibling:null, empty=document.getElementById('doc-empty');
-    var top=el('pab-md-top','div',descP||card.firstChild);
-    var mineSec=el('pab-md-mine-sec','div',descP||card.firstChild,'pmd-sec'), mineList=el('pab-md-mine','div',descP||card.firstChild);
-    mineList.style.cssText='display:flex;flex-direction:column;gap:10px'; mineList.innerHTML='';
-    var note=el('pab-md-note','p',descP||card.firstChild,'pmd-note'), grpSec=el('pab-md-grp-sec','div',empty||list,'pmd-sec');
-    var group=arr.filter(function(d){ return !d.member && d.shared!==false; }), mine=arr.filter(function(d){ return group.indexOf(d)<0 && (!d.member || (ME && d.member===ME.m)); });
-    var showMine=!!ME || mine.length>0;
-    mineSec.style.display=showMine?'flex':'none'; mineSec.innerHTML='<span>'+pd('sec_mine')+'</span><small>'+pd('sec_mine_sub')+'</small>';
-    // before identifying: the panel and the group's documents (the mock, state 1); after: the upload button sits under "המסמכים שלך"
-    if(descP) descP.style.display='none';
-    // the button sits at the start of its line, in the language's direction (the card itself stays right-to-left)
-    if(upBtn){ var he=L()==='he'; upBtn.style.display=ME?'flex':'none'; upBtn.style.width='fit-content'; upBtn.style.marginTop='14px';
-      upBtn.style.marginLeft=he?'auto':'0'; upBtn.style.marginRight=he?'0':'auto'; upBtn.dir=he?'rtl':'ltr'; }
-    note.textContent=ME?pd('upl_note'):pd('id_group_note'); note.style.marginTop=ME?'10px':'0';
-    var anchor=descP||list, order=ME?[top,mineSec,mineList,inp,upBtn,note]:[top,note,mineSec,mineList];
-    order.forEach(function(n){ if(n) anchor.parentNode.insertBefore(n, anchor); });
-    grpSec.innerHTML='<span>'+pd('sec_grp')+'</span>'; grpSec.style.marginTop='18px';
-    [top,mineSec,mineList,note,grpSec,list,empty].forEach(function(n){ if(n) n.dir=L()==='he'?'rtl':'ltr'; });
-    if(empty){ empty.textContent=t('emptyT'); }
-    paint();
-    return {group:group, mine:{items:mine, list:mineList}};
-  };
-
-  // ---- the panel
-  var timerT=null;
-  function fnCall(body){
-    if(!navigator.onLine) return Promise.reject(new Error('offline'));
-    var h={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'};
-    if(typeof PAB_SB_KEY!=='undefined') h['x-pab-key']=PAB_SB_KEY;
-    if(ME) h['x-pab-member']=ME.t;
-    body.trip=TK; body.lang=L()==='he'?'he':'en';
-    return fetch(SUPABASE_URL+'/functions/v1/pab-member',{method:'POST',headers:h,body:JSON.stringify(body)})
-      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ j._s=r.status; return j; }); });
-  }
-  function alertBox(kind, icon, html){ return '<div class="pmd-alert '+kind+'" role="'+(kind==='bad'?'alert':'status')+'">'+icon+'<span>'+html+'</span></div>'; }
-  function head(step, title){ return '<div class="pmd-head"><span class="pmd-ic">'+IC.ID+'</span><div>'+(step?'<p class="pmd-step">'+step+'</p>':'')+'<p class="pmd-title">'+title+'</p></div></div>'; }
-  function mmss(s){ s=Math.max(0,Math.ceil(s)); return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2); }
-  function paint(){
-    var top=document.getElementById('pab-md-top'); if(!top) return;
-    clearTimeout(timerT);
-    var h='', step=ME?'who':(F.step||'intro');
-    if(F.toast) h+='<div class="pmd-toast" role="status">'+IC.CHECK+'<span>'+pd(F.toast[0],F.toast[1])+'</span></div>';
-    if(step==='who'){
-      h+='<div class="pmd-who"><span class="pmd-who-ic">'+IC.LOCK+'</span><div class="pmd-who-t">'+pd('who')+(ME.l?'<small>'+pd('who_num',{last4:esc(ME.l)})+'</small>':'')+'</div>'+
-        '<button type="button" class="pmd-link muted" data-md="logout">'+pd('logout')+'</button></div>';
-    } else if(step==='intro'){
-      h+='<div class="pmd">'+head('',pd('id_title'))+'<p class="pmd-text">'+pd('id_text')+'</p><p class="pmd-tip">'+pd('id_tip')+'</p>'+
-        (F.ended?alertBox('info',IC.INFO,pd('err_ended')):'')+
-        '<button type="button" class="pmd-btn" data-md="start">'+IC.LOCK+pd('id_btn')+'</button></div>';
-    } else if(step==='phone'){
-      var e164=normPhone(F.phone||''), shown=F.phone||'';
-      h+='<div class="pmd">'+head(pd('step1'),pd('phone_title'))+
-        '<label class="pmd-label" for="pab-md-tel">'+pd('phone_label')+'</label>'+
-        '<input id="pab-md-tel" class="pmd-tel'+(F.err==='phone'?' err':'')+'" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" value="'+esc(shown)+'"'+(F.err==='phone'?' aria-invalid="true" aria-describedby="pab-md-err"':' aria-describedby="pab-md-telhelp"')+'>'+
-        '<p class="pmd-hint" id="pab-md-telhelp">'+pd('phone_hint')+'</p>'+
-        '<p class="pmd-detect" id="pab-md-detect" aria-live="polite">'+(e164?IC.CHECK+'<span>'+countryOf(e164)+'</span>':'')+'</p>'+
-        (F.err==='phone'?'<div id="pab-md-err">'+alertBox('bad',IC.ALERT,pd('phone_bad'))+'</div>':'')+
-        (F.err==='limit'?alertBox('bad',IC.CLOCK,pd('err_sends')):'')+(F.err==='locked'?alertBox('bad',IC.ALERT,pd('err_tries',{min:F.min||15})):'')+
-        (F.err==='offline'?alertBox('bad',IC.ALERT,pd('err_offline')):'')+(F.err==='server'?alertBox('bad',IC.ALERT,pd('err_server')):'')+
-        '<p class="pmd-privacy">'+IC.LOCK+'<span>'+pd('phone_privacy')+'</span></p>'+
-        '<button type="button" class="pmd-btn pmd-block" data-md="send-wa"'+(F.busy||F.err==='limit'||F.err==='locked'?' disabled':'')+'>'+IC.CHAT+(F.busy?pd('sending'):pd('send_wa'))+'</button>'+
-        '<div class="pmd-row">'+(F.err==='limit'?'<button type="button" class="pmd-link" data-md="have-code">'+pd('have_code')+'</button>':'<button type="button" class="pmd-link" data-md="send-sms"'+(F.busy||F.err==='locked'?' disabled':'')+'>'+IC.SMS+pd('send_sms_nowa')+'</button>')+
-        '<button type="button" class="pmd-link muted" data-md="cancel">'+pd('cancel')+'</button></div></div>';
-    } else if(step==='code'){
-      var left=Math.max(0,((F.sent||0)+60000-Date.now())/1000), locked=F.err==='locked', expired=F.err==='expired';
-      h+='<div class="pmd">'+head(pd('step2'),pd('code_title'))+'<p class="pmd-text">'+pd(F.ch==='sms'?'code_text_sms':'code_text_wa')+'</p>'+
-        '<div class="pmd-to">'+(F.ch==='sms'?IC.SMS:IC.CHAT)+'<span>'+pd('code_to',{phone:esc(F.phone||'')})+'</span><button type="button" class="pmd-link" data-md="change">'+pd('change_num')+'</button></div>'+
-        '<div class="pmd-codebox">'+
-        '<input id="pab-md-code" class="pmd-tel pmd-code'+(F.err==='wrong'?' err':'')+'" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" dir="ltr" aria-label="'+esc(pd('code_aria'))+'"'+
-          (locked||expired?' disabled aria-disabled="true" aria-describedby="pab-md-codeerr"':'')+' value="'+esc(locked?'':(F.code||''))+'">'+
-        '<div id="pab-md-codeerr">'+(F.err==='wrong'?alertBox('bad',IC.ALERT,F.left===1?pd('err_wrong_1'):pd('err_wrong',{n:F.left})):'')+
-        (expired?alertBox('bad',IC.CLOCK,pd('err_expired')):'')+(locked?alertBox('bad',IC.ALERT,pd('err_tries',{min:F.min||15})):'')+'</div>'+
-        (F.err==='offline'?alertBox('bad',IC.ALERT,pd('err_offline')):'')+(F.err==='server'?alertBox('bad',IC.ALERT,pd('err_server')):'')+
-        (F.err==='limit'?alertBox('bad',IC.CLOCK,pd('err_sends')):'')+
-        (F.nocode&&!locked&&!expired?alertBox('info',IC.INFO,'<b>'+pd('nocode_title')+'</b> '+pd('nocode_text')):'')+
-        (expired?'<button type="button" class="pmd-btn pmd-block" data-md="send-wa">'+IC.CHAT+pd('new_wa')+'</button><div class="pmd-row"><button type="button" class="pmd-link" data-md="send-sms">'+IC.SMS+pd('new_sms')+'</button></div>':
-         (locked?'<p class="pmd-valid">'+pd('code_valid')+'</p><button type="button" class="pmd-btn pmd-block" data-md="verify" disabled>'+pd('code_btn')+'</button>':
-          '<p class="pmd-valid">'+pd('code_valid')+'</p><button type="button" class="pmd-btn pmd-block" data-md="verify"'+(F.busy||(F.code||'').length!==6?' disabled':'')+'>'+(F.busy?pd('checking'):pd('code_btn'))+'</button>'+
-          /* while the timer runs: the timer. After it: the resend links, together at the start of the line.
-             The code already went by SMS: no "didn't get it? send by SMS", a plain SMS resend instead */
-          (left>0?'<div class="pmd-row"><span class="pmd-timer" id="pab-md-timer">'+pd('resend_wait',{t:mmss(left)})+'</span></div>':
-            (F.err==='limit'?'':'<div class="pmd-row pmd-row-start"><button type="button" class="pmd-link" data-md="send-wa">'+IC.CHAT+pd('resend_wa')+'</button>'+
-              (F.ch==='sms'?'<button type="button" class="pmd-link" data-md="send-sms">'+IC.SMS+pd('resend_sms2')+'</button>':'')+'</div>'))+
-          (F.err==='limit'?'':(F.ch==='sms'?'':
-            '<div class="pmd-row"><button type="button" class="pmd-link" data-md="send-sms">'+IC.SMS+pd('resend_sms')+'</button></div>'))))+'</div></div>';
-      if(left>0){ var tick=function(){ var tm=document.getElementById('pab-md-timer'), r=(F.sent||0)+60000-Date.now();
-        if(!tm) return; if(r>0){ tm.innerHTML=pd('resend_wait',{t:mmss(r/1000)}); timerT=setTimeout(tick,1000); } else paint(); }; timerT=setTimeout(tick,1000); }
-    }
-    var keepFocus=document.activeElement&&document.activeElement.id, selStart=null; try{ selStart=document.activeElement.selectionStart; }catch(e){}
-    top.innerHTML=h;
-    if(keepFocus==='pab-md-tel'||keepFocus==='pab-md-code'){ var f=document.getElementById(keepFocus); if(f){ f.focus(); try{ if(selStart!=null) f.setSelectionRange(selStart,selStart); }catch(e){} } }
-  }
-  function sendCode(ch){
-    var e164=normPhone(F.phone);
-    if(!e164){ F.err='phone'; paint(); var i=document.getElementById('pab-md-tel'); if(i) i.focus(); return; }
-    F.busy=true; F.err=''; paint();
-    fnCall({action:'send',phone:e164,channel:ch}).then(function(j){
-      F.busy=false;
-      if(j._s===200){ F.step='code'; F.ch=ch; F.sent=Date.now(); F.sends=(F.sends||0)+1; F.code=''; F.err=''; F.nocode=(ch==='sms'||F.sends>=3); }
-      else if(j.error==='wait'){ F.step='code'; F.ch=ch; F.sent=Date.now()-(60-(j.seconds||60))*1000; F.err=''; }
-      else if(j.error==='limit'){ F.err='limit'; }
-      else if(j.error==='locked'){ F.err='locked'; F.min=j.minutes||15; }
-      else if(j.error==='phone'){ F.err='phone'; F.step='phone'; }
-      else F.err='server';
-      paint(); var c=document.getElementById('pab-md-code'); if(c&&F.step==='code') c.focus();
-    }).catch(function(e){ F.busy=false; F.err=(e&&e.message==='offline'||!navigator.onLine)?'offline':'server'; paint(); });
-  }
-  function verify(){
-    var code=(F.code||'').replace(/\D/g,''); if(code.length!==6) return;
-    F.busy=true; F.err=''; paint();
-    fnCall({action:'verify',phone:normPhone(F.phone),code:code}).then(function(j){
-      F.busy=false;
-      if(j._s===200 && j.token){
-        ME={t:j.token,m:j.member,l:(normPhone(F.phone)||'').slice(-4)};
-        try{ localStorage.setItem(MKEY,JSON.stringify(ME)); localStorage.removeItem(MKEY+'.ended'); }catch(e){}
-        F={toastPending:true}; F.ended=false; paint();
-        if(typeof loadDocsFromSupabase==='function') loadDocsFromSupabase();
-        hintPaint();
-        return;
-      }
-      if(j.error==='wrong'){ F.err='wrong'; F.left=j.left; F.code=''; }
-      else if(j.error==='expired'){ F.err='expired'; }
-      else if(j.error==='locked'){ F.err='locked'; F.min=j.minutes||15; }
-      else F.err='server';
-      paint(); var c=document.getElementById('pab-md-code'); if(c&&!c.disabled) c.focus();
-    }).catch(function(e){ F.busy=false; F.err=(!navigator.onLine)?'offline':'server'; paint(); });
-  }
-  // "יציאה" (and a disconnect from Dana's tool): the token, the personal rows and their saved copies leave this phone
-  function forget(ended){
-    var gone=loadDocs().filter(function(d){ return d.member; });
-    ME=null; try{ localStorage.removeItem(MKEY); if(ended) localStorage.setItem(MKEY+'.ended','1'); }catch(e){}
-    save(loadDocs().filter(function(d){ return !d.member; }));
-    gone.forEach(function(d){ delete SIGNED[d.storage_path]; });
-    try{ if(window.caches) caches.keys().then(function(keys){ keys.filter(function(k){ return k.indexOf('pab-off:')===0; }).forEach(function(k){
-      caches.open(k).then(function(c){ c.keys().then(function(reqs){ reqs.forEach(function(r){
-        if(r.url.indexOf('/rest/v1/trip_documents')>=0 || gone.some(function(d){ return r.url.indexOf(d.storage_path)>=0; })) c.delete(r); }); }); }); }); }); }catch(e){}
-  }
-  document.addEventListener('click',function(e){
-    var b=e.target.closest&&e.target.closest('[data-md]'); if(!b||b.disabled) return;
-    var a=b.getAttribute('data-md');
-    if(a==='start'){ F.step='phone'; F.err=''; F.toast=''; paint(); var i=document.getElementById('pab-md-tel'); if(i) i.focus(); }
-    else if(a==='cancel'){ F={ended:F.ended}; paint(); }
-    else if(a==='send-wa'||a==='send-sms'){ if(F.step!=='code'){ var i2=document.getElementById('pab-md-tel'); if(i2) F.phone=i2.value; } sendCode(a==='send-sms'?'sms':'wa'); }
-    else if(a==='have-code'){ F.step='code'; F.err=''; F.ch=F.ch||'wa'; paint(); }
-    else if(a==='change'){ F.step='phone'; F.err=''; F.code=''; paint(); }
-    else if(a==='verify') verify();
-    else if(a==='logout'){
-      if(!window.confirm(pd('logout_sure'))) return;
-      fnCall({action:'logout'}).catch(function(){});
-      forget(false); F={toast:['logout_done']}; renderDocs(); hintPaint();
-    }
-  });
-  document.addEventListener('input',function(e){
-    if(e.target.id==='pab-md-tel'){ F.phone=e.target.value; if(F.err==='phone') F.err=''; var d=document.getElementById('pab-md-detect'), n=normPhone(F.phone); if(d) d.innerHTML=n?IC.CHECK+'<span>'+countryOf(n)+'</span>':''; }
-    if(e.target.id==='pab-md-code'){ var v=e.target.value.replace(/\D/g,'').slice(0,6); if(v!==e.target.value) e.target.value=v; F.code=v; if(F.err==='wrong') F.err='';
-      var vb=document.querySelector('[data-md="verify"]'); if(vb) vb.disabled=F.busy||v.length!==6; if(v.length===6 && /one-time-code|insertFromPaste|insertReplacementText/.test(e.inputType||'')) verify(); }
-  });
-  document.addEventListener('keydown',function(e){ if(e.key!=='Enter') return;
-    if(e.target.id==='pab-md-tel'){ e.preventDefault(); F.phone=e.target.value; sendCode('wa'); }
-    if(e.target.id==='pab-md-code'){ e.preventDefault(); verify(); } });
-  // after "זוהית": the toast counts the agency's personal documents (once the list came back)
-  var rd2=window.renderDocs; window.renderDocs=function(){
-    if(F.toastPending && ME){ var n=loadDocs().filter(function(d){ return d.member && !d.mine; }).length; F.toastPending=false; F.toast=n===0?['ok_0']:(n===1?['ok_1']:['ok_n',{n:n}]); clearTimeout(F.tt); F.tt=setTimeout(function(){ F.toast=''; paint(); },9000); }
-    rd2.apply(this,arguments);
-    if(!mdOn() && document.getElementById('pab-md-top')){ [].forEach.call(document.querySelectorAll('#pab-md-top,#pab-md-mine-sec,#pab-md-mine,#pab-md-note,#pab-md-grp-sec'),function(n){ n.remove(); });
-      var dp=document.querySelector('[data-i18n="docsDesc"]'), ib=document.getElementById('doc-input'); if(dp) dp.style.display=''; if(ib&&ib.nextElementSibling) { var ub=ib.nextElementSibling.style; ub.display=''; ub.width=''; ub.marginLeft=''; ub.marginRight=''; ub.marginTop=''; ib.nextElementSibling.removeAttribute('dir'); } }
-  };
-  // is this phone still identified? (Dana may have disconnected it.) Only online, and never for staff links.
-  if(ME && !STAFF && SB && SECURE && navigator.onLine){
-    fnCall({action:'me'}).then(function(j){ if(j._s===401 && j.error==='ended'){ forget(true); F={ended:true}; renderDocs(); hintPaint(); } }).catch(function(){});
-  }
-
-  // ---- the home-screen reminder: 14 days before the outbound flight, and again 2 days before. "אחר כך" hides it until the next one.
-  function flightOut(){
-    try{ if(window.PAB_FLIGHT_OUT) return new Date(window.PAB_FLIGHT_OUT);
-      var dm=(typeof TRIP_DEMOS!=='undefined'&&typeof CURRENT_DESTINATION!=='undefined')?TRIP_DEMOS[CURRENT_DESTINATION]:null;
-      return dm&&dm.flOutISO?new Date(dm.flOutISO):null; }catch(e){ return null; } }
-  var HK='packandboard.memberhint.'+TK;
-  function hintWindow(){ var f=flightOut(); if(!f||isNaN(f)) return ''; var days=(f.getTime()-Date.now())/864e5;
-    if(days<=0) return ''; if(days<=2) return '2'; if(days<=14) return '14'; return ''; }
-  function onHome(){ var n=document.querySelector('.home-nav'); return !!n && n.style.display!=='none'; }
-  function hintPaint(){
-    var old=document.getElementById('pab-md-hint'), w=hintWindow(), dismissed=''; try{ dismissed=localStorage.getItem(HK)||''; }catch(e){}
-    if(!mdOn() || ME || !w || dismissed===w){ if(old) old.remove(); return; }
-    var nav=document.querySelector('.home-nav'); if(!nav) return;
-    var c=old||document.createElement('div'); c.id='pab-md-hint'; c.dir=L()==='he'?'rtl':'ltr'; c.className='pmd-hintc'; c.setAttribute('role','region'); c.setAttribute('aria-label',pd(w==='2'?'rem2_title':'rem14_title'));
-    c.innerHTML='<span class="pmd-ic">'+IC.ID+'</span><div style="flex:1;min-width:0"><h3>'+pd(w==='2'?'rem2_title':'rem14_title')+'</h3><p>'+pd(w==='2'?'rem2_text':'rem14_text')+'</p>'+
-      '<div class="pmd-acts"><button type="button" class="pmd-btn" data-mh="go">'+pd('rem_btn')+'</button><button type="button" class="pmd-link muted" data-mh="later">'+pd('rem_later')+'</button></div></div>'+
-      '<button type="button" class="pmd-x" data-mh="later" aria-label="'+esc(pd('close'))+'">'+IC.X+'</button>';
-    if(!old){ nav.parentNode.insertBefore(c, nav); c.style.marginBottom='14px'; }
-    c.style.display=onHome()?'flex':'none';
-  }
-  window.pabMemberHint=hintPaint;
-  document.addEventListener('click',function(e){
-    var b=e.target.closest&&e.target.closest('[data-mh]'); if(!b) return;
-    if(b.getAttribute('data-mh')==='later'){ try{ localStorage.setItem(HK,hintWindow()); }catch(x){} hintPaint(); return; }
-    F.step='phone'; F.err=''; if(typeof showScreen==='function') showScreen('documents'); renderDocs();
-    setTimeout(function(){ var p=document.getElementById('pab-md-top'); if(p&&p.scrollIntoView) p.scrollIntoView({behavior:'smooth',block:'start'}); var i=document.getElementById('pab-md-tel'); if(i) i.focus({preventScroll:true}); },350);
-  });
-  ['showScreen','showHome'].forEach(function(n){ var o=window[n]; if(typeof o!=='function' || o.pabMd) return;
-    window[n]=function(){ var r=o.apply(this,arguments); var c=document.getElementById('pab-md-hint'); if(c) c.style.display=(n==='showHome')?'flex':'none'; return r; }; window[n].pabMd=1; });
-  var la=window.applyLanguage; if(typeof la==='function' && !la.pabMd){ window.applyLanguage=function(){ var r=la.apply(this,arguments); try{ renderDocs(); hintPaint(); }catch(e){} return r; }; window.applyLanguage.pabMd=1; }
-  hintPaint();
-  renderDocs();
-  if(SB && TK && typeof loadDocsFromSupabase==='function') loadDocsFromSupabase();
-})();
-</script><!-- /pab-doc-actions -->
 <!-- pab-app-shell --><script>
 (function(){
   if(!/PackAndBoardApp\//.test(navigator.userAgent||'')) return;
@@ -4428,5 +3802,662 @@ window.PabPushRow=function(o){
   })();
 })();
 </script>
+
+
+
+<!-- pab-doc-actions --><script>
+(function(){
+  if(!document.getElementById('doc-list') || typeof loadDocs!=='function') return;
+  var L=function(){ var l=(typeof CURRENT_LANG!=='undefined'&&CURRENT_LANG)||document.documentElement.lang||'he'; return /^en/.test(l)?'en':(/^es/.test(l)?'es':'he'); };
+  var T={open:{he:'פתיחה',en:'Open',es:'Abrir'},ren:{he:'שינוי שם',en:'Rename',es:'Cambiar nombre'},del:{he:'מחיקה',en:'Delete',es:'Eliminar'},
+    close:{he:'סגירה',en:'Close',es:'Cerrar'},ask:{he:'שם חדש למסמך:',en:'New name for the document:',es:'Nuevo nombre del documento:'},
+    sure:{he:'למחוק את "%s"? לא ניתן לשחזר.',en:'Delete "%s"? This can\'t be undone.',es:'¿Eliminar "%s"? No se puede deshacer.'},
+    sureAll:{he:'למחוק את "%s" לכל מי שבטיול? לא ניתן לשחזר.',en:'Delete "%s" for everyone on the trip? This can\'t be undone.',es:'¿Eliminar "%s" para todos los viajeros? No se puede deshacer.'},
+    sureGrp:{he:'למחוק את "%s" לכל הקבוצה? לא ניתן לשחזר.',en:'Delete "%s" for the whole group? This can\'t be undone.',es:'¿Eliminar "%s" para todo el grupo? No se puede deshacer.'},
+    delFail:{he:'המסמך לא נמחק. כדאי לבדוק את החיבור לאינטרנט ולנסות שוב.',en:'The document wasn\'t deleted. Check the internet connection and try again.',es:'No se eliminó el documento. Revisa la conexión a internet e inténtalo de nuevo.'},
+    upl:{he:'הוספת מסמך',en:'Add document',es:'Añadir documento'},
+    empty:{he:'עוד אין מסמכים. אפשר להעלות כרטיס טיסה, ויזה או אישור הזמנה.',en:'No documents yet. You can add a boarding pass, a visa or a booking confirmation.',es:'Aún no hay documentos. Puedes subir una tarjeta de embarque, un visado o una confirmación de reserva.'},
+    emptyT:{he:'עוד אין מסמכים. מסמכים מהסוכנות יופיעו כאן.',en:'No documents yet. Documents from the agency will appear here.',es:'Aún no hay documentos. Los documentos de la agencia aparecerán aquí.'},
+    uploading:{he:'מעלים את הקובץ…',en:'Uploading…',es:'Subiendo…'},
+    big:{he:'הקובץ "%s" גדול מ-15MB ולכן לא הועלה. אפשר להעלות צילום מסך שלו או PDF קטן יותר.',en:'"%s" is larger than 15 MB, so it wasn\'t uploaded. Try a screenshot of it or a smaller PDF.',es:'"%s" pesa más de 15 MB y no se subió. Prueba con una captura de pantalla o un PDF más pequeño.'},
+    upFail:{he:'הקובץ "%s" לא הועלה. כדאי לבדוק את החיבור לאינטרנט ולנסות שוב.',en:'"%s" wasn\'t uploaded. Check the internet connection and try again.',es:'No se pudo subir "%s". Revisa la conexión a internet e inténtalo de nuevo.'},
+    refused:{he:'הקובץ "%s" לא נשמר. אפשר לנסות שוב בעוד כמה דקות. אם זה חוזר, כדאי לפנות למי שארגן את הטיול.',en:'"%s" wasn\'t saved. Try again in a few minutes. If it keeps happening, contact whoever organised the trip.',es:'"%s" no se guardó. Inténtalo de nuevo en unos minutos. Si vuelve a pasar, contacta con quien organizó el viaje.'},
+    descL:{he:'כרטיסי טיסה, ויזות ואישורי הזמנה. בטיול לדוגמה, קובץ שמעלים כאן נשמר רק בטלפון הזה.',en:'Boarding passes, visas and booking confirmations. In a sample trip, a file you add here is kept on this phone only.',es:'Tarjetas de embarque, visados y confirmaciones de reserva. En un viaje de ejemplo, un archivo que subas aquí se guarda solo en este teléfono.'},
+    localBig:{he:'בטיול לדוגמה אפשר לשמור קובץ עד 1MB. "%s" גדול יותר. אפשר לנסות צילום מסך.',en:'In a sample trip, files up to 1 MB can be kept. "%s" is larger. Try a screenshot.',es:'En un viaje de ejemplo se pueden guardar archivos de hasta 1 MB. "%s" es más grande. Prueba con una captura de pantalla.'},
+    localFull:{he:'אין מקום לשמור את "%s" בטלפון הזה. אפשר למחוק קובץ אחר ולנסות שוב.',en:'There is no room to keep "%s" on this phone. Delete another file and try again.',es:'No hay espacio para guardar "%s" en este teléfono. Borra otro archivo e inténtalo de nuevo.'},
+    openFail:{he:'המסמך לא נפתח. כדאי לבדוק את החיבור לאינטרנט ולנסות שוב.',en:'The document didn\'t open. Check the internet connection and try again.',es:'No se abrió el documento. Revisa la conexión a internet e inténtalo de nuevo.'},
+    dl:{he:'המסמך יורד לטלפון. כשתופיע הודעה בתחתית המסך, לוחצים "פתיחה".',en:'Downloading the document. When a message appears at the bottom of the screen, tap "Open".',es:'Descargando el documento. Cuando aparezca un aviso abajo, toca "Abrir".'},
+    mine:{he:'רק אצלך',en:'Only you',es:'Solo tú'},
+    trav:{he:'אישי של נוסע',en:'A traveller\'s own',es:'De un viajero'},
+    grp:{he:'לכל הקבוצה',en:'Whole group',es:'Todo el grupo'},
+    bkdoc:{he:'פתיחת המסמך',en:'Open the document',es:'Abrir el documento'},
+    descF:{he:'כרטיסי טיסה, ויזות ואישורי הזמנה. קבצים שמעלים כאן משותפים לכל מי שנוסע איתכם בטיול הזה.',en:'Boarding passes, visas and booking confirmations. Files uploaded here are shared with everyone travelling with you on this trip.',es:'Tarjetas de embarque, visados y confirmaciones de reserva. Los archivos que se suben aquí se comparten con todos los que viajan contigo en este viaje.'},
+    descT:{he:'מסמכים מהסוכנות מופיעים כאן לכל הקבוצה. קובץ שמעלים לבד הוא אישי: הוא מופיע רק בטלפון הזה, ואף אחד אחר לא רואה אותו, גם לא הסוכנות.',en:'Documents from the agency appear here for the whole group. A file you upload yourself is personal: it appears only on this phone, and no one else can see it, not even the agency.',es:'Los documentos de la agencia aparecen aquí para todo el grupo. Un archivo que subes tú es personal: solo aparece en este móvil y nadie más lo ve, ni siquiera la agencia.'},
+    descM:{he:'קבצים שמעלים מכאן מופיעים לכל הקבוצה. קבצים אישיים של נוסעים לא מופיעים כאן.',en:'Files uploaded here appear for the whole group. Travellers\' personal files don\'t appear here.',es:'Los archivos que se suben aquí aparecen para todo el grupo. Los archivos personales de los viajeros no aparecen aquí.'},
+    fail:{he:'השם לא שונה. כדאי לבדוק את החיבור לאינטרנט ולנסות שוב.',en:'The name wasn\'t changed. Check the internet connection and try again.',es:'No se cambió el nombre. Revisa la conexión a internet e inténtalo de nuevo.'}};
+  var t=function(k){ return T[k][L()]; };
+  window.pabDocT=t;   /* the secured-trip opener (secure_supabase_docs.py) takes its messages from here, in the app's language */
+  // what kind of document it is (set by the admin with the booking it belongs to): shown as a small tag in the list
+  var KIND={flight:{he:'טיסה',en:'Flight',es:'Vuelo'},hotel:{he:'מלון',en:'Hotel',es:'Hotel'},train:{he:'רכבת',en:'Train',es:'Tren'},
+    entry:{he:'כרטיס כניסה',en:'Entry ticket',es:'Entrada'},visa:{he:'ויזה',en:'Visa',es:'Visado'},car:{he:'רכב',en:'Car',es:'Coche'},
+    transfer:{he:'הסעה',en:'Transfer',es:'Traslado'},insurance:{he:'ביטוח',en:'Insurance',es:'Seguro'},other:{he:'מסמך',en:'Document',es:'Documento'}};
+  var kindOf=function(d){ var k=KIND[d.kind]; return k?k[L()]:''; };
+  var esc=function(s){ return typeof escapeHtml==='function'?escapeHtml(s):String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); };
+  var ICON='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  var PEN=ICON+'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+  var BIN=ICON+'<polyline points="3,6 5,6 21,6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
+  var FILE=ICON+'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><polyline points="14,3 14,8 19,8"/></svg>';
+  var RB='flex:0 0 44px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:none;border-radius:var(--radius-pill,999px);cursor:pointer;padding:0';
+  // the app's own opener (secured trips: fetches the file with the trip key / a signed link; PDFs on Android) is kept for stored files
+  var appOpen=window.openDoc;
+  var find=function(id){ return loadDocs().filter(function(x){return x.id===id;})[0]; };
+  // a stored file's type comes from its name (the app's own check never matched, so every stored picture counted as a PDF)
+  var isImgDoc=function(d){ return (d.type&&d.type.indexOf('image')===0&&!d.storage_path) || /\.(jpe?g|png|gif|webp|heic|heif)$/i.test((d.name||'')+' '+(d.storage_path||'').replace(/^.*\//,'')) || /\.(jpe?g|png|gif|webp|heic|heif)$/i.test(d.storage_path||''); };
+  var save=function(arr){ try{ localStorage.setItem(DOCS_KEY,JSON.stringify(arr)); }catch(e){} };
+
+  // ---- who is uploading (Dana 2026-11-18): in a group trip (trip_features 'private_docs') a document from the admin / trip manager
+  // is shared with the whole group, a traveller's own upload is seen only on that phone. Server rules: supabase_shared_docs.sql.
+  var SB=(typeof SUPABASE_URL!=='undefined'), SECURE=(typeof sbBlobUrl==='function');
+  // our own public sample trips, named here (QA 17.12: a trip with no key is not always a sample; some client trips have none yet).
+  // There the server takes no files, so a file is kept on this phone only (Dana 17.12).
+  var SAMPLE=(typeof PAB_SB_KEY==='undefined') && /^\/(vietnam|paris)\//.test(location.pathname);
+  var TK=(typeof tripKey==='function')?tripKey():(typeof CURRENT_DESTINATION!=='undefined'?CURRENT_DESTINATION:'');
+  var ASK=(function(){ var k='pab.msg.'+(typeof CURRENT_DESTINATION!=='undefined'?CURRENT_DESTINATION:TK)+'.asker', a=null; try{ a=localStorage.getItem(k); }catch(e){}
+    if(!a){ try{ var u=new Uint8Array(18); crypto.getRandomValues(u); a=Array.prototype.map.call(u,function(b){ return ('0'+b.toString(16)).slice(-2); }).join(''); }catch(e){ a=(Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).slice(0,32); }
+      try{ localStorage.setItem(k,a); }catch(e){} } return a; })();
+  // the manager key of THIS trip only (a manager link opened for another trip must not count here)
+  var MGR=(function(){ try{ var m=new URL(location.href).searchParams.get('m'); if(m) return m; var v=localStorage.getItem('pab.edit.'+TK+'.m'); if(v) return v; if(typeof CURRENT_DESTINATION!=='undefined' && CURRENT_DESTINATION!==TK){ v=localStorage.getItem('pab.edit.'+CURRENT_DESTINATION+'.m'); if(v) return v; } }catch(e){} return ''; })();
+  // the guide (a phone that opened the guide link) shares documents with the whole group too (server: pab_docs_admin accepts the guide key)
+  var GUIDE=(function(){ try{ if(/[?&#]traveler=1/.test(location.search+location.hash)) return ''; var g=/[#&]guide=([A-Za-z0-9]+)/.exec(location.hash||''); return g?g[1]:''; }catch(e){ return ''; } })();   /* from the address only (2026-12-10) */
+  var STAFF=!!(MGR||GUIDE);
+  var PK='pab.docs.'+TK+'.priv', PRIV=false; try{ PRIV=localStorage.getItem(PK)==='1'; }catch(e){}
+  // ---- personal documents for each participant (PROJECT_SPEC 2026-12-10, trip_features 'member_docs'): the participant identifies once per
+  // device with a phone code (Edge Function pab-member) and gets a token, kept here only. Its documents are sent only with that token
+  // (server rule: scripts/sql/trip_members.sql). Staff links (manager, guide) never identify and never see them.
+  var MKEY='packandboard.member.'+TK, ME=null; try{ ME=JSON.parse(localStorage.getItem(MKEY)||'null'); if(!ME||!/^[0-9a-f]{64}$/.test(ME.t||'')) ME=null; }catch(e){ ME=null; }
+  var MDK='packandboard.memberdocs.'+TK, MD=false; try{ MD=localStorage.getItem(MDK)==='1'; }catch(e){}
+  var mdOn=function(){ return MD && !STAFF && SB && SECURE; };
+  if(typeof sbHeaders==='function' && !sbHeaders.pabDocs){ var oh=sbHeaders; window.sbHeaders=function(x){ var h=oh(x); if(!h['x-pab-asker']) h['x-pab-asker']=ASK; if(MGR && !h['x-pab-manager']) h['x-pab-manager']=MGR; if(GUIDE && !h['x-pab-guide']) h['x-pab-guide']=GUIDE; if(ME && !STAFF && !h['x-pab-member']) h['x-pab-member']=ME.t; return h; }; window.sbHeaders.pabDocs=1; }
+  function desc(){
+    var set=function(key, k){ var e=document.querySelector('[data-i18n="'+key+'"]'); if(e) e.textContent=t(k);
+      try{ if(typeof UI_STRINGS!=='undefined') UI_STRINGS[key]={he:T[k].he,en:T[k].en,es:T[k].es}; }catch(x){} };
+    set('docsDesc', SAMPLE&&!PRIV?'descL':(!PRIV?'descF':(STAFF?'descM':'descT')));
+    set('docsUpload','upl');
+    set('docsEmpty', (PRIV&&!STAFF)?'emptyT':'empty');
+  }
+  function canChange(d){ if(d.member) return !!d.mine; return !PRIV || STAFF || d.shared===false; }
+  if(SB && TK){
+    window.sbInsertDocRow=function(filename, path, extra){
+      var send=function(b){ return fetch(SUPABASE_URL+'/rest/v1/trip_documents',{method:'POST',headers:sbHeaders(),body:JSON.stringify(b)}); };
+      var row={trip_key:TK,filename:filename,storage_path:path,owner:ASK,shared:STAFF}; if(extra) for(var k in extra) if(extra[k]) row[k]=extra[k];
+      if(mdOn() && ME && ME.m){ row.member=ME.m; row.by_member=true; row.shared=false; }
+      return send(row).then(function(r){
+        // before supabase_shared_docs.sql has run the two columns do not exist yet: save it the old way
+        return (r.status===400 && !PRIV) ? send({trip_key:TK,filename:filename,storage_path:path}) : r; });
+    };
+    window.loadDocsFromSupabase=function(){
+      var seq=window.pabDocSeq=(window.pabDocSeq||0)+1;   // latest call wins (the master's first call may finish later)
+      fetch(SUPABASE_URL+'/rest/v1/trip_documents?trip_key=eq.'+encodeURIComponent(TK)+'&select=*&order=uploaded_at.asc',{headers:sbHeaders()})
+        .then(function(r){ return r.ok?r.json():null; })
+        // trip-documents is private from 16.12: sign the paths first (sbSignDocs in the master); sbPublicUrl then returns the signed link
+        .then(function(rows){ return (rows && !SECURE && typeof sbSignDocs==='function') ? sbSignDocs(rows.map(function(x){ return x.storage_path; })).then(function(){ return rows; }) : rows; })
+        .then(function(rows){ if(!rows||seq!==window.pabDocSeq) return;
+          var keep=loadDocs().filter(function(d){ return d.local; });   // a sample trip's files, kept on this phone only
+          save(keep.concat(rows.map(function(row){ var img=/\.(jpe?g|png|gif|webp|heic|heif)$/i.test(row.filename)||/\.(jpe?g|png|gif|webp|heic|heif)$/i.test(row.storage_path);
+            return {id:row.id, name:row.filename, type:img?'image/jpeg':'application/pdf', size:0, dataUrl:(SECURE||typeof sbPublicUrl!=='function')?'':sbPublicUrl(row.storage_path),
+              storage_path:row.storage_path, shared:row.shared!==false, owner:row.owner||null, booking:row.booking||null, kind:row.kind||null,
+              member:row.member||null, mine:!!(row.member&&row.by_member)}; })));
+          renderDocs(); })
+        .catch(function(){});
+    };
+    fetch(SUPABASE_URL+'/rest/v1/trip_features?trip_key=eq.'+encodeURIComponent(TK)+'&feature=in.(private_docs,member_docs)&select=feature,enabled',{headers:sbHeaders()})
+      .then(function(r){ return r.ok?r.json():null; }).then(function(r){ if(!r) return;
+        var on=function(f){ return r.some(function(x){ return x.feature===f&&x.enabled; }); };
+        PRIV=on('private_docs'); MD=on('member_docs');
+        try{ localStorage.setItem(PK,PRIV?'1':''); localStorage.setItem(MDK,MD?'1':''); }catch(e){} desc(); renderDocs(); if(window.pabMemberHint) pabMemberHint(); }).catch(function(){});
+  }
+  // stored PDFs get a short-lived link ahead of time, so the tap opens it straight away (a window opened after a wait is blocked on phones)
+  var SIGNED={};
+  function presign(d){ if(!SB||!SECURE||!d.storage_path||isImgDoc(d)) return; var c=SIGNED[d.storage_path]; if(c&&c.exp>Date.now()+60000) return;
+    // a file not moved yet still lives in trip-documents (older trips): sign it there instead
+    var sg=function(b){ return fetch(SUPABASE_URL+'/storage/v1/object/sign/'+b+'/'+d.storage_path,{method:'POST',headers:sbHeaders(),body:JSON.stringify({expiresIn:1800})}).then(function(r){ return r.ok?r.json():null; }); };
+    sg('trip-docs').then(function(j){ return (j&&j.signedURL)?j:sg('trip-documents'); })
+      .then(function(j){ if(j&&j.signedURL) SIGNED[d.storage_path]={url:SUPABASE_URL+'/storage/v1'+j.signedURL,exp:Date.now()+1700000}; }).catch(function(){}); }
+  function openSigned(d){ var c=SIGNED[d.storage_path]; if(!c||c.exp<Date.now()) return false;
+    if(/android/i.test(navigator.userAgent)){ var fn=String(d.name||'document'); if(!/\.pdf$/i.test(fn)) fn+='.pdf'; location.href=c.url+(c.url.indexOf('?')<0?'?':'&')+'download='+encodeURIComponent(fn); return true; }
+    var w=window.open(c.url,'_blank'); if(!w) location.href=c.url; return true; }
+  function fileDel(path){ if(!SB) return Promise.resolve(); var h=sbHeaders(); delete h['Content-Type'];
+    return fetch(SUPABASE_URL+'/storage/v1/object/'+(SECURE?'trip-docs':'trip-documents')+'/'+path,{method:'DELETE',headers:h}); }
+
+  window.renderDocs=function(){
+    var arr=loadDocs(), list=document.getElementById('doc-list'), empty=document.getElementById('doc-empty');
+    if(!list) return;
+    list.innerHTML='';
+    desc();
+    var mine=null;
+    if(window.pabMemberLayout && mdOn()){ var parts=pabMemberLayout(arr); arr=parts.group; mine=parts.mine; }
+    if(empty) empty.style.display=arr.length?'none':'block';
+    (mine?mine.items:[]).concat(arr).forEach(function(d){
+      var row=document.createElement('div');
+      row.className='pab-doc-row';
+      row.style.cssText='display:flex;align-items:center;gap:8px;background:var(--surface-sunken);border:1px solid var(--border-card);border-radius:12px;padding:10px 12px';
+      var isImg=isImgDoc(d);
+      var th=isImg&&(d.dataUrl||d.storage_path) ? '<img '+(d.dataUrl?'src="'+d.dataUrl+'"':'data-sbpath="'+esc(d.storage_path)+'" src=""')+' alt="" style="width:44px;height:44px;object-fit:cover;border-radius:8px;display:block">'
+        : '<span style="width:44px;height:44px;border-radius:8px;background:var(--blue-100);color:var(--blue-600);display:flex;align-items:center;justify-content:center">'+FILE+'</span>';
+      var size=(d.size&&typeof formatBytes==='function')?formatBytes(d.size):'';
+      var kt=kindOf(d), ok=canChange(d), tag=(d.member&&!d.mine&&window.pabMemberTag)?(kt?'<span style="display:inline-block;margin-top:3px;margin-inline-end:6px;padding:2px 8px;border-radius:999px;background:var(--surface-muted);color:var(--ink-5);font:var(--fw-bold) var(--text-12)/1.3 var(--font-ui)">'+esc(kt)+'</span>':'')+pabMemberTag():(kt?'<span style="display:inline-block;margin-top:3px;margin-inline-end:6px;padding:2px 8px;border-radius:999px;background:var(--surface-muted);color:var(--ink-5);font:var(--fw-bold) var(--text-12)/1.3 var(--font-ui)">'+esc(kt)+'</span>':'')+((PRIV||d.member)?'<span style="display:inline-block;margin-top:3px;padding:2px 8px;border-radius:999px;'+(d.shared!==false?'background:var(--blue-100);color:var(--blue-600)':'background:var(--surface-muted);color:var(--ink-5)')+';font:var(--fw-bold) var(--text-12)/1.3 var(--font-ui)">'+t(d.shared!==false?'grp':(STAFF?'trav':'mine'))+'</span>':'');
+      row.innerHTML='<button type="button" data-a="open" aria-label="'+esc(t('open')+': '+d.name)+'" title="'+t('open')+'" style="flex:0 0 44px;width:44px;height:44px;padding:0;border:none;background:none;cursor:pointer;border-radius:8px">'+th+'</button>'+
+        '<div style="flex:1;min-width:0"><div style="font:var(--fw-bold) var(--text-14)/1.3 var(--font-ui);color:var(--ink-1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><bdi>'+esc(d.name)+'</bdi></div>'+
+        (size?'<div style="font:var(--fw-medium) var(--text-12)/1.3 var(--font-ui);color:var(--ink-7)"><bdi dir="ltr">'+size+'</bdi></div>':'')+tag+'</div>'+(ok?
+        '<button type="button" data-a="ren" aria-label="'+esc(t('ren')+': '+d.name)+'" title="'+t('ren')+'" style="'+RB+';background:var(--surface-muted);color:var(--ink-5)">'+PEN+'</button>'+
+        '<button type="button" data-a="del" aria-label="'+esc(t('del')+': '+d.name)+'" title="'+t('del')+'" style="'+RB+';background:var(--red-100);color:var(--red-600)">'+BIN+'</button>':'');
+      row.addEventListener('click',function(e){
+        var b=e.target.closest('button[data-a]'); if(!b) return;
+        var a=b.getAttribute('data-a');
+        if(a==='open') openDoc(d.id); else if(a==='ren') renameDoc(d.id); else deleteDoc(d.id);
+      });
+      ((mine&&mine.items.indexOf(d)>=0)?mine.list:list).appendChild(row);
+      presign(d);
+    });
+    if(typeof sbBlobUrl==='function') [].forEach.call(list.querySelectorAll('img[data-sbpath]'),function(im){ sbBlobUrl(im.getAttribute('data-sbpath')).then(function(u){ im.src=u; }).catch(function(){}); });
+  };
+
+  window.renameDoc=function(id){
+    var d=find(id); if(!d || !canChange(d)) return;
+    var next=prompt(t('ask'), d.name); if(next===null) return;
+    next=next.trim(); if(!next||next===d.name) return;
+    if(d.storage_path && typeof sbInsertDocRow==='function' && typeof sbDeleteDocRow==='function'){
+      sbInsertDocRow(next, d.storage_path).then(function(r){
+        if(r && r.ok===false) throw new Error('insert failed');
+        return sbDeleteDocRow(id);
+      }).then(function(){
+        if(typeof loadDocsFromSupabase==='function') loadDocsFromSupabase();
+        else { save(loadDocs().map(function(x){ if(x.id===id) x.name=next; return x; })); renderDocs(); }
+      }).catch(function(){ alert(t('fail')); });
+    } else {
+      save(loadDocs().map(function(x){ if(x.id===id) x.name=next; return x; })); renderDocs();
+    }
+  };
+
+  function closeV(){ var v=document.getElementById('doc-viewer'); if(v) v.remove(); document.removeEventListener('keydown',keyV); }
+  function keyV(e){ if(e.key==='Escape') closeV(); }
+  window.closeDocViewer=closeV;
+  window.openDoc=function(id){
+    var d=find(id); if(!d) return;
+    var img=isImgDoc(d);
+    if(!d.dataUrl && d.storage_path){
+      // stored picture: fetched with the trip key and shown here; stored PDF: the app's own opener (signed link, Android download)
+      if(img && typeof sbBlobUrl==='function') return sbBlobUrl(d.storage_path).then(function(u){ show(d, u, true); }).catch(function(){ if(typeof appOpen==='function') appOpen(id); });
+      if(!img && openSigned(d)) return;
+      if(typeof appOpen==='function') return appOpen(id);
+      if(typeof sbBlobUrl==='function') return sbBlobUrl(d.storage_path).then(function(u){ show(d, u, img); }).catch(function(){ alert(t('openFail')); });
+    }
+    show(d, d.dataUrl, img);
+  };
+  function show(d, src, isImg){
+    closeV();
+    var v=document.createElement('div'); v.id='doc-viewer'; v.setAttribute('role','dialog'); v.setAttribute('aria-label',d.name);
+    v.style.cssText='position:fixed;inset:0;z-index:9999;background:#111;display:flex;flex-direction:column';
+    v.innerHTML='<div style="flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;background:#1c1c1e">'+
+      '<button type="button" aria-label="'+t('close')+'" style="'+RB+';background:rgba(255,255,255,.14);color:#fff"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'+
+      '<div style="flex:1;min-width:0;color:#fff;font:var(--fw-bold) var(--text-14)/1.3 var(--font-ui);overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><bdi>'+esc(d.name)+'</bdi></div></div>'+
+      '<div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:auto">'+
+      (isImg?'<img src="'+src+'" alt="" style="max-width:100%;max-height:100%;object-fit:contain">':'<iframe src="'+src+'" title="'+esc(d.name)+'" style="border:0;width:100%;height:100%;background:#fff"></iframe>')+'</div>';
+    v.querySelector('button').addEventListener('click',closeV);
+    document.body.appendChild(v); document.addEventListener('keydown',keyV);
+  }
+
+  window.deleteDoc=function(id){
+    var d=find(id); if(!d || !canChange(d)) return;
+    var forAll=!d.local && !d.member && (!PRIV || d.shared!==false);
+    if(!window.confirm(t(!forAll?'sure':(PRIV?'sureGrp':'sureAll')).replace('%s',d.name))) return;
+    // the file first, while its row still says whose it is (the server checks that), then the row
+    var okr=function(r){ if(r&&r.ok===false&&r.status!==404) throw new Error('del'); return r; };
+    var p=d.storage_path?fileDel(d.storage_path).then(okr):Promise.resolve();
+    if(!d.local) p.then(function(){ return typeof sbDeleteDocRow==='function'?sbDeleteDocRow(id).then(okr):null; })
+      .catch(function(){ alert(t('delFail')); if(typeof loadDocsFromSupabase==='function') loadDocsFromSupabase(); });
+    save(loadDocs().filter(function(x){return x.id!==id;}));
+    renderDocs();
+  };
+
+  // uploading from the screen: a line while it works, the 15 MB limit checked after a picture is made smaller, messages in the app's language
+  var busy=0;
+  function status(on){ var el=document.getElementById('pab-doc-status'), l=document.getElementById('doc-list');
+    if(!el&&l){ el=document.createElement('div'); el.id='pab-doc-status'; el.setAttribute('role','status'); el.style.cssText='margin-top:14px;font:var(--fw-medium) var(--text-14)/1.5 var(--font-ui);color:var(--ink-6)'; l.parentNode.insertBefore(el,l); }
+    if(el){ el.textContent=on?t('uploading'):''; el.style.display=on?'block':'none'; } }
+  // the row first, then the file (QA 10.12): the server reads a file only when a row of the trip names it, and a participant may add the
+  // file of their own new row only. If the file fails, the row is taken back, so nothing is left half-way (a row is always the asker's own).
+  function rowThenFile(name, path, blob, type, extra){
+    var fail=function(what, r){ var e=new Error(what); e.status=r&&r.status; return e; };
+    return sbInsertDocRow(name, path, extra).then(function(r){ if(r&&r.ok===false) throw fail('row', r); return sbUploadFile(path, blob, type); })
+      .then(function(r){ if(!r.ok) throw fail('upload', r); })
+      .catch(function(e){
+        fetch(SUPABASE_URL+'/rest/v1/trip_documents?trip_key=eq.'+encodeURIComponent(TK)+'&storage_path=eq.'+encodeURIComponent(path),{method:'DELETE',headers:sbHeaders()}).catch(function(){});
+        throw e; });
+  }
+  // a public sample trip has no key of its own, and the server takes no files from it (lockdown, 16.12). Dana (17.12): there a file is
+  // kept on this phone only, so a tester sees it work and nothing of a stranger's is stored with us. 1 MB: the phone's storage is shared by
+  // every packandboard.com page, and a big file would leave a real trip on the same phone no room to save.
+  function keepLocal(blob, type, name, done){
+    if(blob.size>1024*1024){ done(); alert(t('localBig').replace('%s',name)); return; }
+    var rd=new FileReader();
+    rd.onload=function(){
+      var arr=loadDocs(); arr.push({id:'loc-'+Date.now()+'-'+Math.random().toString(36).slice(2,8), name:name, type:type||'application/pdf', size:blob.size,
+        dataUrl:String(rd.result), local:true, shared:false, owner:ASK});
+      try{ localStorage.setItem(DOCS_KEY,JSON.stringify(arr)); }catch(x){ done(); alert(t('localFull').replace('%s',name)); return; }
+      done(); renderDocs();
+    };
+    rd.onerror=function(){ done(); alert(t('upFail').replace('%s',name)); };
+    rd.readAsDataURL(blob);
+  }
+  if(SB && TK && typeof sbUploadFile==='function'){
+    window.handleDocUpload=function(files){
+      if(!files||!files.length) return;
+      [].forEach.call(files,function(file){
+        var isImage=file.type&&file.type.indexOf('image')===0;
+        if(!isImage && file.size>15*1024*1024){ alert(t('big').replace('%s',file.name)); return; }
+        busy++; status(true);
+        var done=function(){ busy=Math.max(0,busy-1); if(!busy) status(false); };
+        var up=function(blob, type){
+          if(blob.size>15*1024*1024){ done(); alert(t('big').replace('%s',file.name)); return; }
+          var path=TK+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+          if(SAMPLE) return keepLocal(blob, type, file.name, done);
+          rowThenFile(file.name, path, blob, type)
+            .then(function(){ done(); loadDocsFromSupabase(); })
+            .catch(function(e){
+              // the server answered no (not a lost connection)
+              done(); alert(t(e && e.status ? 'refused' : 'upFail').replace('%s',file.name)); });
+        };
+        if(isImage && typeof compressImageToBlob==='function') compressImageToBlob(file,function(b){ up(b||file,'image/jpeg'); });
+        else up(file, file.type||'application/pdf');
+      });
+      var inp=document.getElementById('doc-input'); if(inp) try{ inp.value=''; }catch(e){}
+    };
+  }
+
+  // one file into Documents, with optional fields of its row (booking, kind): the manager's booking form uses it (add_trip_editing.py)
+  window.pabUploadDoc=function(file, extra){
+    return new Promise(function(ok, no){
+      if(!SB||!TK||typeof sbUploadFile!=='function') return no(new Error('no server'));
+      if(file.size>15*1024*1024) return no(new Error('big'));
+      var up=function(blob, type){ var path=TK+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+        rowThenFile(file.name, path, blob, type, extra).then(function(){ loadDocsFromSupabase(); ok(); }).catch(no); };
+      if(file.type&&file.type.indexOf('image')===0&&typeof compressImageToBlob==='function') compressImageToBlob(file,function(b){ up(b,'image/jpeg'); });
+      else up(file, file.type||'application/pdf');
+    });
+  };
+
+  // a document that belongs to a booking (row.booking) also gets a button on that booking's card, in "פרטי הזמנות" and on the home flight card.
+  // The card is the one with data-booking="<booking>", or else the one whose text holds it (a flight number, a confirmation code, a hotel name).
+  var painting=false;
+  function bookingCards(){ var g=document.getElementById('bookings-grid'), out=[].slice.call(document.querySelectorAll('[data-booking]'));
+    if(g) [].forEach.call(g.children,function(c){ if(out.indexOf(c)<0) out.push(c); });
+    var f=document.getElementById('home-flight-card'); if(f&&out.indexOf(f)<0) out.push(f); return out; }
+  function norm(x){ return String(x||'').toLowerCase().replace(/\s+/g,' ').trim(); }
+  window.paintBookingDocs=function(){
+    if(painting) return; painting=true;
+    try{
+      [].forEach.call(document.querySelectorAll('.pab-bk-doc'),function(n){ n.remove(); });
+      var docs=loadDocs().filter(function(d){ return d.booking; }); if(!docs.length) return;
+      var cards=bookingCards();
+      // every card that matches: a flight's ticket opens from the flights booking and from the home flight card
+      var by={}; docs.forEach(function(d){ var k=norm(d.booking);
+        var hit=cards.filter(function(x){ return norm(x.getAttribute('data-booking'))===k; });
+        if(!hit.length && k.length>=3) hit=cards.filter(function(x){ return norm(x.textContent).indexOf(k)>=0; });
+        hit.forEach(function(c){ var i=cards.indexOf(c); (by[i]=by[i]||{c:c,d:[]}).d.push(d); }); });
+      Object.keys(by).forEach(function(i){ var c=by[i].c, list=by[i].d;
+        var box=document.createElement('div'); box.className='pab-bk-doc'; box.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin-top:12px';
+        list.forEach(function(d){ var b=document.createElement('button'); b.type='button';
+          b.style.cssText='display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:8px 14px;border:none;cursor:pointer;background:var(--blue-100);color:var(--blue-600);border-radius:var(--radius-pill,999px);font:var(--fw-bold) var(--text-13)/1 var(--font-ui)';
+          b.innerHTML=FILE.replace('width="20" height="20"','width="16" height="16"')+'<span><bdi>'+esc(list.length>1?d.name:t('bkdoc'))+'</bdi></span>';
+          b.setAttribute('aria-label',t('bkdoc')+': '+d.name);
+          b.addEventListener('click',function(e){ e.stopPropagation(); openDoc(d.id); if(typeof presign==='function') presign(d); });
+          box.appendChild(b); });
+        c.appendChild(box); });
+      docs.forEach(function(d){ presign(d); });
+    } finally { painting=false; }
+  };
+  var rd=window.renderDocs; window.renderDocs=function(){ rd.apply(this,arguments); paintBookingDocs(); };
+  // the trip's bookings are drawn by the page's own scripts (and redrawn by editing): paint again whenever the cards change
+  var pt=null, watch=function(){ if(painting) return; clearTimeout(pt); pt=setTimeout(paintBookingDocs,120); };
+  ['bookings-grid','home-flight-card'].forEach(function(id){ var el=document.getElementById(id);
+    if(el&&window.MutationObserver) new MutationObserver(function(ms){ if(ms.every(function(m){ return [].every.call(m.addedNodes,function(n){ return n.classList&&n.classList.contains('pab-bk-doc'); })&&[].every.call(m.removedNodes,function(n){ return n.classList&&n.classList.contains('pab-bk-doc'); }); })) return; watch(); }).observe(el,{childList:true,subtree:true}); });
+
+  // =====================================================================================================================================
+  // Personal documents for each participant (PROJECT_SPEC 2026-12-10). Design: team/design-mocks/personal-docs/ (11 states).
+  // Words: team/design-mocks/personal-docs/copy.md (keys pd_*), all here in one dictionary, Hebrew and English (Spanish apps: English).
+  // A quiet panel at the top of the documents screen (not a gate), then "המסמכים שלך" and "לכל הקבוצה"; a reminder on the home screen
+  // 14 days before the flight and again 2 days before. Phone numbers are sent once to pab-member (which hashes them) and never kept here,
+  // except the last 4 digits for "מספר שמסתיים ב-".
+  var PD={
+    id_title:{he:'המסמכים האישיים שלך',en:'Your personal documents'},
+    id_text:{he:'כרטיס טיסה, ויזה או דרכון שהסוכנות הכינה בשבילך. מזדהים פעם אחת בטלפון הזה, עם קוד בוואטסאפ.',en:'Your boarding pass, visa or passport, prepared by the agency. Verify once on this phone with a WhatsApp code.'},
+    id_tip:{he:'כדאי להזדהות לפני הטיסה. בחו״ל SMS לא תמיד מגיע.',en:'Best to do this before your flight. Text messages don\'t always arrive abroad.'},
+    id_btn:{he:'הזדהות במספר טלפון',en:'Verify by phone'},
+    id_group_note:{he:'מסמכים מהסוכנות לכל הקבוצה מופיעים כאן גם בלי הזדהות.',en:'Documents from the agency for the whole group appear here without verifying.'},
+    step1:{he:'שלב 1 מתוך 2',en:'Step 1 of 2'}, phone_title:{he:'מספר הטלפון שלך',en:'Your phone number'},
+    phone_label:{he:'המספר שמסרת לסוכנות',en:'The number you gave the agency'},
+    phone_hint:{he:'אפשר מספר ישראלי או מספר עם קידומת מדינה, כמו <bdi dir="ltr">+44</bdi>.',en:'An Israeli number, or one with a country code, like <bdi dir="ltr">+44</bdi>.'},
+    phone_il:{he:'מספר ישראלי',en:'Israeli number'},
+    phone_intl:{he:'קידומת <bdi dir="ltr">{code}</bdi>: {country}',en:'Country code <bdi dir="ltr">{code}</bdi>: {country}'},
+    phone_privacy:{he:'המספר משמש רק לשליחת הקוד, ולא נשמר אצלנו.',en:'The number is used only to send the code. We don\'t keep it.'},
+    send_wa:{he:'שליחת קוד בוואטסאפ',en:'Send WhatsApp code'}, send_sms_nowa:{he:'אין וואטסאפ? שליחה ב-SMS',en:'No WhatsApp? Send by SMS'},
+    cancel:{he:'ביטול',en:'Cancel'},
+    phone_bad:{he:'המספר לא נראה שלם. אפשר להקליד מספר ישראלי, כמו <bdi dir="ltr">052-1234567</bdi>, או מספר עם קידומת מדינה.',en:'This number looks incomplete. Enter an Israeli number, like <bdi dir="ltr">052-1234567</bdi>, or one with a country code.'},
+    sending:{he:'שולחים קוד…',en:'Sending code…'},
+    step2:{he:'שלב 2 מתוך 2',en:'Step 2 of 2'}, code_title:{he:'הקלדת הקוד',en:'Enter the code'},
+    code_text_wa:{he:'אם המספר ברשימת הטיול, קוד בן 6 ספרות בדרך אליו בוואטסאפ.',en:'If this number is on the trip list, a 6-digit code is on its way by WhatsApp.'},
+    code_text_sms:{he:'אם המספר ברשימת הטיול, קוד בן 6 ספרות בדרך אליו ב-SMS.',en:'If this number is on the trip list, a 6-digit code is on its way by SMS.'},
+    code_to:{he:'המספר: <bdi dir="ltr">{phone}</bdi>',en:'Number: <bdi dir="ltr">{phone}</bdi>'},
+    change_num:{he:'שינוי מספר',en:'Change number'}, code_aria:{he:'קוד בן 6 ספרות',en:'6-digit code'},
+    code_valid:{he:'הקוד בתוקף 10 דקות.',en:'The code is valid for 10 minutes.'},
+    code_btn:{he:'אישור הקוד',en:'Confirm code'}, checking:{he:'בודקים את הקוד…',en:'Checking the code…'},
+    resend_wait:{he:'קוד חדש בעוד <bdi dir="ltr">{t}</bdi>',en:'New code in <bdi dir="ltr">{t}</bdi>'},
+    resend_wa:{he:'שליחה חוזרת בוואטסאפ',en:'Resend on WhatsApp'}, resend_sms:{he:'לא הגיע? שליחה ב-SMS',en:'Didn\'t get it? Send by SMS'},
+    resend_sms2:{he:'שליחה חוזרת ב-SMS',en:'Resend by SMS'},   /* new (dev, after design-review): the code already went by SMS */
+    err_wrong:{he:'<b>הקוד לא תואם.</b> כדאי לבדוק את ההודעה ולהקליד שוב. נשארו {n} ניסיונות.',en:'<b>That code doesn\'t match.</b> Check the message and try again. {n} tries left.'},
+    err_wrong_1:{he:'<b>הקוד לא תואם.</b> כדאי לבדוק את ההודעה ולהקליד שוב. נשאר ניסיון אחד.',en:'<b>That code doesn\'t match.</b> Check the message and try again. 1 try left.'},
+    err_expired:{he:'<b>הקוד כבר לא בתוקף.</b> עברו יותר מ-10 דקות. אפשר לבקש קוד חדש.',en:'<b>This code has expired.</b> It\'s been more than 10 minutes. You can ask for a new one.'},
+    new_wa:{he:'שליחת קוד חדש',en:'Send new code'}, new_sms:{he:'שליחה ב-SMS',en:'Send by SMS'},
+    err_tries:{he:'<b>יותר מדי ניסיונות.</b> אפשר לנסות שוב בעוד {min} דקות. בינתיים הטיול ומסמכי הקבוצה פתוחים כרגיל.',en:'<b>Too many tries.</b> You can try again in {min} minutes. The trip and group documents stay open in the meantime.'},
+    nocode_title:{he:'לא הגיע קוד?',en:'No code yet?'},
+    nocode_text:{he:'כדאי לבדוק שזה המספר שמסרת לסוכנות. אם כן, אפשר לפנות לסוכנות ולבקש שתוסיף אותו לרשימת הטיול.',en:'Check that this is the number you gave the agency. If it is, ask the agency to add it to the trip list.'},
+    err_sends:{he:'<b>נשלחו כבר כמה קודים.</b> אפשר לבקש קוד חדש בעוד שעה. קוד שכבר הגיע תקף 10 דקות מהשליחה.',en:'<b>Several codes have already been sent.</b> You can ask for a new one in an hour. A code you already got works for 10 minutes after it was sent.'},
+    have_code:{he:'הקלדת קוד',en:'Enter code'},
+    err_offline:{he:'אין חיבור לאינטרנט. אפשר להזדהות כשיש רשת.',en:'No internet connection. You can verify once you\'re online.'},
+    err_server:{he:'הקוד לא נשלח. כדאי לנסות שוב בעוד רגע.',en:'The code wasn\'t sent. Try again in a moment.'},
+    err_ended:{he:'ההזדהות בטלפון הזה הסתיימה, והמסמכים האישיים לא מוצגים כאן. אפשר להזדהות שוב.',en:'Verification on this phone has ended, so personal documents aren\'t shown here. You can verify again.'},
+    ok_n:{he:'זוהית. {n} מסמכים אישיים מהסוכנות מחכים כאן.',en:'You\'re verified. {n} personal documents from the agency are here.'},
+    ok_1:{he:'זוהית. מסמך אישי אחד מהסוכנות מחכה כאן.',en:'You\'re verified. 1 personal document from the agency is here.'},
+    ok_0:{he:'זוהית. מסמכים אישיים מהסוכנות יופיעו כאן כשיתווספו.',en:'You\'re verified. Personal documents from the agency will appear here once they\'re added.'},
+    who:{he:'מזוהה בטלפון הזה',en:'Verified on this phone'}, who_num:{he:'מספר שמסתיים ב-<bdi dir="ltr">{last4}</bdi>',en:'Number ending in <bdi dir="ltr">{last4}</bdi>'},
+    logout:{he:'יציאה',en:'Sign out'},
+    logout_sure:{he:'לצאת בטלפון הזה? המסמכים האישיים לא יוצגו כאן עד הזדהות מחדש. הם לא נמחקים.',en:'Sign out on this phone? Your personal documents won\'t show here until you verify again. They aren\'t deleted.'},
+    logout_done:{he:'יצאת. המסמכים האישיים לא מוצגים בטלפון הזה.',en:'You\'re signed out. Personal documents aren\'t shown on this phone.'},
+    sec_mine:{he:'המסמכים שלך',en:'Your documents'}, sec_mine_sub:{he:'רק אצלך',en:'Only you'}, sec_grp:{he:'לכל הקבוצה',en:'Whole group'},
+    tag_own:{he:'אישי',en:'Personal'}, tag_own_aria:{he:'מסמך אישי מהסוכנות. רק אצלך.',en:'Personal document from the agency. Only you can see it.'},
+    upl_note:{he:'מסמך שמוסיפים כאן הוא שלך: הוא מופיע בכל טלפון שהזדהית בו, ואף אחד אחר לא רואה אותו, גם לא הסוכנות.',en:'A document you add here is yours: it shows on every phone where you\'ve verified, and no one else can see it, not even the agency.'},
+    rem14_title:{he:'לפני הטיסה: הזדהות קצרה',en:'Before your flight: a quick check\u2011in'},
+    rem14_text:{he:'הסוכנות הכינה מסמכים אישיים לכל משתתף. הקוד מגיע בוואטסאפ, ועדיף לקבל אותו עוד בארץ.',en:'The agency has prepared personal documents for each traveller. The code comes by WhatsApp, and it\'s best to get it before you leave.'},
+    rem2_title:{he:'עוד יומיים טסים',en:'Your flight is in 2 days'},
+    rem2_text:{he:'המסמכים האישיים שלך מחכים במסמכים. כדאי להזדהות עכשיו, כי בחו״ל SMS לא תמיד מגיע.',en:'Your personal documents are waiting in Documents. Verify now: text messages don\'t always arrive abroad.'},
+    rem_btn:{he:'הזדהות',en:'Verify'}, rem_later:{he:'אחר כך',en:'Later'}, close:{he:'סגירה',en:'Close'}};
+  var pd=function(k, v){ var e=PD[k], s=e[L()==='he'?'he':'en']; if(v) for(var x in v) s=s.split('{'+x+'}').join(v[x]); return s; };
+  window.pabMemberText=PD;   /* one dictionary: the checks read it */
+  var COUNTRY={'1':['ארה״ב או קנדה','USA or Canada'],'7':['רוסיה','Russia'],'27':['דרום אפריקה','South Africa'],'30':['יוון','Greece'],'31':['הולנד','Netherlands'],'32':['בלגיה','Belgium'],
+    '33':['צרפת','France'],'34':['ספרד','Spain'],'36':['הונגריה','Hungary'],'39':['איטליה','Italy'],'40':['רומניה','Romania'],'41':['שווייץ','Switzerland'],'43':['אוסטריה','Austria'],
+    '44':['בריטניה','United Kingdom'],'45':['דנמרק','Denmark'],'46':['שוודיה','Sweden'],'47':['נורווגיה','Norway'],'48':['פולין','Poland'],'49':['גרמניה','Germany'],'52':['מקסיקו','Mexico'],
+    '54':['ארגנטינה','Argentina'],'55':['ברזיל','Brazil'],'61':['אוסטרליה','Australia'],'64':['ניו זילנד','New Zealand'],'81':['יפן','Japan'],'90':['טורקיה','Turkey'],
+    '351':['פורטוגל','Portugal'],'353':['אירלנד','Ireland'],'358':['פינלנד','Finland'],'359':['בולגריה','Bulgaria'],'380':['אוקראינה','Ukraine'],'420':['צ׳כיה','Czechia']};
+  // the same rules as normPhone in the Edge Function and norm_phone in scripts/trip_members.py
+  function normPhone(raw){ var s=String(raw==null?'':raw).trim(); if(!s||s.length>40) return null;
+    s=s.replace(/[\s\-(). ‎‏‪-‮⁦-⁩]/g,''); if(s.indexOf('00')===0) s='+'+s.slice(2);
+    if(s.charAt(0)==='+'){ var d=s.slice(1); if(!/^[1-9][0-9]{6,14}$/.test(d)) return null; if(d.indexOf('9720')===0) d='972'+d.slice(4);
+      if(d.indexOf('972')===0 && !/^972[1-9][0-9]{7,8}$/.test(d)) return null; return '+'+d; }
+    if(!/^[0-9]+$/.test(s)) return null; if(/^0[1-9][0-9]{7,8}$/.test(s)) return '+972'+s.slice(1); if(/^972[1-9][0-9]{7,8}$/.test(s)) return '+'+s;
+    if(/^5[0-9]{8}$/.test(s)) return '+972'+s; return null; }
+  window.pabNormPhone=normPhone;
+  function countryOf(e){ if(!e) return ''; if(e.indexOf('+972')===0) return pd('phone_il');
+    for(var n=3;n>=1;n--){ var c=e.slice(1,1+n); if(COUNTRY[c]) return pd('phone_intl',{code:'+'+c,country:COUNTRY[c][L()==='he'?0:1]}); }
+    return pd('phone_intl',{code:'+'+e.slice(1,e.length>11?4:3),country:L()==='he'?'מספר מחו״ל':'outside Israel'}); }
+  var I2=function(w,p){ return '<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'; };
+  var IC={ID:I2(22,'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4"/><path d="M15 10h3M15 13.5h3"/>'),
+    LOCK:I2(16,'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'), LOCK12:I2(12,'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
+    CHAT:I2(18,'<path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.5A8.4 8.4 0 1 1 21 11.5z"/>'), SMS:I2(16,'<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18h3"/>'),
+    ALERT:I2(20,'<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><circle cx="12" cy="16.5" r=".6" fill="currentColor"/>'),
+    INFO:I2(20,'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/>'), CLOCK:I2(20,'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+    CHECK:I2(18,'<polyline points="5,12.5 10,17 19,7.5"/>'), X:I2(18,'<path d="M6 6l12 12M18 6L6 18"/>')};
+  // the look of the mock, in the app's own colour tokens (each trip's palette)
+  if(!document.getElementById('pab-md-style')){ var st=document.createElement('style'); st.id='pab-md-style'; st.textContent=
+    '.pmd{background:var(--blue-100);border-radius:14px;padding:16px;margin:0 0 18px;text-align:start}'+
+    '.pmd-head{display:flex;align-items:center;gap:12px}.pmd-ic{flex:0 0 40px;width:40px;height:40px;border-radius:12px;background:#fff;color:var(--navy-800);display:flex;align-items:center;justify-content:center}'+
+    '.pmd-title{font:700 15.5px/1.35 var(--font-ui);color:var(--ink-1);margin:0}.pmd-step{font:700 12px/1.3 var(--font-ui);color:var(--blue-600);margin:0 0 2px}'+
+    '.pmd-text{margin:10px 0 14px;font:500 14px/1.6 var(--font-ui);color:var(--ink-6)}.pmd-tip{margin:-8px 0 14px;font:500 13px/1.5 var(--font-ui);color:var(--ink-7)}'+
+    '.pmd-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:999px;padding:12px 20px;font:700 14.5px/1.2 var(--font-ui);min-height:44px;cursor:pointer;background:var(--blue-500);color:#fff}'+
+    '.pmd-btn[disabled]{background:var(--surface-muted);color:var(--ink-6);cursor:default}.pmd-btn svg{flex:0 0 auto}.pmd-block{width:100%}'+
+    '.pmd-link{background:none;border:none;padding:0;min-height:44px;display:inline-flex;align-items:center;gap:6px;font:700 14px/1.3 var(--font-ui);color:var(--blue-600);text-decoration:underline;text-underline-offset:3px;cursor:pointer}'+
+    '.pmd-link.muted{color:var(--ink-7);text-decoration:none;font-weight:500}.pmd-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:6px}'+
+    '.pmd-label{display:block;font:700 14px/1.3 var(--font-ui);color:var(--ink-2);margin:14px 0 8px}'+
+    '.pmd-tel{width:100%;box-sizing:border-box;height:52px;border:1.5px solid var(--border-card);border-radius:12px;background:#fff;padding:0 14px;font:500 18px/1 var(--font-ui);color:var(--ink-1);letter-spacing:.5px;text-align:left;direction:ltr}'+
+    '.pmd-tel:focus{outline:none;border-color:var(--navy-700);box-shadow:0 0 0 3px rgba(65,122,130,.25)}.pmd-tel.err{border-color:var(--red-600)}'+
+    '.pmd-code{letter-spacing:.55em;text-align:center;font:700 24px/1 var(--font-ui);height:56px;padding:0 0 0 .55em}'+
+    '[id^="pab-md"] bdi{white-space:nowrap}'+
+    '.pmd-codebox{max-width:360px;margin:0 auto}.pmd-tel[disabled]{background:var(--surface-muted);border-color:var(--border-card);color:var(--ink-7);cursor:not-allowed}'+
+    '.pmd-row.pmd-row-start{justify-content:flex-start;column-gap:20px;row-gap:0}.pmd-to .pmd-link{min-height:32px}.pmd-hintc p{text-wrap:pretty}.pmd-text,.pmd-note{text-wrap:pretty}'+
+    '.pmd-hint{margin:8px 0 0;font:500 13px/1.5 var(--font-ui);color:var(--ink-7)}.pmd-detect{display:flex;align-items:center;gap:6px;margin:8px 0 0;font:700 13px/1.4 var(--font-ui);color:var(--blue-600)}'+
+    '.pmd-privacy{display:flex;align-items:center;gap:8px;margin:14px 0;font:500 13px/1.5 var(--font-ui);color:var(--ink-6)}.pmd-privacy svg{flex:0 0 16px}'+
+    '.pmd-to{display:flex;align-items:center;gap:2px 8px;flex-wrap:wrap;margin:0 0 12px;font:500 14px/1.5 var(--font-ui);color:var(--ink-2)}.pmd-to bdi{font-weight:700}'+
+    '.pmd-valid{text-align:center;margin:8px 0 14px;font:500 13px/1.5 var(--font-ui);color:var(--ink-7)}.pmd-timer{font:500 14px/1.3 var(--font-ui);color:var(--ink-6)}'+
+    '.pmd-alert{display:flex;align-items:flex-start;gap:10px;border-radius:12px;padding:12px 14px;margin:6px 0 12px;font:500 14px/1.55 var(--font-ui)}.pmd-alert svg{flex:0 0 20px;margin-top:1px}'+
+    '.pmd-alert b{font-weight:700}.pmd-alert.bad{background:var(--red-100);color:#9E2238}.pmd-alert.info{background:#fff;color:var(--ink-2);border:1px solid var(--border-card)}'+
+    '.pmd-who{display:flex;align-items:center;gap:10px;background:var(--blue-100);border-radius:12px;padding:6px 12px;margin:0 0 16px}'+
+    '.pmd-who-ic{flex:0 0 32px;width:32px;height:32px;border-radius:50%;background:var(--navy-800);color:#fff;display:flex;align-items:center;justify-content:center}'+
+    '.pmd-who-t{flex:1;min-width:0;font:700 14px/1.35 var(--font-ui);color:var(--ink-1)}.pmd-who-t small{display:block;font:500 12.5px/1.35 var(--font-ui);color:var(--ink-6)}'+
+    '.pmd-sec{display:flex;align-items:center;justify-content:space-between;gap:8px;font:800 13.5px/1.2 var(--font-ui);letter-spacing:1.4px;color:var(--blue-600);padding-bottom:10px;border-bottom:1px solid var(--border-rule,var(--border-card));margin:4px 0 12px}'+
+    '.pmd-sec small{letter-spacing:0;font:500 12.5px/1.2 var(--font-ui);color:var(--ink-7)}'+
+    '.pmd-toast{display:flex;align-items:center;gap:8px;margin:0 0 14px;padding:10px 12px;border-radius:12px;background:#E5F2EC;color:#1E5A45;font:700 14px/1.4 var(--font-ui)}.pmd-toast svg{flex:0 0 18px}'+
+    '.pmd-note{margin:10px 0 18px;font:500 13px/1.55 var(--font-ui);color:var(--ink-6)}.pmd-desc{margin:0 0 16px;font:500 14px/1.6 var(--font-ui);color:var(--ink-6)}'+
+    '.pmd-own{display:inline-flex;align-items:center;gap:4px;margin-top:3px;padding:2px 8px;border-radius:999px;background:var(--navy-800);color:#fff;font:var(--fw-bold,700) var(--text-12,12px)/1.3 var(--font-ui)}'+
+    '.pmd-hintc{position:relative;display:flex;gap:12px;align-items:flex-start;margin-top:14px;background:var(--surface-card);border:1px solid var(--border-card);border-radius:14px;padding:14px 14px 12px;text-align:start}'+
+    '.pmd-hintc .pmd-ic{background:var(--blue-100)}.pmd-hintc .pmd-x{position:absolute;top:4px;inset-inline-end:4px;width:44px;height:44px;border:none;background:none;color:var(--ink-7);display:flex;align-items:center;justify-content:center;border-radius:999px;cursor:pointer}'+
+    '.pmd-hintc h3{margin:2px 0 4px;padding-inline-end:34px;font:700 15px/1.35 var(--font-ui);color:var(--ink-1)}.pmd-hintc p{margin:0 0 10px;font:500 13.5px/1.55 var(--font-ui);color:var(--ink-6)}'+
+    '.pmd-hintc .pmd-acts{display:flex;align-items:center;gap:14px}.pmd-hintc .pmd-btn{padding:10px 16px;min-height:44px;font-size:14px}';
+    document.head.appendChild(st); }
+
+  window.pabMemberTag=function(){ return '<span class="pmd-own" role="img" aria-label="'+esc(pd('tag_own_aria'))+'">'+IC.LOCK12+'<span aria-hidden="true">'+pd('tag_own')+'</span></span>'; };
+
+  // ---- the layout: panel, "המסמכים שלך" (identified, or own uploads from before), upload button + note, "לכל הקבוצה"
+  var F={};   // the panel's state: step intro|phone|code|who, phone, ch, err, sent, sends, busy, toast, ended
+  try{ F.ended=localStorage.getItem(MKEY+'.ended')==='1'; }catch(e){}
+  function el(id, tag, before, cls){ var e=document.getElementById(id); if(!e){ e=document.createElement(tag||'div'); e.id=id; if(cls) e.className=cls; before.parentNode.insertBefore(e, before); } return e; }
+  window.pabMemberLayout=function(arr){
+    var list=document.getElementById('doc-list'), card=list.parentNode, descP=card.querySelector('[data-i18n="docsDesc"]'), inp=document.getElementById('doc-input');
+    var upBtn=inp?inp.nextElementSibling:null, empty=document.getElementById('doc-empty');
+    var top=el('pab-md-top','div',descP||card.firstChild);
+    var mineSec=el('pab-md-mine-sec','div',descP||card.firstChild,'pmd-sec'), mineList=el('pab-md-mine','div',descP||card.firstChild);
+    mineList.style.cssText='display:flex;flex-direction:column;gap:10px'; mineList.innerHTML='';
+    var note=el('pab-md-note','p',descP||card.firstChild,'pmd-note'), grpSec=el('pab-md-grp-sec','div',empty||list,'pmd-sec');
+    var group=arr.filter(function(d){ return !d.member && d.shared!==false; }), mine=arr.filter(function(d){ return group.indexOf(d)<0 && (!d.member || (ME && d.member===ME.m)); });
+    var showMine=!!ME || mine.length>0;
+    mineSec.style.display=showMine?'flex':'none'; mineSec.innerHTML='<span>'+pd('sec_mine')+'</span><small>'+pd('sec_mine_sub')+'</small>';
+    // before identifying: the panel and the group's documents (the mock, state 1); after: the upload button sits under "המסמכים שלך"
+    if(descP) descP.style.display='none';
+    // the button sits at the start of its line, in the language's direction (the card itself stays right-to-left)
+    if(upBtn){ var he=L()==='he'; upBtn.style.display=ME?'flex':'none'; upBtn.style.width='fit-content'; upBtn.style.marginTop='14px';
+      upBtn.style.marginLeft=he?'auto':'0'; upBtn.style.marginRight=he?'0':'auto'; upBtn.dir=he?'rtl':'ltr'; }
+    note.textContent=ME?pd('upl_note'):pd('id_group_note'); note.style.marginTop=ME?'10px':'0';
+    var anchor=descP||list, order=ME?[top,mineSec,mineList,inp,upBtn,note]:[top,note,mineSec,mineList];
+    order.forEach(function(n){ if(n) anchor.parentNode.insertBefore(n, anchor); });
+    grpSec.innerHTML='<span>'+pd('sec_grp')+'</span>'; grpSec.style.marginTop='18px';
+    [top,mineSec,mineList,note,grpSec,list,empty].forEach(function(n){ if(n) n.dir=L()==='he'?'rtl':'ltr'; });
+    if(empty){ empty.textContent=t('emptyT'); }
+    paint();
+    return {group:group, mine:{items:mine, list:mineList}};
+  };
+
+  // ---- the panel
+  var timerT=null;
+  function fnCall(body){
+    if(!navigator.onLine) return Promise.reject(new Error('offline'));
+    var h={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'};
+    if(typeof PAB_SB_KEY!=='undefined') h['x-pab-key']=PAB_SB_KEY;
+    if(ME) h['x-pab-member']=ME.t;
+    body.trip=TK; body.lang=L()==='he'?'he':'en';
+    return fetch(SUPABASE_URL+'/functions/v1/pab-member',{method:'POST',headers:h,body:JSON.stringify(body)})
+      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ j._s=r.status; return j; }); });
+  }
+  function alertBox(kind, icon, html){ return '<div class="pmd-alert '+kind+'" role="'+(kind==='bad'?'alert':'status')+'">'+icon+'<span>'+html+'</span></div>'; }
+  function head(step, title){ return '<div class="pmd-head"><span class="pmd-ic">'+IC.ID+'</span><div>'+(step?'<p class="pmd-step">'+step+'</p>':'')+'<p class="pmd-title">'+title+'</p></div></div>'; }
+  function mmss(s){ s=Math.max(0,Math.ceil(s)); return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2); }
+  function paint(){
+    var top=document.getElementById('pab-md-top'); if(!top) return;
+    clearTimeout(timerT);
+    var h='', step=ME?'who':(F.step||'intro');
+    if(F.toast) h+='<div class="pmd-toast" role="status">'+IC.CHECK+'<span>'+pd(F.toast[0],F.toast[1])+'</span></div>';
+    if(step==='who'){
+      h+='<div class="pmd-who"><span class="pmd-who-ic">'+IC.LOCK+'</span><div class="pmd-who-t">'+pd('who')+(ME.l?'<small>'+pd('who_num',{last4:esc(ME.l)})+'</small>':'')+'</div>'+
+        '<button type="button" class="pmd-link muted" data-md="logout">'+pd('logout')+'</button></div>';
+    } else if(step==='intro'){
+      h+='<div class="pmd">'+head('',pd('id_title'))+'<p class="pmd-text">'+pd('id_text')+'</p><p class="pmd-tip">'+pd('id_tip')+'</p>'+
+        (F.ended?alertBox('info',IC.INFO,pd('err_ended')):'')+
+        '<button type="button" class="pmd-btn" data-md="start">'+IC.LOCK+pd('id_btn')+'</button></div>';
+    } else if(step==='phone'){
+      var e164=normPhone(F.phone||''), shown=F.phone||'';
+      h+='<div class="pmd">'+head(pd('step1'),pd('phone_title'))+
+        '<label class="pmd-label" for="pab-md-tel">'+pd('phone_label')+'</label>'+
+        '<input id="pab-md-tel" class="pmd-tel'+(F.err==='phone'?' err':'')+'" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" value="'+esc(shown)+'"'+(F.err==='phone'?' aria-invalid="true" aria-describedby="pab-md-err"':' aria-describedby="pab-md-telhelp"')+'>'+
+        '<p class="pmd-hint" id="pab-md-telhelp">'+pd('phone_hint')+'</p>'+
+        '<p class="pmd-detect" id="pab-md-detect" aria-live="polite">'+(e164?IC.CHECK+'<span>'+countryOf(e164)+'</span>':'')+'</p>'+
+        (F.err==='phone'?'<div id="pab-md-err">'+alertBox('bad',IC.ALERT,pd('phone_bad'))+'</div>':'')+
+        (F.err==='limit'?alertBox('bad',IC.CLOCK,pd('err_sends')):'')+(F.err==='locked'?alertBox('bad',IC.ALERT,pd('err_tries',{min:F.min||15})):'')+
+        (F.err==='offline'?alertBox('bad',IC.ALERT,pd('err_offline')):'')+(F.err==='server'?alertBox('bad',IC.ALERT,pd('err_server')):'')+
+        '<p class="pmd-privacy">'+IC.LOCK+'<span>'+pd('phone_privacy')+'</span></p>'+
+        '<button type="button" class="pmd-btn pmd-block" data-md="send-wa"'+(F.busy||F.err==='limit'||F.err==='locked'?' disabled':'')+'>'+IC.CHAT+(F.busy?pd('sending'):pd('send_wa'))+'</button>'+
+        '<div class="pmd-row">'+(F.err==='limit'?'<button type="button" class="pmd-link" data-md="have-code">'+pd('have_code')+'</button>':'<button type="button" class="pmd-link" data-md="send-sms"'+(F.busy||F.err==='locked'?' disabled':'')+'>'+IC.SMS+pd('send_sms_nowa')+'</button>')+
+        '<button type="button" class="pmd-link muted" data-md="cancel">'+pd('cancel')+'</button></div></div>';
+    } else if(step==='code'){
+      var left=Math.max(0,((F.sent||0)+60000-Date.now())/1000), locked=F.err==='locked', expired=F.err==='expired';
+      h+='<div class="pmd">'+head(pd('step2'),pd('code_title'))+'<p class="pmd-text">'+pd(F.ch==='sms'?'code_text_sms':'code_text_wa')+'</p>'+
+        '<div class="pmd-to">'+(F.ch==='sms'?IC.SMS:IC.CHAT)+'<span>'+pd('code_to',{phone:esc(F.phone||'')})+'</span><button type="button" class="pmd-link" data-md="change">'+pd('change_num')+'</button></div>'+
+        '<div class="pmd-codebox">'+
+        '<input id="pab-md-code" class="pmd-tel pmd-code'+(F.err==='wrong'?' err':'')+'" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" dir="ltr" aria-label="'+esc(pd('code_aria'))+'"'+
+          (locked||expired?' disabled aria-disabled="true" aria-describedby="pab-md-codeerr"':'')+' value="'+esc(locked?'':(F.code||''))+'">'+
+        '<div id="pab-md-codeerr">'+(F.err==='wrong'?alertBox('bad',IC.ALERT,F.left===1?pd('err_wrong_1'):pd('err_wrong',{n:F.left})):'')+
+        (expired?alertBox('bad',IC.CLOCK,pd('err_expired')):'')+(locked?alertBox('bad',IC.ALERT,pd('err_tries',{min:F.min||15})):'')+'</div>'+
+        (F.err==='offline'?alertBox('bad',IC.ALERT,pd('err_offline')):'')+(F.err==='server'?alertBox('bad',IC.ALERT,pd('err_server')):'')+
+        (F.err==='limit'?alertBox('bad',IC.CLOCK,pd('err_sends')):'')+
+        (F.nocode&&!locked&&!expired?alertBox('info',IC.INFO,'<b>'+pd('nocode_title')+'</b> '+pd('nocode_text')):'')+
+        (expired?'<button type="button" class="pmd-btn pmd-block" data-md="send-wa">'+IC.CHAT+pd('new_wa')+'</button><div class="pmd-row"><button type="button" class="pmd-link" data-md="send-sms">'+IC.SMS+pd('new_sms')+'</button></div>':
+         (locked?'<p class="pmd-valid">'+pd('code_valid')+'</p><button type="button" class="pmd-btn pmd-block" data-md="verify" disabled>'+pd('code_btn')+'</button>':
+          '<p class="pmd-valid">'+pd('code_valid')+'</p><button type="button" class="pmd-btn pmd-block" data-md="verify"'+(F.busy||(F.code||'').length!==6?' disabled':'')+'>'+(F.busy?pd('checking'):pd('code_btn'))+'</button>'+
+          /* while the timer runs: the timer. After it: the resend links, together at the start of the line.
+             The code already went by SMS: no "didn't get it? send by SMS", a plain SMS resend instead */
+          (left>0?'<div class="pmd-row"><span class="pmd-timer" id="pab-md-timer">'+pd('resend_wait',{t:mmss(left)})+'</span></div>':
+            (F.err==='limit'?'':'<div class="pmd-row pmd-row-start"><button type="button" class="pmd-link" data-md="send-wa">'+IC.CHAT+pd('resend_wa')+'</button>'+
+              (F.ch==='sms'?'<button type="button" class="pmd-link" data-md="send-sms">'+IC.SMS+pd('resend_sms2')+'</button>':'')+'</div>'))+
+          (F.err==='limit'?'':(F.ch==='sms'?'':
+            '<div class="pmd-row"><button type="button" class="pmd-link" data-md="send-sms">'+IC.SMS+pd('resend_sms')+'</button></div>'))))+'</div></div>';
+      if(left>0){ var tick=function(){ var tm=document.getElementById('pab-md-timer'), r=(F.sent||0)+60000-Date.now();
+        if(!tm) return; if(r>0){ tm.innerHTML=pd('resend_wait',{t:mmss(r/1000)}); timerT=setTimeout(tick,1000); } else paint(); }; timerT=setTimeout(tick,1000); }
+    }
+    var keepFocus=document.activeElement&&document.activeElement.id, selStart=null; try{ selStart=document.activeElement.selectionStart; }catch(e){}
+    top.innerHTML=h;
+    if(keepFocus==='pab-md-tel'||keepFocus==='pab-md-code'){ var f=document.getElementById(keepFocus); if(f){ f.focus(); try{ if(selStart!=null) f.setSelectionRange(selStart,selStart); }catch(e){} } }
+  }
+  function sendCode(ch){
+    var e164=normPhone(F.phone);
+    if(!e164){ F.err='phone'; paint(); var i=document.getElementById('pab-md-tel'); if(i) i.focus(); return; }
+    F.busy=true; F.err=''; paint();
+    fnCall({action:'send',phone:e164,channel:ch}).then(function(j){
+      F.busy=false;
+      if(j._s===200){ F.step='code'; F.ch=ch; F.sent=Date.now(); F.sends=(F.sends||0)+1; F.code=''; F.err=''; F.nocode=(ch==='sms'||F.sends>=3); }
+      else if(j.error==='wait'){ F.step='code'; F.ch=ch; F.sent=Date.now()-(60-(j.seconds||60))*1000; F.err=''; }
+      else if(j.error==='limit'){ F.err='limit'; }
+      else if(j.error==='locked'){ F.err='locked'; F.min=j.minutes||15; }
+      else if(j.error==='phone'){ F.err='phone'; F.step='phone'; }
+      else F.err='server';
+      paint(); var c=document.getElementById('pab-md-code'); if(c&&F.step==='code') c.focus();
+    }).catch(function(e){ F.busy=false; F.err=(e&&e.message==='offline'||!navigator.onLine)?'offline':'server'; paint(); });
+  }
+  function verify(){
+    var code=(F.code||'').replace(/\D/g,''); if(code.length!==6) return;
+    F.busy=true; F.err=''; paint();
+    fnCall({action:'verify',phone:normPhone(F.phone),code:code}).then(function(j){
+      F.busy=false;
+      if(j._s===200 && j.token){
+        ME={t:j.token,m:j.member,l:(normPhone(F.phone)||'').slice(-4)};
+        try{ localStorage.setItem(MKEY,JSON.stringify(ME)); localStorage.removeItem(MKEY+'.ended'); }catch(e){}
+        F={toastPending:true}; F.ended=false; paint();
+        if(typeof loadDocsFromSupabase==='function') loadDocsFromSupabase();
+        hintPaint();
+        return;
+      }
+      if(j.error==='wrong'){ F.err='wrong'; F.left=j.left; F.code=''; }
+      else if(j.error==='expired'){ F.err='expired'; }
+      else if(j.error==='locked'){ F.err='locked'; F.min=j.minutes||15; }
+      else F.err='server';
+      paint(); var c=document.getElementById('pab-md-code'); if(c&&!c.disabled) c.focus();
+    }).catch(function(e){ F.busy=false; F.err=(!navigator.onLine)?'offline':'server'; paint(); });
+  }
+  // "יציאה" (and a disconnect from Dana's tool): the token, the personal rows and their saved copies leave this phone
+  function forget(ended){
+    var gone=loadDocs().filter(function(d){ return d.member; });
+    ME=null; try{ localStorage.removeItem(MKEY); if(ended) localStorage.setItem(MKEY+'.ended','1'); }catch(e){}
+    save(loadDocs().filter(function(d){ return !d.member; }));
+    gone.forEach(function(d){ delete SIGNED[d.storage_path]; });
+    try{ if(window.caches) caches.keys().then(function(keys){ keys.filter(function(k){ return k.indexOf('pab-off:')===0; }).forEach(function(k){
+      caches.open(k).then(function(c){ c.keys().then(function(reqs){ reqs.forEach(function(r){
+        if(r.url.indexOf('/rest/v1/trip_documents')>=0 || gone.some(function(d){ return r.url.indexOf(d.storage_path)>=0; })) c.delete(r); }); }); }); }); }); }catch(e){}
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-md]'); if(!b||b.disabled) return;
+    var a=b.getAttribute('data-md');
+    if(a==='start'){ F.step='phone'; F.err=''; F.toast=''; paint(); var i=document.getElementById('pab-md-tel'); if(i) i.focus(); }
+    else if(a==='cancel'){ F={ended:F.ended}; paint(); }
+    else if(a==='send-wa'||a==='send-sms'){ if(F.step!=='code'){ var i2=document.getElementById('pab-md-tel'); if(i2) F.phone=i2.value; } sendCode(a==='send-sms'?'sms':'wa'); }
+    else if(a==='have-code'){ F.step='code'; F.err=''; F.ch=F.ch||'wa'; paint(); }
+    else if(a==='change'){ F.step='phone'; F.err=''; F.code=''; paint(); }
+    else if(a==='verify') verify();
+    else if(a==='logout'){
+      if(!window.confirm(pd('logout_sure'))) return;
+      fnCall({action:'logout'}).catch(function(){});
+      forget(false); F={toast:['logout_done']}; renderDocs(); hintPaint();
+    }
+  });
+  document.addEventListener('input',function(e){
+    if(e.target.id==='pab-md-tel'){ F.phone=e.target.value; if(F.err==='phone') F.err=''; var d=document.getElementById('pab-md-detect'), n=normPhone(F.phone); if(d) d.innerHTML=n?IC.CHECK+'<span>'+countryOf(n)+'</span>':''; }
+    if(e.target.id==='pab-md-code'){ var v=e.target.value.replace(/\D/g,'').slice(0,6); if(v!==e.target.value) e.target.value=v; F.code=v; if(F.err==='wrong') F.err='';
+      var vb=document.querySelector('[data-md="verify"]'); if(vb) vb.disabled=F.busy||v.length!==6; if(v.length===6 && /one-time-code|insertFromPaste|insertReplacementText/.test(e.inputType||'')) verify(); }
+  });
+  document.addEventListener('keydown',function(e){ if(e.key!=='Enter') return;
+    if(e.target.id==='pab-md-tel'){ e.preventDefault(); F.phone=e.target.value; sendCode('wa'); }
+    if(e.target.id==='pab-md-code'){ e.preventDefault(); verify(); } });
+  // after "זוהית": the toast counts the agency's personal documents (once the list came back)
+  var rd2=window.renderDocs; window.renderDocs=function(){
+    if(F.toastPending && ME){ var n=loadDocs().filter(function(d){ return d.member && !d.mine; }).length; F.toastPending=false; F.toast=n===0?['ok_0']:(n===1?['ok_1']:['ok_n',{n:n}]); clearTimeout(F.tt); F.tt=setTimeout(function(){ F.toast=''; paint(); },9000); }
+    rd2.apply(this,arguments);
+    if(!mdOn() && document.getElementById('pab-md-top')){ [].forEach.call(document.querySelectorAll('#pab-md-top,#pab-md-mine-sec,#pab-md-mine,#pab-md-note,#pab-md-grp-sec'),function(n){ n.remove(); });
+      var dp=document.querySelector('[data-i18n="docsDesc"]'), ib=document.getElementById('doc-input'); if(dp) dp.style.display=''; if(ib&&ib.nextElementSibling) { var ub=ib.nextElementSibling.style; ub.display=''; ub.width=''; ub.marginLeft=''; ub.marginRight=''; ub.marginTop=''; ib.nextElementSibling.removeAttribute('dir'); } }
+  };
+  // is this phone still identified? (Dana may have disconnected it.) Only online, and never for staff links.
+  if(ME && !STAFF && SB && SECURE && navigator.onLine){
+    fnCall({action:'me'}).then(function(j){ if(j._s===401 && j.error==='ended'){ forget(true); F={ended:true}; renderDocs(); hintPaint(); } }).catch(function(){});
+  }
+
+  // ---- the home-screen reminder: 14 days before the outbound flight, and again 2 days before. "אחר כך" hides it until the next one.
+  function flightOut(){
+    try{ if(window.PAB_FLIGHT_OUT) return new Date(window.PAB_FLIGHT_OUT);
+      var dm=(typeof TRIP_DEMOS!=='undefined'&&typeof CURRENT_DESTINATION!=='undefined')?TRIP_DEMOS[CURRENT_DESTINATION]:null;
+      return dm&&dm.flOutISO?new Date(dm.flOutISO):null; }catch(e){ return null; } }
+  var HK='packandboard.memberhint.'+TK;
+  function hintWindow(){ var f=flightOut(); if(!f||isNaN(f)) return ''; var days=(f.getTime()-Date.now())/864e5;
+    if(days<=0) return ''; if(days<=2) return '2'; if(days<=14) return '14'; return ''; }
+  function onHome(){ var n=document.querySelector('.home-nav'); return !!n && n.style.display!=='none'; }
+  function hintPaint(){
+    var old=document.getElementById('pab-md-hint'), w=hintWindow(), dismissed=''; try{ dismissed=localStorage.getItem(HK)||''; }catch(e){}
+    if(!mdOn() || ME || !w || dismissed===w){ if(old) old.remove(); return; }
+    var nav=document.querySelector('.home-nav'); if(!nav) return;
+    var c=old||document.createElement('div'); c.id='pab-md-hint'; c.dir=L()==='he'?'rtl':'ltr'; c.className='pmd-hintc'; c.setAttribute('role','region'); c.setAttribute('aria-label',pd(w==='2'?'rem2_title':'rem14_title'));
+    c.innerHTML='<span class="pmd-ic">'+IC.ID+'</span><div style="flex:1;min-width:0"><h3>'+pd(w==='2'?'rem2_title':'rem14_title')+'</h3><p>'+pd(w==='2'?'rem2_text':'rem14_text')+'</p>'+
+      '<div class="pmd-acts"><button type="button" class="pmd-btn" data-mh="go">'+pd('rem_btn')+'</button><button type="button" class="pmd-link muted" data-mh="later">'+pd('rem_later')+'</button></div></div>'+
+      '<button type="button" class="pmd-x" data-mh="later" aria-label="'+esc(pd('close'))+'">'+IC.X+'</button>';
+    if(!old){ nav.parentNode.insertBefore(c, nav); c.style.marginBottom='14px'; }
+    c.style.display=onHome()?'flex':'none';
+  }
+  window.pabMemberHint=hintPaint;
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-mh]'); if(!b) return;
+    if(b.getAttribute('data-mh')==='later'){ try{ localStorage.setItem(HK,hintWindow()); }catch(x){} hintPaint(); return; }
+    F.step='phone'; F.err=''; if(typeof showScreen==='function') showScreen('documents'); renderDocs();
+    setTimeout(function(){ var p=document.getElementById('pab-md-top'); if(p&&p.scrollIntoView) p.scrollIntoView({behavior:'smooth',block:'start'}); var i=document.getElementById('pab-md-tel'); if(i) i.focus({preventScroll:true}); },350);
+  });
+  ['showScreen','showHome'].forEach(function(n){ var o=window[n]; if(typeof o!=='function' || o.pabMd) return;
+    window[n]=function(){ var r=o.apply(this,arguments); var c=document.getElementById('pab-md-hint'); if(c) c.style.display=(n==='showHome')?'flex':'none'; return r; }; window[n].pabMd=1; });
+  var la=window.applyLanguage; if(typeof la==='function' && !la.pabMd){ window.applyLanguage=function(){ var r=la.apply(this,arguments); try{ renderDocs(); hintPaint(); }catch(e){} return r; }; window.applyLanguage.pabMd=1; }
+  hintPaint();
+  renderDocs();
+  if(SB && TK && typeof loadDocsFromSupabase==='function') loadDocsFromSupabase();
+})();
+</script><!-- /pab-doc-actions -->
 </body>
 </html>
