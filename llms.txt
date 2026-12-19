@@ -26,6 +26,9 @@ Pack & Board is an Israeli service. The main site is in Hebrew; an English versi
 - [Home (Hebrew)](https://packandboard.com/): what a guide includes, how it works, live demos, FAQ and contact
 - [Home (English)](https://packandboard.com/en/): the same in English
 - [For travel agencies (Hebrew)](https://packandboard.com/agents/): how agencies send an itinerary and get a guide for their clients with their own name
+- [Digital itinerary for travel agency clients (Hebrew)](https://packandboard.com/agents/digital-itinerary/): how a travel agent turns an existing itinerary into a branded digital trip guide for clients, with FAQ
+- [For travel agencies and tour operators (English)](https://packandboard.com/en/agencies/): the same for agencies abroad: what to send, what clients get, updates, group tours, FAQ
+- [All trip details in one place (Hebrew)](https://packandboard.com/trip-guide/): for families, couples and groups: what a personal digital trip guide includes, how to get one, prices and FAQ
 
 ## Live demos
 
