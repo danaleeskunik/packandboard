@@ -11,7 +11,7 @@ var SCOPE = self.registration.scope;                                     // http
 var PREFIX = 'pab-off:' + new URL(SCOPE).pathname + ':';                 // one set of caches per trip folder, so one folder never deletes another's
 var PAGES = PREFIX + VERSION + ':pages', STATIC = PREFIX + VERSION + ':static', DATA = PREFIX + VERSION + ':data';
 var DB_HOST = 'ampynsmwdhouzfyyktfc.supabase.co';
-var MAX_DOC = 8 * 1024 * 1024;
+var MAX_DOC = 15 * 1024 * 1024;   // the trip-docs bucket limit (Dana 17.12: documents up to 15 MB)
 
 self.addEventListener('install', function (e) {
   e.waitUntil(
