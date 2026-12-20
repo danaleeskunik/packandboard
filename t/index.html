@@ -3345,6 +3345,19 @@ a[style*="text-decoration-color:var(--blue-300)"].pab-nw{white-space:nowrap}
     [].forEach.call(document.querySelectorAll('.pab-chip-hint'),function(t){ if(t.children.length) return; if(t.textContent===HINT_HE||t.textContent===HINT_EN) setT(t,en?HINT_EN:HINT_HE); });
     [].forEach.call(document.querySelectorAll('#pack-custom-list button[aria-label="הסרה"],#pack-custom-list button[aria-label="Remove"]'),function(b){ setA(b,'aria-label',en?'Remove':'הסרה'); });   /* the master's own remove button */
     [].forEach.call(document.querySelectorAll('#apps-links a[href*="airalo"]'),function(x){ var v=x.textContent; if(v==='Airalo — גלישה בחו״ל'||v==='Airalo — eSIM data abroad') setT(x,en?'Airalo — eSIM data abroad':'Airalo — גלישה בחו״ל'); });   /* the affiliate link (Travelpayouts) on the demos */
+    /* "open in maps" links drawn once (day map captions, hotel cards) */
+    var OM={he:'פתיחה במפה',en:'Open in Maps',es:'Abrir en el mapa'};
+    [].forEach.call(document.querySelectorAll('.day-map-caption a,[data-pab-hotel] > a'),function(x){ var v=x.textContent; if(v===OM.he||v===OM.en||v===OM.es) setT(x,OM[L]||OM.en); });
+    /* every phone number on the emergency screen on one side: right in Hebrew, left in English and Spanish (design-review 20.12) */
+    [].forEach.call(document.querySelectorAll('#emergency-grid a[href^="tel:"] div,#emergency-grid a[href*="wa.me/"] div'),function(d){
+      if(d.children.length||!/^\+?[\d][\d\s\-().\/]{2,}$/.test((d.textContent||'').trim())) return;
+      var want=en?'left':'right'; if(d.style.textAlign!==want) d.style.textAlign=want; if(d.getAttribute('dir')!=='ltr') d.setAttribute('dir','ltr'); });
+    /* the folded flights bar reads in the page's direction */
+    var fc=document.getElementById('fl-compact'); if(fc&&fc.style.direction!==(en?'ltr':'rtl')) fc.style.direction=en?'ltr':'rtl';
+    /* ...and its date and time stay together on one line ("Mon 16.11 · 04:25"): no-break spaces inside the date part */
+    var ft=document.getElementById('fl-compact-text'), fd=document.getElementById('fl-back-datetime'), dv=fd&&(fd.textContent||'').trim();
+    if(ft&&dv&&!ft.children.length){ var tv=ft.textContent, k=tv.lastIndexOf(dv); if(k>=0) setT(ft, tv.slice(0,k)+dv.replace(/ /g,'\u00a0')+tv.slice(k+dv.length)); }
+    fitEyebrow();
     var sw=document.getElementById('lang-switch'), sa=sw&&sw.getAttribute('aria-label')||'';
     if(sw&&/^(Switch language|החלפת שפה)/.test(sa)) setA(sw,'aria-label',en?'Switch language':'החלפת שפה');
     [].forEach.call(document.querySelectorAll('#emergency-grid a[href^="tel:"],#emergency-grid a[href*="wa.me/"]'),function(a){
@@ -3357,6 +3370,35 @@ a[style*="text-decoration-color:var(--blue-300)"].pab-nw{white-space:nowrap}
       var num=a.querySelector('div[dir="ltr"]'); if(num&&/right/.test(num.style.textAlign||'')&&en) num.style.textAlign='left'; else if(num&&!en&&num.style.textAlign==='left') num.style.textAlign='right';
     });
   }
+  /* the hero's small line ("Personalized Itinerary" is wider than the Hebrew) never runs into the language switch: equal side room, so it stays centred
+     (a trip with a client name has its own, window.pabFitClientName) */
+  function fitEyebrow(){ try{
+    var eb=document.querySelector('[data-i18n="eyebrow"]'), sw=document.getElementById('lang-switch'); if(!eb||!sw||window.PAB_CLIENT_NAME) return;
+    /* back to the page's own style first (its inline "font:var(...)" shorthand is lost if a longhand is cleared one by one) */
+    if(!eb.hasAttribute('data-pab-st')) eb.setAttribute('data-pab-st',eb.getAttribute('style')||'');
+    else if(eb.getAttribute('style')!==eb.getAttribute('data-pab-st')) eb.setAttribute('style',eb.getAttribute('data-pab-st'));
+    if(getComputedStyle(sw).display==='none') return;
+    var r=document.createRange(); r.selectNodeContents(eb); var t=r.getBoundingClientRect(), e=eb.getBoundingClientRect(), hd=eb.closest('header')||eb.parentNode;
+    if(!t.width) return;
+    /* what stands on the line: the switch and anything else placed over the header (the destination stamp), like pabFitClientName */
+    var L=e.left, R=e.right, hit=false;
+    [].slice.call(hd.querySelectorAll('*')).concat([sw]).forEach(function(o){ if(o===eb||o.contains(eb)||eb.contains(o)) return; var cs=getComputedStyle(o);
+      if(o!==sw&&!/absolute|fixed/.test(cs.position)) return; if(cs.display==='none'||cs.visibility==='hidden') return;
+      var q=o.getBoundingClientRect(); if(!q.width||q.width>e.width/2||q.bottom<t.top-4||q.top>t.bottom+4) return;
+      if(q.left+q.width/2>e.left+e.width/2){ if(q.left-8<R) R=q.left-8; } else { if(q.right+8>L) L=q.right+8; }
+      if(o===sw&&!(q.left>t.right+8||q.right<t.left-8)) hit=true; });
+    if(!hit) return;
+    var pad=Math.ceil(Math.max(L-e.left,e.right-R));
+    /* one line (design-review 20.12). In order: equal room on both sides (stays centred); the same with no letter spacing;
+       centred in the gap between the stamp and the switch; then a slightly smaller size, down to 85% */
+    var fits=function(){ var q=document.createRange(); q.selectNodeContents(eb); var cs=getComputedStyle(eb); return q.getBoundingClientRect().width<=eb.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)+1; };   /* the text's own width: scrollWidth hides an overflow into the padding */
+    eb.style.whiteSpace='nowrap'; eb.style.paddingLeft=eb.style.paddingRight=pad+'px'; if(fits()) return;
+    eb.style.letterSpacing='0'; if(fits()) return;
+    eb.style.paddingLeft=Math.ceil(L-e.left)+'px'; eb.style.paddingRight=Math.ceil(e.right-R)+'px'; if(fits()) return;
+    var fs=parseFloat(getComputedStyle(eb).fontSize)||12, f=fs;
+    while(!fits()&&f>fs*0.85){ f-=0.5; eb.style.fontSize=f+'px'; }
+  }catch(_){} }
+  window.addEventListener('resize',function(){ fitEyebrow(); });
   window.pabRelabel=relabel;
   /* 10. the EN switch only when the trip has English text (trip-app-rules "מתג EN רק כשיש לטיול טקסט באנגלית", Dana 20.12): a trip whose day-by-day
          is Hebrew only (or window.PAB_NO_EN, set by build_private_trip.py 'en': False) hides it, and opens in Hebrew even when another trip on this
@@ -3395,7 +3437,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 <script>
 (function(){
   function lang(){ return (typeof CURRENT_LANG!=='undefined' && CURRENT_LANG==='en') ? 'en' : 'he'; }
-  function setLang(){ document.documentElement.setAttribute('lang', lang()); }
+  function setLang(){ var L=(typeof CURRENT_LANG!=='undefined'&&/^(he|en|es)$/.test(CURRENT_LANG))?CURRENT_LANG:lang(); document.documentElement.setAttribute('lang', L); }   /* es too (design-review 20.12: a Spanish page said lang=he) */
   function wrap(name, after){
     var f=window[name]; if(typeof f!=='function' || f.__pabA11y) return;
     window[name]=function(){ var r=f.apply(this,arguments); try{ after(); }catch(e){} return r; }; window[name].__pabA11y=true;
@@ -3406,7 +3448,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
     [].forEach.call(document.querySelectorAll('iframe'),function(f){
       if(f.getAttribute('title') && !f.__pabTitle) return;
       var p=placeOf(f.getAttribute('src')||''); if(!p) return;
-      f.setAttribute('title',(lang()==='en'?'Map: ':'מפה: ')+p); f.__pabTitle=true;
+      var ML=typeof CURRENT_LANG!=='undefined'?CURRENT_LANG:'he'; f.setAttribute('title',(ML==='es'?'Mapa: ':ML==='en'?'Map: ':'מפה: ')+p); f.__pabTitle=true;   /* es too (20.12) */
     });
   }
   /* 4. a form control without a label takes the label right before it; an image without alt (an uploaded document thumbnail inside a named button) is decorative */
@@ -5175,7 +5217,7 @@ html[lang="en"] #a2hs-banner,html[lang="en"] #a2hs-sheet,html[lang="es"] #a2hs-b
     var gone=false;
     var ss0=window.showScreen; if(typeof ss0==='function') window.showScreen=function(){ var r=ss0.apply(this,arguments); card.style.display='none'; return r; };
     var sh0=window.showHome; if(typeof sh0==='function') window.showHome=function(){ var r=sh0.apply(this,arguments); card.style.display=gone?'none':''; return r; };
-    var tl2=window.toggleLanguage; if(typeof tl2==='function') window.toggleLanguage=function(){ var r=tl2.apply(this,arguments); if(!busy) idle(); return r; };
+    var tl2=window.applyLanguage; if(typeof tl2==='function') window.applyLanguage=function(){ var r=tl2.apply(this,arguments); if(!busy) idle(); return r; };   /* every language change (20.12) */
   })();
 })();
 </script>
