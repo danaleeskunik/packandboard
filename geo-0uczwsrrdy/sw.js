@@ -6,8 +6,9 @@
 //   - the trip's data from Supabase (GET only): the saved checklist state, the document list, documents the traveller already opened (up to 8 MB each), messages
 // Never cached: anything that is written (POST/PATCH/DELETE), maps, weather, exchange rates, translation (those need a connection; the app says so).
 // Update: bump VERSION to drop every old copy; a changed sw.js installs itself and takes over at once.
-var VERSION = 'v1';
+var VERSION = 'v2';   // v2 (19.12): nested apps (/t/v2/, /t/es-en/) are left to their own worker
 var SCOPE = self.registration.scope;                                     // https://packandboard.com/<folder>/
+var NESTED = /^(v2|es-en)\//;                                            // sub-apps under it with their own sw.js (qa 19.12)
 var PREFIX = 'pab-off:' + new URL(SCOPE).pathname + ':';                 // one set of caches per trip folder, so one folder never deletes another's
 var PAGES = PREFIX + VERSION + ':pages', STATIC = PREFIX + VERSION + ':static', DATA = PREFIX + VERSION + ':data';
 var DB_HOST = 'ampynsmwdhouzfyyktfc.supabase.co';
@@ -83,6 +84,8 @@ self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
+  // a folder under this one with its own app and worker (/t/ holds /t/v2/ and /t/es-en/, /t/v2/ holds /t/v2/es-en/): never ours (qa 19.12)
+  if (url.origin === location.origin && url.href.indexOf(SCOPE) === 0 && NESTED.test(url.pathname.slice(new URL(SCOPE).pathname.length))) return;
   if (req.mode === 'navigate' && url.origin === location.origin && url.href.indexOf(SCOPE) === 0) { e.respondWith(networkFirst(req, PAGES, SCOPE, 4000, 0, true)); return; }
   // a walking tour's recordings (scripts/add_tour_audio.py): the list is network first; a recording, once played, stays on the phone (cache first).
   // Only <folder>/audio.json and <folder>/audio/ match, so no other trip is touched. The files are encrypted; the page decrypts them.
