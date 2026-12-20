@@ -135,7 +135,8 @@
   function chips(places, city) { if (!places.length) return ''; return '<div data-dir-flip style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">' + places.map(function (p) { return '<a href="' + esc(placeUrl(p, city)) + '" target="_blank" rel="noopener" style="min-height:36px;padding:8px 14px;background:var(--surface-muted);color:var(--blue-600);border-radius:var(--radius-pill);font:var(--fw-bold) var(--text-13)/1.2 var(--font-ui);text-decoration:none">' + esc(pname(p)) + '</a>'; }).join('') + '</div>'; }
   function daycard(n, color, d) {
     var date = dayLabel(d.date) + (d.km ? ' · ' + d.km + ' km' : '');
-    var h = '<div data-daycard="' + n + '" data-dir-flip style="background:var(--surface-card);border:1px solid var(--border-card);border-inline-start:5px solid ' + color + ';border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.06);padding:18px 22px;margin-bottom:16px;scroll-margin-top:16px;position:relative;z-index:0;overflow:hidden"><span class="day-watermark" aria-hidden="true">' + ('0' + n).slice(-2) + '</span>';
+    /* data-day-city: the editor's day label reads the city from here, not from the legend colour (two cities may share a colour, 20.12) */
+    var h = '<div data-daycard="' + n + '"' + (d.city ? ' data-day-city="' + esc(d.city) + '"' : '') + ' data-dir-flip style="background:var(--surface-card);border:1px solid var(--border-card);border-inline-start:5px solid ' + color + ';border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.06);padding:18px 22px;margin-bottom:16px;scroll-margin-top:16px;position:relative;z-index:0;overflow:hidden"><span class="day-watermark" aria-hidden="true">' + ('0' + n).slice(-2) + '</span>';
     h += '<div data-dir-flip style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:8px"><h3 style="margin:0;font:var(--type-card-title);color:var(--ink-1)">' + W().day + ' ' + n + ' · ' + esc(d.title) + '</h3><span style="background:var(--blue-100);color:var(--blue-600);border-radius:var(--radius-pill);padding:5px 12px;font:var(--fw-heavy) var(--text-13)/1.2 var(--font-num);white-space:nowrap">' + date + '</span></div>';
     d.rows.forEach(function (r) { h += row(r.label, r.text); });
     if (d.tip) h += tip(d.tip);
@@ -335,7 +336,8 @@
     GEO.trip = trip; var dayMaps = {};
     var pills = '', days = '', cityMap = {}, dayCities = {};
     trip.days.forEach(function (d, i) { var c = cityColor[d.region || d.city || trip.title]; pills += pill(i + 1, d, c); days += daycard(i + 1, c, d); cityMap[String(i + 1)] = c; dayMaps[String(i + 1)] = dayMap(d); dayCities[String(i + 1)] = d.city ? d.city + (trip.destination && trip.destination.country ? ', ' + trip.destination.country : '') : ''; });
-    var legend = order.map(function (c) { return legendItem(cityColor[c], c); }).join('');
+    /* only cities: a day without a city (the flight days) is coloured, but the trip's title is not a legend item (20.12) */
+    var legend = order.filter(function (c) { return c !== trip.title || order.length === 1; }).map(function (c) { return legendItem(cityColor[c], c); }).join('');
     var out = trip.flights.filter(function (f) { return f.dir !== 'back'; })[0], back = trip.flights.filter(function (f) { return f.dir === 'back'; })[0];
     var fo = out ? flightBits(out) : null, fb = back ? flightBits(back) : null;
     if (!fo && trip.program) fo = programBits(trip.program.start); if (!fb && trip.program) fb = programBits(trip.program.end);
@@ -381,7 +383,7 @@
   root.PAB_RENDER = { build: build, makeTheme: makeTheme, contrast: contrast, esc: esc, bold: bold, currency: currency };
 })(typeof window !== 'undefined' ? window : globalThis);
 
-window.PAB_PACKS={"KH":{"code":"KH","currency":"KHR","nameEs":"Camboya","nameIn":"בקמבודיה","translator":{"code":"km","ocr":"khm","romanize":true,"tts":"km-KH","names":["קמרית","Khmer","jemer"],"inHe":"בקמרית"},"emergency":[{"kind":"police","tel":"117"},{"kind":"fire","tel":"118"},{"kind":"amb","tel":"119"}],"embassy":{"by":"TH"},"apps":[{"name":"PassApp","url":"https://www.passapptaxis.com/","note":"טוקטוקים ומוניות.","note_en":"Tuk-tuks and taxis."},{"name":"Grab","url":"https://www.grab.com/kh/","note":"נסיעות ומשלוחי אוכל. המחיר ידוע מראש.","note_en":"Rides and food delivery, with the price known in advance."},{"name":"Google Maps","url":"https://www.google.com/maps","note":"לפני הטיסה מורידים מפה לא מקוונת של כל עיר, והיא עובדת גם בלי גלישה.","note_en":"Before the flight, download an offline map of each city. It works without data."},{"name":"Airalo","url":"https://www.airalo.com/","note":"חבילת גלישה (eSIM). קונים ומתקינים לפני הטיסה, וחוסכים זמן בנחיתה.","note_en":"A data plan (eSIM). Buy and install it before the flight."}],"tips":[["כסף","המטבע הוא ריל (KHR), ומשלמים הרבה גם בדולרים. בשווקים ובדוכנים צריך מזומן."],["שעון","השעון כאן 5 שעות לפני ישראל בחורף ו-4 שעות בקיץ. כשבארץ 13:00 בחורף, כאן 18:00."],["מקדשים","נכנסים למקדש עם כתפיים וברכיים מכוסות, וחולצים נעליים בכניסה."],["מים","לא שותים מהברז. שותים מים מבקבוק סגור."]],"nameHe":"קמבודיה","nameEn":"Cambodia","names":["קמבודיה","cambodia","Cambodia"],"packing":[["מסמכים וכספים",["דרכון בתוקף לשישה חודשים לפחות","אישור הוויזה לקמבודיה","דולרים במזומן, שטרות חדשים"],"doc"],["ביגוד",["בגדים קלים ונושמים","בגד שמכסה כתפיים וברכיים למקדשים","כובע"],"clothes"],["שונות",["קרם הגנה","דוחה יתושים","מתאם חשמל"],"misc"]]},"LA":{"code":"LA","currency":"LAK","nameEs":"Laos","nameIn":"בלאוס","translator":{"code":"lo","ocr":"lao","romanize":true,"tts":"lo-LA","names":["לאית","Lao","lao"],"inHe":"בלאית"},"emergency":[{"kind":"police","tel":"1191"},{"kind":"amb","tel":"1195"},{"kind":"fire","tel":"1190"}],"embassy":{"by":"VN"},"apps":[{"name":"LOCA","url":"https://apps.apple.com/app/id1374380531","note":"מוניות ונסיעות, במחיר ידוע מראש. Grab לא פועלת בלאוס.","note_en":"Taxis and rides, with the price known in advance. Grab does not operate in Laos."},{"name":"Google Maps","url":"https://www.google.com/maps","note":"לפני הטיסה מורידים מפה לא מקוונת של כל עיר, והיא עובדת גם בלי גלישה.","note_en":"Before the flight, download an offline map of each city. It works without data."},{"name":"Airalo","url":"https://www.airalo.com/","note":"חבילת גלישה (eSIM). קונים ומתקינים לפני הטיסה, וחוסכים זמן בנחיתה.","note_en":"A data plan (eSIM). Buy and install it before the flight."}],"tips":[["כסף","המטבע הוא קיפ (LAK). בשווקים ובדוכנים צריך מזומן."],["שעון","השעון כאן 5 שעות לפני ישראל בחורף ו-4 שעות בקיץ. כשבארץ 13:00 בחורף, כאן 18:00."],["מקדשים","נכנסים למקדש עם כתפיים וברכיים מכוסות, וחולצים נעליים בכניסה."],["מים","לא שותים מהברז. שותים מים מבקבוק סגור."]],"nameHe":"לאוס","nameEn":"Laos","names":["לאוס","laos","Laos"],"packing":[["מסמכים וכספים",["דרכון בתוקף לשישה חודשים לפחות","תמונת פספורט לאשרה","דולרים במזומן לאשרה"],"doc"],["ביגוד",["בגדים קלים ונושמים","בגד שמכסה כתפיים וברכיים למקדשים","שכבה חמה לערב"],"clothes"],["שונות",["קרם הגנה","דוחה יתושים","מתאם חשמל"],"misc"]]},"TH":{"code":"TH","currency":"THB","nameEs":"Tailandia","nameIn":"בתאילנד","translator":{"code":"th","ocr":"tha","romanize":false,"tts":"th-TH","names":["תאית","Thai","tailandés"],"inHe":"בתאית"},"emergency":[{"kind":"police","tel":"191"},{"kind":"amb","tel":"1669"},{"kind":"tpol","tel":"1155"}],"embassy":{"city":["בנגקוק","Bangkok"],"tel":"+6622049200","show":"+66 2 204 9200","emergency":{"tel":"+6622049290","show":"+66 2 204 9290"},"also":["KH"]},"apps":[{"name":"Grab","url":"https://www.grab.com/th/en/","note":"נסיעות ומשלוחי אוכל. המחיר ידוע מראש.","note_en":"Rides and food delivery, with the price known in advance."},{"name":"Google Maps","url":"https://www.google.com/maps","note":"לפני הטיסה מורידים מפה לא מקוונת של כל עיר, והיא עובדת גם בלי גלישה.","note_en":"Before the flight, download an offline map of each city. It works without data."},{"name":"Airalo","url":"https://www.airalo.com/","note":"חבילת גלישה (eSIM). קונים ומתקינים לפני הטיסה, וחוסכים זמן בנחיתה.","note_en":"A data plan (eSIM). Buy and install it before the flight."}],"tips":[["כסף","המטבע הוא באט (THB). במלונות ובחנויות משלמים בכרטיס, ובשווקים ובדוכנים צריך מזומן."],["שעון","השעון כאן 5 שעות לפני ישראל בחורף ו-4 שעות בקיץ. כשבארץ 13:00 בחורף, כאן 18:00."],["מקדשים","נכנסים למקדש עם כתפיים וברכיים מכוסות, וחולצים נעליים בכניסה."],["מים","לא שותים מהברז. שותים מים מבקבוק סגור."]],"nameHe":"תאילנד","nameEn":"Thailand","names":["תאילנד","thailand","Thailand"],"packing":[["מסמכים וכספים",["דרכון בתוקף לשישה חודשים לפחות","פוליסת ביטוח נסיעות","כרטיס אשראי ומעט מזומן בבאט"],"doc"],["ביגוד",["בגדים קלים ונושמים","בגד שמכסה כתפיים וברכיים למקדשים","מעיל גשם דק"],"clothes"],["שונות",["קרם הגנה","דוחה יתושים","מתאם חשמל"],"misc"]]},"VN":{"code":"VN","currency":"VND","nameEs":"Vietnam","nameIn":"בוייטנאם","translator":{"code":"vi","ocr":"vie","romanize":false,"tts":"vi-VN","names":["וייטנאמית","Vietnamese","vietnamita"],"inHe":"בווייטנאמית"},"emergency":[{"kind":"police","tel":"113"},{"kind":"fire","tel":"114"},{"kind":"amb","tel":"115"}],"embassy":{"city":["האנוי","Hanoi"],"tel":"+842437187500","show":"+84 24 3718 7500","note":"Hanoi Towers, 49 Hai Ba Trung, Floor 10","also":[]},"apps":[{"name":"Grab","url":"https://www.grab.com/vn/en/","note":"נסיעות ומשלוחי אוכל. המחיר ידוע מראש.","note_en":"Rides and food delivery, with the price known in advance."},{"name":"Xanh SM","url":"https://www.xanhsm.com/","note":"המוניות החשמליות של וייטנאם, במחיר קבוע מראש.","note_en":"Vietnam's electric taxis, at a fixed price."},{"name":"Google Maps","url":"https://www.google.com/maps","note":"לפני הטיסה מורידים מפה לא מקוונת של כל עיר, והיא עובדת גם בלי גלישה.","note_en":"Before the flight, download an offline map of each city. It works without data."},{"name":"Airalo","url":"https://www.airalo.com/","note":"חבילת גלישה (eSIM). קונים ומתקינים לפני הטיסה, וחוסכים זמן בנחיתה.","note_en":"A data plan (eSIM). Buy and install it before the flight."}],"tips":[["כסף","המטבע הוא דונג (VND). במלונות ובחנויות משלמים בכרטיס, ובשווקים ובדוכנים צריך מזומן."],["שעון","השעון כאן 5 שעות לפני ישראל בחורף ו-4 שעות בקיץ. כשבארץ 13:00 בחורף, כאן 18:00."],["מקדשים","נכנסים למקדש עם כתפיים וברכיים מכוסות, וחולצים נעליים בכניסה."],["מים","לא שותים מהברז. שותים מים מבקבוק סגור."]],"nameHe":"וייטנאם","nameEn":"Vietnam","names":["וייטנאם","vietnam","Vietnam"],"packing":[["מסמכים וכספים",["דרכון בתוקף לשישה חודשים לפחות","אישור הוויזה לווייטנאם","פוליסת ביטוח נסיעות"],"doc"],["ביגוד",["בגדים קלים ונושמים","בגד שמכסה כתפיים וברכיים למקדשים","מעיל גשם דק"],"clothes"],["שונות",["קרם הגנה","דוחה יתושים","מתאם חשמל"],"misc"]]}};window.PAB_AIRLINES={"LY":{"he":"אל על","en":"El Al","phone":"+972 3 977 1111","source":"https://www.elal.com/heb/about-elal/contact-us","checked":"2026-12-19","which":"Israel call centre (*2250 inside Israel)","website":"https://www.elal.com"},"PG":{"he":"בנגקוק איירווייז","en":"Bangkok Airways","phone":"+66 2 270 6699","source":"https://www.bangkokair.com/our-offices","checked":"2026-12-19","which":"global call centre, Bangkok (1771 inside Thailand)","website":"https://www.bangkokair.com"},"VN":{"he":"וייטנאם איירליינס","en":"Vietnam Airlines","phone":"+84 24 3832 0320","source":"https://www.vietnamairlines.com/vn/en/","checked":"2026-12-19","which":"global, calls from outside Vietnam, 24/7","website":"https://www.vietnamairlines.com"},"TG":{"he":"תאי איירווייז","en":"Thai Airways","phone":"+66 2 356 1111","source":"https://www.thaiairways.com/en-th/content/help/contact/","checked":"2026-12-19","which":"global call centre, Bangkok","website":"https://www.thaiairways.com"},"VJ":{"he":"וייטג׳ט","en":"VietJet Air","phone":"+84 28 3526 6868","source":"https://www.vietjetair.com/en/pages/vietjetair-contact-center-1767840775731","checked":"2026-12-19","which":"global, calls from outside Vietnam","website":"https://www.vietjetair.com"},"QH":{"he":"במבו איירווייז","en":"Bamboo Airways","phone":"","source":"","checked":""},"K6":{"he":"קמבודיה אנגקור אייר","en":"Cambodia Angkor Air","phone":"+855 23 6666 789","source":"https://www.aircambodia.com/en/contact","checked":"2026-12-19","which":"head office Phnom Penh, booking hotline; the airline now trades as Air Cambodia","website":"https://www.aircambodia.com"},"QV":{"he":"לאו איירליינס","en":"Lao Airlines","phone":"+856 21 510 040","source":"https://www.laoairlines.com/contact-us","checked":"2026-12-19","which":"head office and reservations, Vientiane (1626 inside Laos)","website":"https://www.laoairlines.com"},"FD":{"he":"תאי אייר אסיה","en":"Thai AirAsia","phone":"","source":"","checked":"","which":"no phone published: AirAsia support is chat and the app only (support.airasia.com, checked 2026-12-19)","website":"https://www.airasia.com"},"IZ":{"he":"ארקיע","en":"Arkia","phone":"","source":"","checked":""},"6H":{"he":"ישראייר","en":"Israir","phone":"","source":"","checked":""},"W6":{"he":"ויז אייר","en":"Wizz Air","phone":"","source":"","checked":""},"FR":{"he":"ריינאייר","en":"Ryanair","phone":"","source":"","checked":""},"U2":{"he":"איזיג׳ט","en":"easyJet","phone":"","source":"","checked":""},"LH":{"he":"לופטהנזה","en":"Lufthansa","phone":"","source":"","checked":""},"OS":{"he":"אוסטריאן","en":"Austrian Airlines","phone":"","source":"","checked":""},"TK":{"he":"טורקיש איירליינס","en":"Turkish Airlines","phone":"+972 3 694 5919","source":"https://www.turkishairlines.com/en-us/legal-notice/other-regulations/","checked":"2026-12-19","which":"Israel customer service centre (legal notice page)","website":"https://www.turkishairlines.com"},"A3":{"he":"אגיאן","en":"Aegean Airlines","phone":"","source":"","checked":""},"AF":{"he":"אייר פראנס","en":"Air France","phone":"","source":"","checked":""},"BA":{"he":"בריטיש איירווייז","en":"British Airways","phone":"","source":"","checked":""},"KL":{"he":"KLM","en":"KLM","phone":"","source":"","checked":""},"LX":{"he":"סוויס","en":"Swiss","phone":"","source":"","checked":""},"AZ":{"he":"ITA איירווייז","en":"ITA Airways","phone":"","source":"","checked":""},"IB":{"he":"איבריה","en":"Iberia","phone":"","source":"","checked":""},"VY":{"he":"וואלינג","en":"Vueling","phone":"","source":"","checked":""},"EK":{"he":"אמירייטס","en":"Emirates","phone":"+972 2 376 4433","source":"https://www.emirates.com/il/english/help/","checked":"2026-12-19","which":"Israel contact centre","website":"https://www.emirates.com"},"QR":{"he":"קטאר איירווייז","en":"Qatar Airways","phone":"+974 4144 5555","source":"https://www.qatarairways.com/en/help.html","checked":"2026-12-19","which":"global contact centre, Doha","website":"https://www.qatarairways.com"},"EY":{"he":"איתיחאד","en":"Etihad Airways","phone":"","source":"","checked":""},"FZ":{"he":"פליי דובאי","en":"flydubai","phone":"","source":"","checked":""},"ET":{"he":"אתיופיאן","en":"Ethiopian Airlines","phone":"+972 3 372 6991","source":"https://www.ethiopianairlines.com/services/help-and-contact/global-customer-interaction-centre-numbers","checked":"2026-12-19","which":"Israel call centre (search 'Israel' in the page's table)","website":"https://www.ethiopianairlines.com"},"CX":{"he":"קתאי פסיפיק","en":"Cathay Pacific","phone":"+48 12 200 5042","source":"https://www.cathaypacific.com/cx/en_HK/contact-us/worldwide-offices/israel.html","checked":"2026-12-19","which":"reservations for Israel (a Krakow number), with Israel selected on the page","website":"https://www.cathaypacific.com"},"SQ":{"he":"סינגפור איירליינס","en":"Singapore Airlines","phone":"","source":"","checked":"","which":"","website":"https://www.singaporeair.com"},"KE":{"he":"קוריאן אייר","en":"Korean Air","phone":"","source":"","checked":""},"OZ":{"he":"אסיאנה","en":"Asiana Airlines","phone":"","source":"","checked":""},"NH":{"he":"ANA","en":"ANA","phone":"","source":"","checked":""},"JL":{"he":"JAL","en":"Japan Airlines","phone":"","source":"","checked":""},"UA":{"he":"יונייטד","en":"United Airlines","phone":"","source":"","checked":""},"DL":{"he":"דלתא","en":"Delta Air Lines","phone":"","source":"","checked":""},"AA":{"he":"אמריקן איירליינס","en":"American Airlines","phone":"","source":"","checked":""},"LA":{"he":"LATAM","en":"LATAM","phone":"","source":"","checked":""},"AR":{"he":"ארהולינאס ארחנטינס","en":"Aerolíneas Argentinas","phone":"","source":"","checked":""},"H1":{"he":"היי סקיי","en":"Hi Sky","phone":"","source":"","checked":""}};window.PAB_ICONS={"ph":"<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z\"/><\/svg>","ch":"<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z\"/><\/svg>"};
+window.PAB_PACKS={"AT":{"code":"AT","currency":"EUR","nameEs":"Austria","nameIn":"באוסטריה","translator":{"code":"de","ocr":"deu","romanize":false,"tts":"de-AT","names":["גרמנית","German","alemán"],"inHe":"בגרמנית"},"emergency":[{"kind":"emg","tel":"112"},{"kind":"amb","tel":"144"},{"kind":"police","tel":"133"}],"nameHe":"אוסטריה","nameEn":"Austria","names":["אוסטריה","austria","Austria"],"packing":[["מסמכים וכספים",["דרכון בתוקף לכל בני המשפחה","פוליסת ביטוח נסיעות","רישיון נהיגה ישראלי ורישיון בינלאומי","כרטיס אשראי פיזי על שם הנהג (לפיקדון ברכב)","שובר השכרת הרכב, מודפס או בטלפון","מעט מזומן אירו"],"doc"],["אלקטרוניקה",["eSIM לאירופה לכל טלפון","מתאם לשקע אירופי (שני פינים עגולים)","מטען נייד","מחזיק טלפון לרכב (לניווט)"],"el"],["בגדים וציוד",["נעלי הליכה נוחות","מעיל קל או פליז: בפסגות ובמערות קר גם בקיץ","מעיל גשם קל","בגדי ים ומגבת לפארקי מים ולאגמים","כובע וקרם הגנה: בהרים השמש חזקה"],"cl"],["לילדים",["בקבוק מים אישי","חטיפים לנסיעות ולרכבלים","משחקים לרכב","תרופות בסיסיות ופלסטרים"],"kid"]]},"KH":{"code":"KH","currency":"KHR","nameEs":"Camboya","nameIn":"בקמבודיה","translator":{"code":"km","ocr":"khm","romanize":true,"tts":"km-KH","names":["קמרית","Khmer","jemer"],"inHe":"בקמרית"},"emergency":[{"kind":"police","tel":"117"},{"kind":"fire","tel":"118"},{"kind":"amb","tel":"119"}],"embassy":{"by":"TH"},"apps":[{"name":"PassApp","url":"https://www.passapptaxis.com/","note":"טוקטוקים ומוניות.","note_en":"Tuk-tuks and taxis."},{"name":"Grab","url":"https://www.grab.com/kh/","note":"נסיעות ומשלוחי אוכל. המחיר ידוע מראש.","note_en":"Rides and food delivery, with the price known in advance."},{"name":"Google Maps","url":"https://www.google.com/maps","note":"לפני הטיסה מורידים מפה לא מקוונת של כל עיר, והיא עובדת גם בלי גלישה.","note_en":"Before the flight, download an offline map of each city. It works without data."},{"name":"Airalo","url":"https://www.airalo.com/","note":"חבילת גלישה (eSIM). קונים ומתקינים לפני הטיסה, וחוסכים זמן בנחיתה.","note_en":"A data plan (eSIM). Buy and install it before the flight."}],"tips":[["כסף","המטבע הוא ריל (KHR), ומשלמים הרבה גם בדולרים. בשווקים ובדוכנים צריך מזומן."],["שעון","השעון כאן 5 שעות לפני ישראל בחורף ו-4 שעות בקיץ. כשבארץ 13:00 בחורף, כאן 18:00."],["מקדשים","נכנסים למקדש עם כתפיים וברכיים מכוסות, וחולצים נעליים בכניסה."],["מים","לא שותים מהברז. שותים מים מבקבוק סגור."]],"nameHe":"קמבודיה","nameEn":"Cambodia","names":["קמבודיה","cambodia","Cambodia"],"packing":[["מסמכים",["דרכון בתוקף לחצי שנה לפחות","אישור הוויזה לקמבודיה","ביטוח נסיעות לחו״ל, רפואי ומטען"],"doc"],["כסף",["דולרים במזומן, שטרות חדשים","כרטיס אשראי","ארנק קטן לשווקים"],"money"],["בריאות",["תרופות אישיות, בתיק היד","דוחה יתושים","קרם הגנה"],"health"],["מקדשים",["חולצה עם שרוולים ומכנסיים או חצאית עד הברך","צעיף קל לכיסוי כתפיים","נעליים שקל לחלוץ ולנעול"],"temple"],["חום ולחות",["בגדים קלים ונושמים","כובע ומשקפי שמש","מעיל גשם דק או מטרייה"],"heat"],["חשמל וטלפון",["חבילת גלישה או eSIM","מתאם חשמל אוניברסלי","מטען נייד, בתיק היד"],"tech"]]},"IT":{"code":"IT","currency":"EUR","nameEs":"Italia","nameIn":"באיטליה","translator":{"code":"it","ocr":"ita","romanize":false,"tts":"it-IT","names":["איטלקית","Italian","italiano"],"inHe":"באיטלקית"},"emergency":[{"kind":"emg","tel":"112"},{"kind":"amb","tel":"118"},{"kind":"police","tel":"113"}],"embassy":{"city":["רומא","Rome","Roma"],"tel":"+390636198500","show":"+39 06 3619 8500","note":"Via Michele Mercati 14","emergency":{"tel":"+393400580062","show":"+39 340 058 0062"},"also":[]},"nameHe":"איטליה","nameEn":"Italy","names":["איטליה","italy","Italy"],"packing":[["מסמכים וכספים",["דרכון בתוקף","פוליסת ביטוח נסיעות","רישיון נהיגה ישראלי ורישיון בינלאומי (לנהיגה ברכב שכור)","כרטיס אשראי על שם הנהג (לפיקדון ברכב)","מעט מזומן אירו לבתי קפה קטנים"],"doc"],["אלקטרוניקה",["eSIM לאירופה לכל טלפון","מתאם לשקע איטלקי","מטען נייד","מחזיק טלפון לרכב (לניווט)"],"el"],["בגדים וציוד",["נעלי הליכה נוחות (הרבה אבני מרצפת)","צעיף או שרוולים לכנסיות (כתפיים וברכיים מכוסות)","משקפי שמש וכובע","תיק יום"],"cl"],["בריאות ושונות",["תרופות אישיות","בקבוק מים רב-פעמי (יש ברזיות בהרבה ערים)"],"hl"]]},"JP":{"code":"JP","currency":"JPY","nameEs":"Japón","nameIn":"ביפן","translator":{"code":"ja","ocr":"jpn","romanize":true,"tts":"ja-JP","names":["יפנית","Japanese","japonés"],"inHe":"ביפנית"},"emergency":[{"kind":"police","tel":"110"},{"kind":"amb","tel":"119"}],"embassy":{"city":["טוקיו","Tokyo","Tokio"],"tel":"+81332640911","show":"+81 3 3264 0911","note":"3 Nibanchō, Chiyoda","also":[]},"nameHe":"יפן","nameEn":"Japan","names":["יפן","japan","Japan"],"packing":[["מסמכים וכספים",["דרכון (בתוקף לפחות חצי שנה)","פוליסת ביטוח נסיעות","Visit Japan Web, קוד QR לכל נוסע","אישורי מלונות","מזומן ין לדוכנים ולמקדשים"],"doc"],["אלקטרוניקה",["eSIM ליפן לכל טלפון","מתאם חשמל יפני (Type A)","מטען נייד","כבלים ומטענים"],"el"],["בגדים וציוד",["נעלי הליכה נוחות","גרביים (חולצים נעליים במקדשים)","מטרייה קומפקטית","תיק יום"],"cl"],["בריאות ושונות",["תרופות אישיות","בקבוק מים רב-פעמי","שקית קטנה לאשפה (אין פחים ברחוב)"],"hl"]]},"LA":{"code":"LA","currency":"LAK","nameEs":"Laos","nameIn":"בלאוס","translator":{"code":"lo","ocr":"lao","romanize":true,"tts":"lo-LA","names":["לאית","Lao","lao"],"inHe":"בלאית"},"emergency":[{"kind":"police","tel":"1191"},{"kind":"amb","tel":"1195"},{"kind":"fire","tel":"1190"}],"embassy":{"by":"VN"},"apps":[{"name":"LOCA","url":"https://apps.apple.com/app/id1374380531","note":"מוניות ונסיעות, במחיר ידוע מראש. Grab לא פועלת בלאוס.","note_en":"Taxis and rides, with the price known in advance. Grab does not operate in Laos."},{"name":"Google Maps","url":"https://www.google.com/maps","note":"לפני הטיסה מורידים מפה לא מקוונת של כל עיר, והיא עובדת גם בלי גלישה.","note_en":"Before the flight, download an offline map of each city. It works without data."},{"name":"Airalo","url":"https://www.airalo.com/","note":"חבילת גלישה (eSIM). קונים ומתקינים לפני הטיסה, וחוסכים זמן בנחיתה.","note_en":"A data plan (eSIM). Buy and install it before the flight."}],"tips":[["כסף","המטבע הוא קיפ (LAK). בשווקים ובדוכנים צריך מזומן."],["שעון","השעון כאן 5 שעות לפני ישראל בחורף ו-4 שעות בקיץ. כשבארץ 13:00 בחורף, כאן 18:00."],["מקדשים","נכנסים למקדש עם כתפיים וברכיים מכוסות, וחולצים נעליים בכניסה."],["מים","לא שותים מהברז. שותים מים מבקבוק סגור."]],"nameHe":"לאוס","nameEn":"Laos","names":["לאוס","laos","Laos"],"packing":[["מסמכים",["דרכון בתוקף לחצי שנה לפחות","תמונת פספורט לאשרה","ביטוח נסיעות לחו״ל, רפואי ומטען"],"doc"],["כסף",["דולרים במזומן לאשרה, שטרות חדשים","כרטיס אשראי","ארנק קטן לשווקים"],"money"],["בריאות",["תרופות אישיות, בתיק היד","דוחה יתושים","קרם הגנה"],"health"],["מקדשים",["חולצה עם שרוולים ומכנסיים או חצאית עד הברך","צעיף קל לכיסוי כתפיים","נעליים שקל לחלוץ ולנעול"],"temple"],["חום ולחות",["בגדים קלים ונושמים","כובע ומשקפי שמש","מעיל גשם דק או מטרייה","שכבה חמה לערב"],"heat"],["חשמל וטלפון",["חבילת גלישה או eSIM","מתאם חשמל אוניברסלי","מטען נייד, בתיק היד"],"tech"]]},"ES":{"code":"ES","currency":"EUR","nameEs":"España","nameIn":"בספרד","translator":{"code":"es","ocr":"spa","romanize":false,"tts":"es-ES","names":["ספרדית","Spanish","español"],"inHe":"בספרדית"},"emergency":[{"kind":"emg","tel":"112"},{"kind":"amb","tel":"061"},{"kind":"police","tel":"091"}],"nameHe":"ספרד","nameEn":"Spain","names":["ספרד","spain","Spain"],"packing":[["מסמכים וכספים",["דרכון בתוקף","פוליסת ביטוח נסיעות","רישיון נהיגה ישראלי ורישיון בינלאומי (לנהיגה ברכב שכור)","כרטיס אשראי על שם הנהג (לפיקדון ברכב)","מעט מזומן אירו לבתי קפה ושווקים"],"doc"],["אלקטרוניקה",["eSIM לאירופה לכל טלפון","מתאם לשקע אירופי (שני פינים עגולים)","מטען נייד","מחזיק טלפון לרכב (לניווט)"],"el"],["בגדים וציוד",["נעלי הליכה נוחות (הרבה אבני מרצפת ועליות)","שכבה חמה לערבים ולבקרים","כובע, משקפי שמש וקרם הגנה","בגד ים, אם יש מלון עם בריכה או יום בחוף","כתפיים מכוסות לביקור בכנסיות ובקתדרלות"],"cl"],["לילדים",["בקבוק מים לכל ילד","חטיפים לנסיעות הארוכות","משחקים ואוזניות לרכב או לרכבת","תיק גב קטן לכל ילד"],"kd"]]},"TH":{"code":"TH","currency":"THB","nameEs":"Tailandia","nameIn":"בתאילנד","translator":{"code":"th","ocr":"tha","romanize":false,"tts":"th-TH","names":["תאית","Thai","tailandés"],"inHe":"בתאית"},"emergency":[{"kind":"police","tel":"191"},{"kind":"amb","tel":"1669"},{"kind":"tpol","tel":"1155"}],"embassy":{"city":["בנגקוק","Bangkok"],"tel":"+6622049200","show":"+66 2 204 9200","emergency":{"tel":"+6622049290","show":"+66 2 204 9290"},"also":["KH"]},"apps":[{"name":"Grab","url":"https://www.grab.com/th/en/","note":"נסיעות ומשלוחי אוכל. המחיר ידוע מראש.","note_en":"Rides and food delivery, with the price known in advance."},{"name":"Google Maps","url":"https://www.google.com/maps","note":"לפני הטיסה מורידים מפה לא מקוונת של כל עיר, והיא עובדת גם בלי גלישה.","note_en":"Before the flight, download an offline map of each city. It works without data."},{"name":"Airalo","url":"https://www.airalo.com/","note":"חבילת גלישה (eSIM). קונים ומתקינים לפני הטיסה, וחוסכים זמן בנחיתה.","note_en":"A data plan (eSIM). Buy and install it before the flight."}],"tips":[["כסף","המטבע הוא באט (THB). במלונות ובחנויות משלמים בכרטיס, ובשווקים ובדוכנים צריך מזומן."],["שעון","השעון כאן 5 שעות לפני ישראל בחורף ו-4 שעות בקיץ. כשבארץ 13:00 בחורף, כאן 18:00."],["מקדשים","נכנסים למקדש עם כתפיים וברכיים מכוסות, וחולצים נעליים בכניסה."],["מים","לא שותים מהברז. שותים מים מבקבוק סגור."]],"nameHe":"תאילנד","nameEn":"Thailand","names":["תאילנד","thailand","Thailand"],"packing":[["מסמכים",["דרכון בתוקף לחצי שנה לפחות","ביטוח נסיעות לחו״ל, רפואי ומטען"],"doc"],["כסף",["מעט מזומן בבאט","כרטיס אשראי","ארנק קטן לשווקים"],"money"],["בריאות",["תרופות אישיות, בתיק היד","דוחה יתושים","קרם הגנה"],"health"],["מקדשים",["חולצה עם שרוולים ומכנסיים או חצאית עד הברך","צעיף קל לכיסוי כתפיים","נעליים שקל לחלוץ ולנעול"],"temple"],["חום ולחות",["בגדים קלים ונושמים","כובע ומשקפי שמש","מעיל גשם דק או מטרייה"],"heat"],["חשמל וטלפון",["חבילת גלישה או eSIM","מתאם חשמל אוניברסלי","מטען נייד, בתיק היד"],"tech"]]},"GB":{"code":"GB","currency":"GBP","nameEs":"Reino Unido","nameIn":"בבריטניה","translator":{"code":"en","ocr":"eng","romanize":false,"tts":"en-GB","names":["אנגלית","English","inglés"],"inHe":"באנגלית"},"emergency":[{"kind":"emg","tel":"999"}],"embassy":{"city":["לונדון","London","Londres"],"tel":"+442079579500","show":"+44 20 7957 9500","emergency":{"tel":"+447511223617","show":"+44 7511 223617"},"also":[]},"nameHe":"אנגליה","nameEn":"United Kingdom","names":["אנגליה","בריטניה","לונדון","UK","England","United Kingdom"],"packing":[["מסמכים וכספים",["דרכון בתוקף","אישור ETA לבריטניה","פוליסת ביטוח נסיעות","כרטיס אשראי לתשלום ללא מגע"],"doc"],["ביגוד",["מעיל גשם","נעליים נוחות להליכה","שכבות לבוש"],"clothes"],["שונות",["מתאם חשמל לשקע בריטי","מטרייה קטנה"],"misc"]]},"VN":{"code":"VN","currency":"VND","nameEs":"Vietnam","nameIn":"בוייטנאם","translator":{"code":"vi","ocr":"vie","romanize":false,"tts":"vi-VN","names":["וייטנאמית","Vietnamese","vietnamita"],"inHe":"בווייטנאמית"},"emergency":[{"kind":"police","tel":"113"},{"kind":"fire","tel":"114"},{"kind":"amb","tel":"115"}],"embassy":{"city":["האנוי","Hanoi","Hanói"],"tel":"+842437187500","show":"+84 24 3718 7500","note":"Hanoi Towers, 49 Hai Ba Trung, Floor 10","also":[]},"apps":[{"name":"Grab","url":"https://www.grab.com/vn/en/","note":"נסיעות ומשלוחי אוכל. המחיר ידוע מראש.","note_en":"Rides and food delivery, with the price known in advance."},{"name":"Xanh SM","url":"https://www.xanhsm.com/","note":"המוניות החשמליות של וייטנאם, במחיר קבוע מראש.","note_en":"Vietnam's electric taxis, at a fixed price."},{"name":"Google Maps","url":"https://www.google.com/maps","note":"לפני הטיסה מורידים מפה לא מקוונת של כל עיר, והיא עובדת גם בלי גלישה.","note_en":"Before the flight, download an offline map of each city. It works without data."},{"name":"Airalo","url":"https://www.airalo.com/","note":"חבילת גלישה (eSIM). קונים ומתקינים לפני הטיסה, וחוסכים זמן בנחיתה.","note_en":"A data plan (eSIM). Buy and install it before the flight."}],"tips":[["כסף","המטבע הוא דונג (VND). במלונות ובחנויות משלמים בכרטיס, ובשווקים ובדוכנים צריך מזומן."],["שעון","השעון כאן 5 שעות לפני ישראל בחורף ו-4 שעות בקיץ. כשבארץ 13:00 בחורף, כאן 18:00."],["מקדשים","נכנסים למקדש עם כתפיים וברכיים מכוסות, וחולצים נעליים בכניסה."],["מים","לא שותים מהברז. שותים מים מבקבוק סגור."]],"nameHe":"וייטנאם","nameEn":"Vietnam","names":["וייטנאם","vietnam","Vietnam"],"packing":[["מסמכים",["דרכון בתוקף לחצי שנה לפחות","אישור הוויזה לווייטנאם","ביטוח נסיעות לחו״ל, רפואי ומטען"],"doc"],["כסף",["דולרים במזומן, שטרות חדשים","כרטיס אשראי","ארנק קטן לשווקים"],"money"],["בריאות",["תרופות אישיות, בתיק היד","דוחה יתושים","קרם הגנה"],"health"],["מקדשים",["חולצה עם שרוולים ומכנסיים או חצאית עד הברך","צעיף קל לכיסוי כתפיים","נעליים שקל לחלוץ ולנעול"],"temple"],["חום ולחות",["בגדים קלים ונושמים","כובע ומשקפי שמש","מעיל גשם דק או מטרייה"],"heat"],["חשמל וטלפון",["חבילת גלישה או eSIM","מתאם חשמל אוניברסלי","מטען נייד, בתיק היד"],"tech"]]}};window.PAB_AIRLINES={"LY":{"he":"אל על","en":"El Al","phone":"+972 3 977 1111","source":"https://www.elal.com/heb/about-elal/contact-us","checked":"2026-12-19","which":"Israel call centre (*2250 inside Israel)","website":"https://www.elal.com"},"PG":{"he":"בנגקוק איירווייז","en":"Bangkok Airways","phone":"+66 2 270 6699","source":"https://www.bangkokair.com/our-offices","checked":"2026-12-19","which":"global call centre, Bangkok (1771 inside Thailand)","website":"https://www.bangkokair.com"},"VN":{"he":"וייטנאם איירליינס","en":"Vietnam Airlines","phone":"+84 24 3832 0320","source":"https://www.vietnamairlines.com/vn/en/","checked":"2026-12-19","which":"global, calls from outside Vietnam, 24/7","website":"https://www.vietnamairlines.com"},"TG":{"he":"תאי איירווייז","en":"Thai Airways","phone":"+66 2 356 1111","source":"https://www.thaiairways.com/en-th/content/help/contact/","checked":"2026-12-19","which":"global call centre, Bangkok","website":"https://www.thaiairways.com"},"VJ":{"he":"וייטג׳ט","en":"VietJet Air","phone":"+84 28 3526 6868","source":"https://www.vietjetair.com/en/pages/vietjetair-contact-center-1767840775731","checked":"2026-12-19","which":"global, calls from outside Vietnam","website":"https://www.vietjetair.com"},"QH":{"he":"במבו איירווייז","en":"Bamboo Airways","phone":"","source":"","checked":""},"K6":{"he":"קמבודיה אנגקור אייר","en":"Cambodia Angkor Air","phone":"+855 23 6666 789","source":"https://www.aircambodia.com/en/contact","checked":"2026-12-19","which":"head office Phnom Penh, booking hotline; the airline now trades as Air Cambodia","website":"https://www.aircambodia.com"},"QV":{"he":"לאו איירליינס","en":"Lao Airlines","phone":"+856 21 510 040","source":"https://www.laoairlines.com/contact-us","checked":"2026-12-19","which":"head office and reservations, Vientiane (1626 inside Laos)","website":"https://www.laoairlines.com"},"FD":{"he":"תאי אייר אסיה","en":"Thai AirAsia","phone":"","source":"","checked":"","which":"no phone published: AirAsia support is chat and the app only (support.airasia.com, checked 2026-12-19)","website":"https://www.airasia.com"},"IZ":{"he":"ארקיע","en":"Arkia","phone":"","source":"","checked":""},"6H":{"he":"ישראייר","en":"Israir","phone":"","source":"","checked":""},"W6":{"he":"ויז אייר","en":"Wizz Air","phone":"","source":"","checked":""},"FR":{"he":"ריינאייר","en":"Ryanair","phone":"","source":"","checked":""},"U2":{"he":"איזיג׳ט","en":"easyJet","phone":"","source":"","checked":""},"LH":{"he":"לופטהנזה","en":"Lufthansa","phone":"","source":"","checked":""},"OS":{"he":"אוסטריאן","en":"Austrian Airlines","phone":"","source":"","checked":""},"TK":{"he":"טורקיש איירליינס","en":"Turkish Airlines","phone":"+972 3 694 5919","source":"https://www.turkishairlines.com/en-us/legal-notice/other-regulations/","checked":"2026-12-19","which":"Israel customer service centre (legal notice page)","website":"https://www.turkishairlines.com"},"A3":{"he":"אגיאן","en":"Aegean Airlines","phone":"","source":"","checked":""},"AF":{"he":"אייר פראנס","en":"Air France","phone":"","source":"","checked":""},"BA":{"he":"בריטיש איירווייז","en":"British Airways","phone":"","source":"","checked":""},"KL":{"he":"KLM","en":"KLM","phone":"","source":"","checked":""},"LX":{"he":"סוויס","en":"Swiss","phone":"","source":"","checked":""},"AZ":{"he":"ITA איירווייז","en":"ITA Airways","phone":"","source":"","checked":""},"IB":{"he":"איבריה","en":"Iberia","phone":"","source":"","checked":""},"VY":{"he":"וואלינג","en":"Vueling","phone":"","source":"","checked":""},"EK":{"he":"אמירייטס","en":"Emirates","phone":"+972 2 376 4433","source":"https://www.emirates.com/il/english/help/","checked":"2026-12-19","which":"Israel contact centre","website":"https://www.emirates.com"},"QR":{"he":"קטאר איירווייז","en":"Qatar Airways","phone":"+974 4144 5555","source":"https://www.qatarairways.com/en/help.html","checked":"2026-12-19","which":"global contact centre, Doha","website":"https://www.qatarairways.com"},"EY":{"he":"איתיחאד","en":"Etihad Airways","phone":"","source":"","checked":""},"FZ":{"he":"פליי דובאי","en":"flydubai","phone":"","source":"","checked":""},"ET":{"he":"אתיופיאן","en":"Ethiopian Airlines","phone":"+972 3 372 6991","source":"https://www.ethiopianairlines.com/services/help-and-contact/global-customer-interaction-centre-numbers","checked":"2026-12-19","which":"Israel call centre (search 'Israel' in the page's table)","website":"https://www.ethiopianairlines.com"},"CX":{"he":"קתאי פסיפיק","en":"Cathay Pacific","phone":"+48 12 200 5042","source":"https://www.cathaypacific.com/cx/en_HK/contact-us/worldwide-offices/israel.html","checked":"2026-12-19","which":"reservations for Israel (a Krakow number), with Israel selected on the page","website":"https://www.cathaypacific.com"},"SQ":{"he":"סינגפור איירליינס","en":"Singapore Airlines","phone":"","source":"","checked":"","which":"","website":"https://www.singaporeair.com"},"KE":{"he":"קוריאן אייר","en":"Korean Air","phone":"","source":"","checked":""},"OZ":{"he":"אסיאנה","en":"Asiana Airlines","phone":"","source":"","checked":""},"NH":{"he":"ANA","en":"ANA","phone":"","source":"","checked":""},"JL":{"he":"JAL","en":"Japan Airlines","phone":"","source":"","checked":""},"UA":{"he":"יונייטד","en":"United Airlines","phone":"","source":"","checked":""},"DL":{"he":"דלתא","en":"Delta Air Lines","phone":"","source":"","checked":""},"AA":{"he":"אמריקן איירליינס","en":"American Airlines","phone":"","source":"","checked":""},"LA":{"he":"LATAM","en":"LATAM","phone":"","source":"","checked":""},"AR":{"he":"ארהולינאס ארחנטינס","en":"Aerolíneas Argentinas","phone":"","source":"","checked":""},"H1":{"he":"היי סקיי","en":"Hi Sky","phone":"","source":"","checked":""}};window.PAB_ICONS={"ph":"<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z\"/><\/svg>","ch":"<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z\"/><\/svg>"};
 /* Pack & Board, API trip template v2 (/t/v2/, 2026-12-17, PROJECT_SPEC "טיול API שיוצא כמו טיול שבנינו ביד", stream B).
  * Loaded right after pab_trip_render.js in the v2 page only (build_api_shell.py v2). The v1 page (/t/) never loads it, so v1 stays as it is.
  * It wraps PAB_RENDER.build: the v1 renderer still draws everything it knows, and this file adds or replaces what the contract
@@ -432,6 +434,15 @@ window.PAB_PACKS={"KH":{"code":"KH","currency":"KHR","nameEs":"Camboya","nameIn"
       lugFly: 'Mañana dejáis el hotel y voláis a {city}. Haced la maleta esta noche, y lo del vuelo en una bolsa pequeña.', lugMove: 'Mañana dejáis el hotel y seguís a {city}. Haced la maleta esta noche, y lo del camino en una bolsa pequeña.',
       lugCruise: 'Mañana subís al barco para una noche a bordo. Haced la maleta esta noche, y lo del barco en una bolsa pequeña.', lugCruiseKeep: 'Mañana pasáis la noche en el barco y volvéis al mismo hotel. Las maletas se quedan en el hotel; lo del barco en una bolsa pequeña.', lugOffFly: 'Mañana dejáis el barco y voláis a {city}. Lo del vuelo en una bolsa pequeña.', lugOffMove: 'Mañana dejáis el barco y seguís a {city}. Lo del camino en una bolsa pequeña.', lugHome: 'Mañana voláis a casa. Haced la maleta esta noche, y lo del vuelo en una bolsa pequeña.',
       mealB: 'desayuno', mealL: 'almuerzo', mealD: 'cena', mealWord: '', trTitle: 'Traductor ', trAnd: ' y ', insT: 'Seguro de viaje', insP: 'Guarda en el móvil el número de asistencia del seguro y una foto de la póliza.' } };
+  /* 20.12 (Dana: the result is the hand build's): the words of the hand-built pilot for the airport cards, hotels, meals and tips */
+  Object.assign(C.he, { flDomChip: 'פנים', flDomNoTime: 'טיסת פנים לפי המסלול', meetBg: 'מפגש בנתב״ג', meetAp: 'מפגש בשדה התעופה', bring: 'מה להביא לשדה', orSimLine: 'או דומה.',
+    oneNight: 'לילה אחד', nCount: '{n} לילות', nSep: '{n} לילות נפרדים', onBoat: 'בספינה', allTrip: 'כל הטיול', mealsIntro: 'הארוחות שכלולות בטיול.',
+    tVisa: 'ויזות', tTip: 'תשר', tLang: 'שפה', tMove: 'תחבורה', inTrip: 'כלול בטיול: ', notInTrip: 'לא כלול בטיול: ', domList: 'טיסות פנים: ',
+    langTip: 'באזורי התיירות מדברים אנגלית. המתרגם באפליקציה מתרגם בין עברית ל{list}, גם מתמונה של שלט או תפריט.', money: 'כסף' });
+  Object.assign(C.en, { flDomChip: 'Domestic', flDomNoTime: 'Domestic flight, as in the itinerary', meetBg: 'Meeting at Ben Gurion', meetAp: 'Meeting at the airport', bring: 'What to bring to the airport', orSimLine: 'Or similar.',
+    oneNight: 'One night', nCount: '{n} nights', nSep: '{n} separate nights', onBoat: 'on board', allTrip: 'Whole trip', mealsIntro: 'The meals included in the trip.' });
+  Object.assign(C.es, { flDomChip: 'Interno', flDomNoTime: 'Vuelo interno, según el itinerario', meetBg: 'Encuentro en Ben Gurion', meetAp: 'Encuentro en el aeropuerto', bring: 'Qué llevar al aeropuerto', orSimLine: 'O similar.',
+    oneNight: 'Una noche', nCount: '{n} noches', nSep: '{n} noches separadas', onBoat: 'a bordo', allTrip: 'Todo el viaje', mealsIntro: 'Las comidas incluidas en el viaje.' });
   function W() { return C[LANG] || C.he; }
   function f(s, o) { return String(s).replace(/\{(\w+)\}/g, function (_, k) { return o[k] == null ? '' : o[k]; }); }
   function li(i) { return LANG === 'en' ? 1 : LANG === 'es' ? 2 : 0; }
@@ -449,6 +460,11 @@ window.PAB_PACKS={"KH":{"code":"KH","currency":"KHR","nameEs":"Camboya","nameIn"
   /* a phone as shown: an Israeli number always "+972 52 000 0101" (Geo pilot rule); any other as the agency wrote it */
   function telShow(t) { var s = String(t || '').trim(), d = s.replace(/[^\d+]/g, '');
     if (/^\+972\d{8,9}$/.test(d)) { var n = d.slice(4), a = /^[57]/.test(n) ? 2 : 1; return '+972 ' + n.slice(0, a) + ' ' + n.slice(a, a + 3) + ' ' + n.slice(a + 3); }
+    /* a bare international number (+442000000100, a dialled emergency line): the country code apart, then the rest in fours from the end (20.12) */
+    if (/^\+\d{9,15}$/.test(s)) { var r = s.slice(1), c = /^[17]/.test(r) ? 1 : /^(2[07]|3[0-469]|4[013-9]|5[1-8]|6[0-6]|8[1246]|9[0-58])/.test(r) ? 2 : 3, x = r.slice(c);
+      if (c === 1 && r[0] === '1' && x.length === 10) return '+1 ' + x.slice(0, 3) + ' ' + x.slice(3, 6) + ' ' + x.slice(6);
+      if (x.length === 9) return '+' + r.slice(0, c) + ' ' + x.slice(0, 3) + ' ' + x.slice(3, 6) + ' ' + x.slice(6);
+      var g = []; while (x.length > 4) { g.unshift(x.slice(-4)); x = x.slice(0, -4); } if (x) g.unshift(x); return '+' + r.slice(0, c) + ' ' + g.join(' '); }
     return s; }
   function telHref(t) { return String(t || '').replace(/[^\d+]/g, ''); }
   function packOf(code) { return PACKS[String(code || '').toUpperCase()] || null; }
@@ -498,19 +514,20 @@ window.PAB_PACKS={"KH":{"code":"KH","currency":"KHR","nameEs":"Camboya","nameIn"
 
   /* ---- flights ---- */
   var FA = 'https://www.flightaware.com/live/flight/';
-  function route(fl) { var a = esc(fl.from || fl.from_code || ''), b = esc(fl.to || fl.to_code || ''); return LANG === 'he' ? nw(a) + ' ← ' + nw(b) : nw(a) + ' → ' + nw(b); }
+  function shortCity(c) { var m = /^(.+?)\s*\(([^()]+)\)$/.exec(String(c || '').trim()); return m ? m[2] : String(c || ''); }   /* "הו צ'י מין (סייגון)" -> "סייגון", as in the hand build */
+  function route(fl) { var a = esc(shortCity(fl.from || fl.from_code || '')), b = esc(shortCity(fl.to || fl.to_code || '')); return LANG === 'he' ? nw(a) + ' ← ' + nw(b) : nw(a) + ' → ' + nw(b); }
   function flDay(trip, fl) { var iso = (fl.dep || fl.date || '').slice(0, 10); return iso; }
   function airName(code) { var a = AIR[String(code || '').toUpperCase()]; return a ? (LANG === 'he' ? a.he || a.en : a.en) : ''; }
   function flWhen(trip, fl) { var w = W(), d = flDay(trip, fl), bits = [];
     if (d) bits.push(nw(esc(dlabel(d))));
-    if (fl.dep && hhmm(fl.dep)) bits.push(nw(hhmm(fl.dep))); else bits.push(esc(w.flNoTime));
+    if (fl.dep && hhmm(fl.dep)) bits.push(nw(hhmm(fl.dep))); else bits.push(esc(fl.dir === 'domestic' && w.flDomNoTime ? w.flDomNoTime : w.flNoTime));
     if (fl.arr && hhmm(fl.arr)) { var ad = fl.arr.slice(0, 10); bits.push(esc(w.landing) + ' ' + (ad !== d ? nw(esc(dm(ad))) + ' · ' : '') + nw(hhmm(fl.arr))); }
     return bits.join(' · '); }
   var FROW = '<div style="display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--border-hair)"><span dir="ltr" style="flex:0 0 auto;min-width:66px;box-sizing:border-box;text-align:center;background:var(--blue-100);color:var(--blue-600);border-radius:var(--radius-pill);padding:6px 10px;font:var(--fw-heavy) var(--text-13)/1.2 var(--font-num);white-space:nowrap">{chip}</span><div style="flex:1;min-width:0"><div style="font:var(--fw-bold) var(--text-15-5)/1.35 var(--font-ui);color:var(--ink-1)">{route}</div><div style="margin-top:2px;font:var(--fw-medium) var(--text-13-5)/1.4 var(--font-ui);color:var(--ink-6)">{when}{air}</div></div></div>';
   function flightsCard(trip) { var fls = trip.flights || []; if (!fls.length) return '';
     var rows = fls.map(function (fl) { var num = String(fl.number || '').trim(), chip;
       if (num) { var q = num.replace(/\s+/g, ''); chip = '<a href="' + FA + encodeURIComponent(q) + '" target="_blank" rel="noopener" aria-label="' + esc(num) + '" style="color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px">' + esc(num) + '</a>'; }
-      else chip = '<span dir="auto">' + esc(fl.dir === 'domestic' ? W().flDom : fl.airline || '') + '</span>';
+      else chip = '<span dir="auto">' + esc(fl.dir === 'domestic' ? (W().flDomChip || W().flDom) : fl.airline || '') + '</span>';
       var an = airName(fl.airline);
       return f(FROW, { chip: chip, route: route(fl), when: flWhen(trip, fl), air: an ? ' · <bdi dir="ltr">' + esc(an) + '</bdi>' : '' }); }).join('');
     return '<div data-pab-hotel="1" data-geo-full data-dir-flip style="' + CARD + ';grid-column:1/-1"><h3 style="margin:0 0 4px;font:var(--type-card-title);color:var(--navy-800)">' + esc(W().flights) + '</h3>' + rows
@@ -520,14 +537,17 @@ window.PAB_PACKS={"KH":{"code":"KH","currency":"KHR","nameEs":"Camboya","nameIn"
   function nightsText(ns) { var w = W(), all = [], txt = (ns || []).map(function (r) { var a = r[0], b = r[1] == null ? r[0] : r[1]; for (var i = a; i <= b; i++) all.push(i); return a === b ? String(a) : ltr(a + '–' + b); }).join(', ');
     return f(all.length === 1 ? w.night : w.nights, { d: txt }); }
   function hotelOf(trip, day) { var hs = trip.hotels || []; for (var i = 0; i < hs.length; i++) for (var j = 0; j < (hs[i].nights || []).length; j++) { var r = hs[i].nights[j]; if (day >= r[0] && day <= (r[1] == null ? r[0] : r[1])) return i; } return -1; }
-  function hotelCard(trip, h) { var w = W(), name = esc(String(h.name || '').replace(/\s*\((or similar|או דומה|o similar)\)\s*/ig, ' ').trim());
-    var title = '<bdi dir="ltr">' + name + '</bdi>' + (h.or_similar ? ' <span style="font-weight:500;color:var(--ink-6);white-space:nowrap">(' + esc(w.orSim) + ')</span>' : '');
+  function titleCase(n) { return String(n).replace(/(^|[\s-])([a-z])([a-z]*)/g, function (m, p, a, r) { return /^(and|of|the|de|la|by)$/.test(a + r) && p ? m : p + a.toUpperCase() + r; }); }
+  function nightsCount(ns) { var w = W(), n = 0; (ns || []).forEach(function (r) { n += (r[1] == null ? r[0] : r[1]) - r[0] + 1; }); if (!w.nCount) return nightsText(ns); return n === 1 ? w.oneNight : f((ns || []).length > 1 ? w.nSep : w.nCount, { n: n }); }
+  function hotelCard(trip, h) { var w = W(), name = esc(titleCase(String(h.name || '').replace(/\s*\((or similar|או דומה|o similar)\)\s*/ig, ' ').trim()));
+    var title = '<bdi dir="ltr">' + name + '</bdi>';   /* 20.12: "or similar" on its own line, as in the hand build */
     var ds = (h.nights || []).map(function (r) { var a = addDays(trip.dates.start, r[0] - 1), b = addDays(trip.dates.start, (r[1] == null ? r[0] : r[1])); return '<bdi dir="ltr" style="white-space:nowrap">' + dm(a) + '–' + dm(b) + '</bdi>'; }).join(' · ');   /* each range on its own, the list in the page's direction (19.12) */
-    var meta = [h.kind === 'cruise' ? w.cruise : '', h.city || '', nightsText(h.nights)].filter(Boolean).map(function (x, i) { return '<span style="white-space:nowrap">' + (i ? '· ' : '') + (x.indexOf('⁦') > -1 ? x : esc(x)) + '</span>'; }).join(' ');
+    var meta = [h.kind === 'cruise' && w.onBoat ? (h.city ? h.city + ', ' + w.onBoat : w.cruise) : h.kind === 'cruise' ? w.cruise : '', h.kind === 'cruise' && w.onBoat ? '' : h.city || '', nightsCount(h.nights)].filter(Boolean).map(function (x, i) { return '<span style="white-space:nowrap">' + (i ? '· ' : '') + (x.indexOf('⁦') > -1 ? x : esc(x)) + '</span>'; }).join(' ');
     var body = meta + (ds ? '<br><span>' + ds + '</span>' : '');
     /* the address as one balanced block (no lone short fragment) with its "from a web search" tag on the same line (19.12) */
     if (h.address) body += '<span dir="ltr" style="display:block;text-align:' + (LANG === 'he' ? 'right' : 'left') + ';text-wrap:balance">' + esc(h.address) + (foundTag(h, 'address') ? '<span dir="' + (LANG === 'he' ? 'rtl' : 'ltr') + '" style="display:inline-block;max-width:100%">' + foundTag(h, 'address') + '</span>' : '') + '</span>';
     if (h.phone) body += (h.address ? '' : '<br>') + '<span style="white-space:nowrap">' + esc(w.phone) + ': ' + telLink(h.phone) + '</span>' + foundTag(h, 'phone');
+    if (h.or_similar) body += '<br><span style="color:var(--ink-6)">' + esc(w.orSimLine || '(' + w.orSim + ')') + '</span>';
     var q = h.lat != null && h.lng != null ? h.lat + ',' + h.lng : [String(h.name || ''), h.address || h.city_en || ''].filter(Boolean).join(', ');
     var links = '<a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q) + '" target="_blank" rel="noopener" data-pab-ml="1" style="' + LINK + '">' + esc(w.map) + '</a>';
     if (h.website && /^https:\/\//.test(h.website)) links += '<a href="' + esc(h.website) + '" target="_blank" rel="noopener" data-pab-ml="1" style="' + LINK + '">' + esc(h.kind === 'cruise' ? w.siteC : w.site) + '</a>' + foundTag(h, 'website');
@@ -549,9 +569,9 @@ window.PAB_PACKS={"KH":{"code":"KH","currency":"KHR","nameEs":"Camboya","nameIn"
     cs.forEach(function (c) { var em = embassyFor(c.code); if (!em || embDone[em.from]) return; embDone[em.from] = 1;
       var cov = codes.filter(function (x) { var o = embassyFor(x); return x !== em.from && o && o.from === em.from; });
       var host = codes.indexOf(em.from) > -1, lead = host ? em.from : cov[0];
-      var line = (multi ? cname(lead) + ': ' : '') + f(w.embName, { city: em.e.city[li() ? 1 : 0] }) + (cov.length ? ' ' + f(w.embAlso, { list: list(cov.map(cname)) }) : '');
+      var line = (multi ? cname(lead) + ': ' : '') + f(w.embName, { city: (em.e.city[li()] || em.e.city[1]) }) + (cov.length ? ' ' + f(w.embAlso, { list: list(cov.map(cname)) }) : '');
       h += phoneCard(em.e.tel, line, em.e.note || '', em.e.show); if (em.e.emergency) h += phoneCard(em.e.emergency.tel, f(w.embEm, { line: line }), '', em.e.emergency.show);
-      cov.forEach(function (x) { if (!host || x !== em.from) tips.push([cname(x), f(w.embTip, { country: cname(x), city: em.e.city[li() ? 1 : 0] })]); }); });
+      cov.forEach(function (x) { if (!host || x !== em.from) tips.push([cname(x), f(w.embTip, { country: cname(x), city: (em.e.city[li()] || em.e.city[1]) })]); }); });
     if (trip.guide && trip.guide.name) h += noteCard(w.guideBk, f(w.guideTip, { name: trip.guide.name }));
     tips.forEach(function (t) { h += noteCard(t[0], t[1]); });
     return h + noteCard(w.insT, w.insP); }
@@ -599,6 +619,12 @@ window.PAB_PACKS={"KH":{"code":"KH","currency":"KHR","nameEs":"Camboya","nameIn"
   function mealsTile(trip, color) { var rows = (trip.days || []).map(function (d, i) { var m = mealsLine(d.meals); return m ? [W().day + ' ' + (i + 1), m] : null; }).filter(Boolean); if (!rows.length) return '';
     return '<div data-dir-flip style="background:var(--surface-card);border:1px solid var(--border-card);border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.06);padding:8px 14px 6px;margin-bottom:18px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:' + color + ';color:#fff;border-radius:12px;padding:13px 16px;margin:8px 0 4px;font:var(--fw-heavy) var(--text-16)/1.2 var(--font-ui)">' + esc(W().mealsIncl) + '</div>'
       + rows.map(function (r, k) { return '<div style="display:flex;gap:12px;padding:12px 0;' + (k < rows.length - 1 ? 'border-bottom:1px solid var(--border-hair)' : '') + '"><b style="flex:0 0 auto;min-width:52px;font:var(--fw-bold) var(--text-14)/1.5 var(--font-ui);color:var(--navy-800)">' + esc(r[0]) + '</b><span style="font:var(--fw-medium) var(--text-15)/1.5 var(--font-ui);color:var(--ink-4)">' + esc(r[1]) + '</span></div>'; }).join('') + '</div>'; }
+  /* the meal lines of "included" (half board, full board on the boat, water), 20.12: the hand build's meals card and meals screen */
+  var MEAL_RE = /פנסיון|ארוח|כלכלה|כללה|מים מינרל|half board|full board|breakfast|dinner|lunch|meals|pensi[oó]n|desayuno|cena|almuerzo/i;
+  function mealsIncluded(trip) { return (trip.included || []).filter(function (x) { return MEAL_RE.test(String(x)) && !/טיס|flight|vuelo/i.test(String(x)); }).map(function (x) { return String(x).replace(/^[^:]{2,14}:\s*/, function (m) { return MEAL_RE.test(m) ? '' : m; }).replace(/\*\*/g, '').trim(); }); }
+  function mealsTileIncl(trip, color) { var xs = mealsIncluded(trip); if (!xs.length) return ''; var w = W();
+    return '<p style="margin:0 0 12px;font:var(--type-body);color:var(--ink-6)">' + esc(w.mealsIntro || '') + '</p><div data-dir-flip style="background:var(--surface-card);border:1px solid var(--border-card);border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.06);padding:8px 14px 6px;margin-bottom:18px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:' + color + ';color:#fff;border-radius:12px;padding:13px 16px;margin:8px 0 4px;font:var(--fw-heavy) var(--text-16)/1.2 var(--font-ui)">' + esc(w.mealsIncl) + '</div>'
+      + xs.map(function (r, k) { return '<div style="display:flex;gap:12px;padding:12px 0;' + (k < xs.length - 1 ? 'border-bottom:1px solid var(--border-hair)' : '') + '"><b style="flex:0 0 auto;min-width:52px;font:var(--fw-bold) var(--text-14)/1.5 var(--font-ui);color:var(--navy-800)">' + esc(w.allTrip || '') + '</b><span style="font:var(--fw-medium) var(--text-15)/1.5 var(--font-ui);color:var(--ink-4)">' + esc(r) + '</span></div>'; }).join('') + '</div>'; }
   function attractions(trip) { var cities = {}; (trip.days || []).forEach(function (d) { if (d.city) cities[String(d.city).trim()] = 1; }); ((trip.destination && trip.destination.cities) || []).forEach(function (c) { cities[c.name] = 1; if (c.name_en) cities[c.name_en] = 1; });
     var seen = {}, by = {}, order = [], norm = function (x) { return String(x || '').toLowerCase().replace(/\((?:או דומה|or similar)\)/g, '').replace(/[^a-z0-9\u0590-\u05ff]+/g, ' ').trim(); }, hotelN = {};
     (trip.hotels || []).forEach(function (h) { if (h && h.name) hotelN[norm(h.name)] = 1; }); delete hotelN[''];
@@ -613,7 +639,8 @@ window.PAB_PACKS={"KH":{"code":"KH","currency":"KHR","nameEs":"Camboya","nameIn"
       var o = { code: t.code, tesseract: t.ocr, romanize: !!t.romanize, tts: t.tts || '', names: t.names, inHe: t.inHe || ('ב' + t.names[0]), cc: c.code, from_day: c.from_day, to_day: c.to_day }; seen[t.code] = o; out.push(o); });
     return out; }
 
-  var CURN = { THB: ['באט', 'Thai baht'], LAK: ['קיפ', 'Lao kip'], VND: ['דונג', 'Vietnamese dong'], KHR: ['ריל', 'Cambodian riel'], USD: ['דולר', 'US dollar'], EUR: ['אירו', 'Euro'], GBP: ['לירה שטרלינג', 'Pound'] };
+  var CURN = { THB: ['באט תאילנדי', 'Thai baht'], LAK: ['קיפ לאי', 'Lao kip'], VND: ['דונג וייטנאמי', 'Vietnamese dong'], KHR: ['ריל קמבודי', 'Cambodian riel'],   /* full names, as in the hand build (20.12) */
+    USD: ['דולר', 'US dollar'], EUR: ['אירו', 'Euro'], GBP: ['לירה שטרלינג', 'Pound'], JPY: ['ין יפני', 'Japanese yen'] };
   var EXTRA = { LAK: ['₭', 0.000046] };
   /* a currency the converter has no rate for at all: null (the converter is hidden, never a dollar converter or NaN, 19.12) */
   function cur(code) { var c = R.currency(code); if (c.code !== code && !EXTRA[code]) return null; if (c.code !== code && EXTRA[code]) { var x = EXTRA[code], u = 1 / x[1], nice = function (v) { var p = Math.pow(10, Math.floor(Math.log10(v))); return Math.round(Math.round(v / p) * p); };
@@ -623,21 +650,32 @@ window.PAB_PACKS={"KH":{"code":"KH","currency":"KHR","nameEs":"Camboya","nameIn"
   /* one language of the trip: the v2 parts that replace v1's */
   function partsFor(trip, brand, cs, th) { var w = W(), bookings = '', out = {};
     bookings += flightsCard(trip);
-    if (trip.guide && trip.guide.name) bookings += card(esc(w.guideBk), para(esc(f(brand && brand.name ? w.guideBody : '{name}.', { name: trip.guide.name, agency: brand && brand.name || '' })) + (trip.guide.phone ? '<br>' + esc(w.phone) + ': ' + telLink(trip.guide.phone)
-      + ' · <a href="https://wa.me/' + telHref(trip.guide.phone).replace(/^\+/, '') + '" target="_blank" rel="noopener" style="color:var(--blue-600)">' + esc(w.waWord) + '</a>' : '')), 'data-pab-hotel="1"');
+    /* 20.12 (the hand build's bookings): the airport cards (meeting, what to bring, a form with its link), the hotels, the meals, included,
+       not included, then the guide and the office */
+    var guideCard = '';
+    var d1 = (trip.days || [])[0] || {}, r1 = d1.rows || [], meet = r1.filter(function (r) { return /מפגש|meeting|encuentro/i.test(r.label || ''); })[0], lugR = r1.filter(function (r) { return /מזוודות|luggage|equipaje/i.test(r.label || ''); })[0];
+    var fromIL = (trip.flights || []).some(function (x) { return x.dir === 'out' && (x.from_code === 'TLV' || /תל אביב|tel aviv/i.test(x.from || '')); });
+    if (meet) bookings += card(esc(fromIL ? w.meetBg || w.meetAp : w.meetAp || ''), para([d1.date ? nw(esc(dlabel(d1.date))) : '', esc(meet.text)].filter(Boolean).join(' · ') + (lugR ? '. ' + esc(lugR.text) : '')), 'data-pab-hotel="1"');
+    var bringG = (trip.packing || []).filter(function (g) { return g && /שדה|airport|aeropuerto/i.test(g.group || ''); })[0];
+    if (bringG && (bringG.items || []).length && w.bring) bookings += card(esc(w.bring), para((bringG.items || []).map(esc).join(' · ')), 'data-pab-hotel="1"');
+    (trip.tips || []).forEach(function (t) { if (t && /https:\/\//.test(t.text || '')) bookings += card(esc(t.title || ''), para(bold(t.text)), 'data-pab-hotel="1"'); });
+    if (trip.guide && trip.guide.name) guideCard += card(esc(w.guideBk), para(esc(f(brand && brand.name ? w.guideBody : '{name}.', { name: trip.guide.name, agency: brand && brand.name || '' })) + (trip.guide.phone ? '<br>' + esc(w.phone) + ': ' + telLink(trip.guide.phone)
+      + ' <span style="white-space:nowrap">· <a href="https://wa.me/' + telHref(trip.guide.phone).replace(/^\+/, '') + '" target="_blank" rel="noopener" style="color:var(--blue-600)">' + esc(w.waWord) + '</a></span>' : '')), 'data-pab-hotel="1"');   /* "· וואטסאפ" never splits (design-review 20.12) */
     /* the agency's office for the travellers too, as in the pilot (19.12): the profile's, else the one the documents name */
-    var OF = root.__PAB_OFFICE || {}; if (OF.phone) bookings += card(esc(w.officeBk), para((OF.org ? esc(OF.org) + '<br>' : '') + esc(w.phone) + ': ' + telLink(OF.phone)), 'data-pab-hotel="1"');
+    var OF = root.__PAB_OFFICE || {}; if (OF.phone) guideCard += card(esc(w.officeBk), para((OF.org ? esc(OF.org) + '<br>' : '') + esc(w.phone) + ': ' + telLink(OF.phone)), 'data-pab-hotel="1"');
     if (Array.isArray(trip.hotels) && trip.hotels.length) trip.hotels.forEach(function (h) { bookings += hotelCard(trip, h); });
     (trip.bookings || []).forEach(function (b) { if (Array.isArray(trip.hotels) && trip.hotels.length && /hotel|מלון/i.test(b.type || '')) return;
       bookings += card(esc(b.title || ''), para(String(b.body || '').split(/\n| · /).map(function (x) { return x.trim(); }).filter(Boolean).map(bold).join('<br>')), /hotel|מלון|hostel|apartment/i.test(b.type || '') ? '' : 'data-pab-hotel="1"'); });
     var ml = (trip.days || []).map(function (d, i) { var m = mealsLine(d.meals); return m ? esc(w.day + ' ' + (i + 1)) + ': ' + esc(m) : ''; }).filter(Boolean);
+    var mealsFirst = !(trip.days || []).some(function (d) { return mealsLine(d.meals); }) && mealsIncluded(trip).length;
+    if (mealsFirst) { bookings += card(esc(w.meals), para(mealsIncluded(trip).map(esc).join(' ')), 'data-pab-hotel="1"'); }
     if (Array.isArray(trip.included) && trip.included.length) bookings += card(esc(w.inc), ul(trip.included.map(bold)), 'data-pab-hotel="1"');
     if (Array.isArray(trip.not_included) && trip.not_included.length) bookings += card(esc(w.notInc), ul(trip.not_included.map(bold)), 'data-pab-hotel="1"');
     if (ml.length) bookings += card(esc(w.meals), ul(ml), 'data-pab-hotel="1"');
-    out.bookingsHtml = bookings;
+    out.bookingsHtml = bookings + guideCard;
     out.emergencyHtml = emergencyHtml(trip, cs);
     out.appsHtml = appsHtml(cs, trip);
-    var mt = mealsTile(trip, th.day[0]); if (mt && !(trip.food || []).length) out.restaurantsHtml = mt;
+    var mt = mealsTile(trip, th.day[0]) || mealsTileIncl(trip, th.day[0]); if (mt && !(trip.food || []).length) out.restaurantsHtml = mt;
     if (!(trip.checklist || []).length) { var ck = attractions(trip); out.attractionsHtml = ck.map(function (g, i) { var h = '<div data-dir-flip style="margin-bottom:18px"><div style="font:var(--fw-heavy) var(--text-13-5)/1.2 var(--font-ui);letter-spacing:var(--track-eyebrow);color:var(--blue-600);padding-bottom:10px;border-bottom:1px solid var(--border-rule)">' + esc(g.group) + '</div>';
       g.items.forEach(function (t, k) { h += '<label style="display:flex;align-items:center;gap:11px;min-height:44px;padding:6px 0;cursor:pointer"><input type="checkbox" data-attr="api_c' + i + '_' + (k + 1) + '" onchange="saveAttr()"><span style="font:var(--fw-semibold) var(--text-16)/1.5 var(--font-ui);color:var(--ink-2)">' + esc(t) + '</span></label>'; });
       return h + '</div>'; }).join('') || '<!-- none -->'; out.__attrN = ck.length; }
@@ -649,12 +687,25 @@ window.PAB_PACKS={"KH":{"code":"KH","currency":"KHR","nameEs":"Camboya","nameIn"
     var tt = (trip.tips || []).map(function (t) { return String(t.title || '').trim(); }), extra = [];
     if (LANG === 'he') cs.forEach(function (c) { var p = packOf(c.code); (p && p.tips || []).forEach(function (t) { if (tt.indexOf(t[0]) > -1 || extra.some(function (e) { return e[0] === t[0] && e[1] === t[1]; })) return; extra.push([cs.length > 1 && !/^(שעון|מים|מקדשים)$/.test(t[0]) ? t[0] + ' ' + (p.nameIn || '') : t[0], t[1]]); }); });
     var seenT = {}; extra = extra.filter(function (e) { var k = e[0] + e[1]; if (seenT[k]) return false; seenT[k] = 1; return true; });
+    if (LANG === 'he' && cs.length > 1) {   /* 20.12: "כסף בקמבודיה" + "כסף בוייטנאם" -> one "כסף" tip, main country first, as in the hand build */
+      var byT = {}, ordT = []; cs.forEach(function (c) { var p = packOf(c.code); (p && p.tips || []).forEach(function (t) { if (tt.indexOf(t[0]) > -1) return; if (!byT[t[0]]) { byT[t[0]] = []; ordT.push(t[0]); } if (!byT[t[0]].some(function (x) { return x[1] === t[1]; })) byT[t[0]].push([p.nameIn || '', t[1]]); }); });
+      extra = ordT.map(function (k) { var xs = byT[k]; return [k, xs.length === 1 ? xs[0][1] : xs.map(function (x) { return x[0] + ': ' + x[1]; }).join(' ')]; }); }
+    if (LANG === 'he') { var w2 = W(), find = function (L, re) { return (L || []).filter(function (x) { return re.test(String(x)); })[0]; }, have2 = function (k) { return tt.indexOf(k) > -1 || extra.some(function (e) { return e[0] === k; }); };
+      var vi = find(trip.included, /ויז/), ti = find(trip.included, /^\s*תשר/), tn = find(trip.not_included, /^\s*תשר/), mv = find(trip.included, /^\s*תחבורה/);
+      if (vi && !have2(w2.tVisa)) extra.unshift([w2.tVisa, w2.inTrip + String(vi).replace(/\*\*/g, '')]);
+      if ((ti || tn) && !have2(w2.tTip)) extra.push([w2.tTip, (ti ? w2.inTrip : w2.notInTrip) + String(ti || tn).replace(/^\s*תשר:?\s*/, '').replace(/\*\*/g, '')]);
+      var tl2 = trList(trip, cs); if (tl2.length && !have2(w2.tLang)) extra.push([w2.tLang, f(w2.langTip, { list: tl2.map(function (x) { return x.names[0]; }).join(' ול') })]);
+      var dom = (trip.flights || []).filter(function (x) { return x.dir === 'domestic'; }).map(function (x) { return shortCity(x.from) + ' ← ' + shortCity(x.to); });
+      if ((dom.length || mv) && !have2(w2.tMove)) extra.push([w2.tMove, [dom.length ? w2.domList + dom.join(', ') + '.' : '', mv ? String(mv).replace(/^\s*תחבורה:?\s*/, '').replace(/\*\*/g, '') : ''].filter(Boolean).join(' ')]); }
     if (extra.length || (trip.tips || []).length) out.tipsHtml = (trip.tips || []).map(function (t) { return itemBlock(t.title, t.text); }).join('') + extra.map(function (t) { return itemBlock(t[0], t[1]); }).join('');
     return out; }
 
   function build(trip, brand) {
     brand = brand || { name: '', logo_url: '', colors: [] };
     var T = JSON.parse(JSON.stringify(trip || {})), cs = countriesOf(T);
+    /* 20.12 (the hand build): every list of the trip's countries starts with the main one, the country with the most days; ties keep the order */
+    { var dn = {}; cs.forEach(function (c) { dn[c.code] = (dn[c.code] || 0) + (c.to_day - c.from_day + 1); }); var mc = cs.slice().sort(function (a, b) { return dn[b.code] - dn[a.code]; })[0];
+      if (mc && cs[0].code !== mc.code) cs = [mc].concat(cs.filter(function (c) { return c !== mc; })); }
     var langs = [T.language || 'he'].concat(Object.keys(T.translations || {}).filter(function (l) { return l !== T.language; }));
     /* the v1 renderer: our rows, the luggage reminder and a placeholder for the programme in every language */
     LANG = C[T.language] ? T.language : 'he'; prepDays(T);
@@ -667,17 +718,27 @@ window.PAB_PACKS={"KH":{"code":"KH","currency":"KHR","nameEs":"Camboya","nameIn"
     var dayCC = function (n) { var c = (T.countries || []).filter(function (x) { return n >= x.from_day && n <= x.to_day; })[0] || (T.countries || [])[0]; return c ? c.code : (cs[0] && cs[0].code); };
     var cEn = function (cc) { var p = packOf(cc); if (p && p.nameEn) return p.nameEn; try { return new Intl.DisplayNames(['en'], { type: 'region' }).of(cc) || ''; } catch (e) { return ''; } };
     var cityEnOf = function (d) { var c = ((T.destination && T.destination.cities) || []).filter(function (x) { return x.name === d.city; })[0]; return (c && c.name_en) || ''; };
+    /* the airport in Israel: one fixed point, on the first and the last day only (20.12: day 16 in Hanoi pinned it, day 17 read "Ben Gurion Airport, Vietnam") */
+    var isBG = function (p) { return p && typeof p === 'object' && /ben ?gurion|נמל התעופה בן גוריון|נתב"ג/i.test((p.name_en || '') + ' ' + (p.name || '') + ' ' + (p.query || '')); }, nD = (T.days || []).length;
+    (T.days || []).forEach(function (d, i) { if (i > 0 && i < nD - 1 && Array.isArray(d.places)) d.places = d.places.filter(function (p) { return !isBG(p); }); });
     (T.days || []).forEach(function (d, i) { var ce = cEn(dayCC(i + 1)), ci = cityEnOf(d);
       (d.places || []).forEach(function (p) { if (!p || typeof p !== 'object') return;
-        if (/^Ben Gurion Airport$/i.test(p.name_en || '') && p.lat == null) { p.lat = 32.0055; p.lng = 34.8854; p.query = 'Ben Gurion Airport, Israel'; }
+        if (isBG(p)) { p.lat = 32.0055; p.lng = 34.8854; p.query = 'Ben Gurion Airport, Israel'; return; }
         if (p.lat != null || (p.query && /,/.test(p.query))) return; var ne = String(p.name_en || p.query || '').trim(); if (!ne) return;
         p.query = [ne, ci && p.kind !== 'area' && ne.toLowerCase().indexOf(ci.toLowerCase()) < 0 ? ci : '', ce].filter(Boolean).join(', '); }); });
     /* the packing list: the agency's, then each country's pack list (an item already there is not repeated), in Hebrew trips */
     var keepPacking = T.packing;
     if (LANG === 'he') { var pk = (Array.isArray(T.packing) ? T.packing : []).map(function (g) { return { group: g.group, items: (g.items || []).slice() }; }), have = {};
       pk.forEach(function (g) { g.items.forEach(function (x) { have[String(x).trim()] = 1; }); });
-      cs.forEach(function (c) { var p = packOf(c.code); ((p && p.packing) || []).forEach(function (g) { var name = g[0], items = (g[1] || []).filter(function (x) { return !have[x]; }); if (!items.length) return;
+      /* 20.12: a pack line on a topic the agency already wrote (its passport, visa, insurance or photos line) is not added again */
+      /* 20.12 (design-review): each item once. A pack line on a topic the agency's list already covers is left out, also a general line the
+         agency put under another group (its "בגדים קלים" under ביגוד, its temple clothing under ביגוד): the agency's words stay */
+      var TOP = [/דרכון/, /ויז|^אישור/, /ביטוח/, /תמונ/, /כרטיס טיסה/, /מתאם|שקע/, /בגדים קלים/, /כתפיים|ברכ|שרוול/, /יתוש/, /קרם הגנה/, /מטען נייד/, /כובע/, /מעיל גשם|מטרי/, /גלישה|esim/i, /תרופ/, /אשראי/, /מסכ/, /מזומן|דולר/],
+        agencyTxt = Object.keys(have).join(' | ');
+      var dupTopic = function (x) { return TOP.some(function (r) { return r.test(x) && r.test(agencyTxt); }); };
+      cs.forEach(function (c) { var p = packOf(c.code); ((p && p.packing) || []).forEach(function (g) { var name = g[0], items = (g[1] || []).filter(function (x) { return !have[x] && !dupTopic(x); }); if (!items.length) return;
         items.forEach(function (x) { have[x] = 1; }); var gg = pk.filter(function (y) { return y.group === name; })[0]; if (gg) gg.items = gg.items.concat(items); else pk.push({ group: name, items: items }); }); });
+      if ((T.hotels || []).some(function (h) { return h && h.kind === 'cruise'; })) { var tg = pk.filter(function (g) { return /חשמל|טלפון/.test(g.group); })[0]; if (tg && !have['שקית אטומה לטלפון, לשייט']) tg.items.push('שקית אטומה לטלפון, לשייט'); }
       T.packing = pk; }
     var keepCountry = T.destination && T.destination.country;
     if (cs.length && T.destination) { var en = ''; var p0 = packOf(cs[0].code); if (p0 && p0.nameEn) en = p0.nameEn; else { try { en = new Intl.DisplayNames(['en'], { type: 'region' }).of(cs[0].code) || ''; } catch (e) { en = ''; } }
@@ -703,6 +764,8 @@ window.PAB_PACKS={"KH":{"code":"KH","currency":"KHR","nameEs":"Camboya","nameIn"
     /* tiles: the meals tile shows with included meals; attractions only with items */
     out.hideTiles = (out.hideTiles || []).filter(function (x) { return !(x === 'restaurants' && per[langs[0]].p.restaurantsHtml) && !(x === 'attractions' && per[langs[0]].p.__attrN); });
     if (per[langs[0]].p.__attrN === 0 && out.hideTiles.indexOf('attractions') < 0) out.hideTiles.push('attractions');
+    /* 20.12: the tiles of the hand build: with the meals screen, the meals tile takes the attractions' place (the same even count) */
+    if (per[langs[0]].p.restaurantsHtml && out.hideTiles.indexOf('attractions') < 0) out.hideTiles.push('attractions');
     out.hasEmergency = true;
     /* the translator: every country's language; before the trip the first, during it the day's country (the v2 page draws the switch) */
     var tl = trList(T, cs); out.trList = tl;
@@ -714,6 +777,7 @@ window.PAB_PACKS={"KH":{"code":"KH","currency":"KHR","nameEs":"Camboya","nameIn"
     var curs = Array.isArray(T.currencies) && T.currencies.length ? T.currencies : (T.currency ? [T.currency] : []);
     if (!curs.length) cs.forEach(function (c) { var p = packOf(c.code); if (p && p.currency) curs.push(p.currency); });   /* no currency read: the countries' own */
     curs = curs.map(function (c) { return String(c || '').toUpperCase(); }).filter(function (c, i, a) { return /^[A-Z]{3}$/.test(c) && a.indexOf(c) === i; });
+    { var ordC = cs.map(function (c) { var p = packOf(c.code); return p && p.currency; }), ix = function (c) { var i = ordC.indexOf(c); return i < 0 ? 99 : i; }; curs = curs.slice().sort(function (a, b) { return ix(a) - ix(b); }); }   /* the main country's currency first (20.12) */
     var cl = curs.map(cur).filter(Boolean);
     if (cl.length) { out.dest.currency = cl[0]; if (cl.length > 1) out.dest.currencies = cl; else delete out.dest.currencies; }
     else { out.dest.currency = Object.assign({}, out.dest.currency, { off: true }); if (out.hideTiles.indexOf('converter') < 0) out.hideTiles.push('converter'); }
@@ -1134,8 +1198,11 @@ window.PAB_PACKS={"KH":{"code":"KH","currency":"KHR","nameEs":"Camboya","nameIn"
 .scroll-fade.is-visible{opacity:1}
 .scroll-fade-start{left:0;background:linear-gradient(to right, var(--surface-card), transparent)}
 .scroll-fade-end{right:0;background:linear-gradient(to left, var(--surface-card), transparent)}
+#days-pillbar .scroll-fade-start{background:linear-gradient(to right, var(--surface-canvas), transparent)}
+#days-pillbar .scroll-fade-end{background:linear-gradient(to left, var(--surface-canvas), transparent)}  /* the day bar sits on the page, no white box (Dana 20.12.2026) */
 </style>
 <style>div:has(>[data-i18n="emergencyTodoText"]){display:none !important}html.pab-has-docs #doc-input,html.pab-has-docs #doc-input+button{display:none !important}.dest-stamp.geo-stamp{width:auto;height:auto;top:14px;left:16px;border-radius:12px;padding:6px 12px;background:#fff;border:0;box-shadow:0 3px 12px rgba(0,0,0,.18)}.dest-stamp.geo-stamp::before{display:none}.dest-stamp.geo-stamp img{height:38px;width:auto;max-width:200px;display:block}[data-i18n="eyebrow"]{margin-top:30px}.dest-stamp.geo-stamp.dk{padding:0;background:none;box-shadow:none;border-radius:0}.dest-stamp.geo-stamp.dk img{height:34px;max-width:150px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}</style>
+<style>html[lang="en"] .pab-l-he,html:not([lang="en"]) .pab-l-en{display:none !important}html[lang="en"] #a2hs-banner,html[lang="en"] #a2hs-sheet,html[lang="en"] #pab-save-card,html[lang="en"] #pab-offline-bar{direction:ltr}</style>
 </head>
 <body>
 
@@ -1271,7 +1338,7 @@ window.PAB_PACKS={"KH":{"code":"KH","currency":"KHR","nameEs":"Camboya","nameIn"
         <path id="day-route-path" d="M20 68 Q120 18 200 58 T380 38" fill="none" stroke="#6E8FD9" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 11"/>
         <circle cx="20" cy="68" r="6" fill="#6E8FD9"/><circle cx="200" cy="58" r="6" fill="#6E8FD9"/><circle cx="380" cy="38" r="6" fill="#6E8FD9"/></svg></div>
     
-    <div data-noprint style="background:var(--surface-card);border:1px solid var(--border-card);border-radius:18px;box-shadow:0 2px 8px rgba(214,41,63,.06);padding:20px 22px 16px;margin-top:16px">
+    <div data-noprint style="padding:20px 0 16px;margin-top:16px">
       <h2 data-i18n="titleDays" style="margin:0 0 16px;font:var(--type-section-title);color:var(--navy-800);text-align:center">יום אחר יום</h2>
       <div class="pillrow-wrap">
       <div id="days-pillrow" dir="ltr" style="display:flex;gap:9px;overflow-x:auto;padding:2px 2px 12px">
@@ -1293,7 +1360,7 @@ window.PAB_PACKS={"KH":{"code":"KH","currency":"KHR","nameEs":"Camboya","nameIn"
       <div class="scroll-fade scroll-fade-end" aria-hidden="true"></div>
       </div>
       <div data-selected-label data-i18n="daysSelectPrompt" style="font:var(--fw-bold) var(--text-15)/1.5 var(--font-ui);color:var(--ink-4)">בחרו יום כדי לראות את הלו"ז שלו</div>
-      <div id="days-legend" style="display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--border-hair)">
+      <div id="days-legend" data-dir-flip style="display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--border-hair)">
         <span style="display:flex;align-items:center;gap:6px;font:var(--type-meta);color:var(--ink-6)"><span style="width:9px;height:9px;border-radius:50%;background:#6E8FD9"></span><span data-i18n="cityTokyo">טוקיו</span></span>
         <span style="display:flex;align-items:center;gap:6px;font:var(--type-meta);color:var(--ink-6)"><span style="width:9px;height:9px;border-radius:50%;background:#D4526A"></span><span data-i18n="cityKyoto">קיוטו</span></span>
         <span style="display:flex;align-items:center;gap:6px;font:var(--type-meta);color:var(--ink-6)"><span style="width:9px;height:9px;border-radius:50%;background:#4FA37A"></span><span data-i18n="cityOsaka">אוסקה</span></span>
@@ -2230,7 +2297,7 @@ window.addEventListener('load', function(){ window.pabFitClientName(); setTimeou
 function applyLanguage(lang){
   if(lang !== 'he' && lang !== 'en') lang = 'he';
   CURRENT_LANG = lang;
-  try{ localStorage.setItem('packandboard.lang', lang); localStorage.removeItem('kunikTrips.lang'); }catch(e){}
+  try{ localStorage.setItem('packandboard.lang', lang); localStorage.removeItem('kunikTrips.lang'); if(window.__PAB && window.__PAB.tid) localStorage.setItem('packandboard.lang.' + window.__PAB.tid, lang); }catch(e){}
   var isEn = lang === 'en';
   applyI18nDom(lang);
   var pbb = document.getElementById('pab-built'); if(pbb) pbb.textContent = lang === 'en' ? 'Built by' : 'נבנה על ידי'; /* pab-built */
@@ -2256,6 +2323,8 @@ function toggleLanguage(){
 }
 var CURRENT_LANG = (function(){
   try{
+    var _P = window.__PAB || {}, _t = _P.tid && localStorage.getItem('packandboard.lang.' + _P.tid); if(_t === 'he' || _t === 'en') return _t;
+    if(_P.firstLang) return _P.firstLang === 'en' ? 'en' : 'he';   /* the trip's own language, until the traveller switches on this trip (v2, 20.12) */
     var saved = localStorage.getItem('packandboard.lang') || localStorage.getItem('kunikTrips.lang'); /* old key: migrated on the next save */
     if(saved === 'he' || saved === 'en') return saved;
   }catch(e){}
@@ -2295,9 +2364,9 @@ function pabHomeColors(){
   var d=(n9 && (Math.abs(n8[0]-c[0])+Math.abs(n8[1]-c[1])+Math.abs(n8[2]-c[2])<24 || lum(n8)>=lum(c))) ? n9 : n8;
   var cream=[255,253,248], ink=hex(c)==='#D6293F' ? [179,32,47] : (ratio(c,cream)>=4.5 ? c : d);   /* Japan: Dana 13.12, #B3202F */
   var bg=mix(mix(d,c,.6),[251,246,234],.11), halo=mix(d,bg,.18);
-  var v={c:hex(c),d:hex(d),ink:hex(ink),bg:hex(bg),halo:hex(halo)}, r=document.documentElement.style;
-  if(r.getPropertyValue('--hm-bg')!==v.bg||r.getPropertyValue('--hm-ink')!==v.ink||r.getPropertyValue('--hm-d')!==v.d){
-    r.setProperty('--hm-c',v.c); r.setProperty('--hm-d',v.d); r.setProperty('--hm-ink',v.ink); r.setProperty('--hm-bg',v.bg); r.setProperty('--hm-halo',v.halo); }
+  var v={c:hex(c),d:hex(d),ink:hex(ink),bg:hex(bg),halo:hex(halo),pin:hex(ratio(c,[255,255,255])>=4.5?c:(ratio(d,[255,255,255])>=4.5?d:[27,42,46]))}, r=document.documentElement.style;   /* pin: the pinned message's stripe and label (Dana 20.12, option B): c, else d, else ink; 4.5:1 on white because the 12px label is text (qa 20.12) */
+  if(r.getPropertyValue('--hm-bg')!==v.bg||r.getPropertyValue('--hm-ink')!==v.ink||r.getPropertyValue('--hm-d')!==v.d||r.getPropertyValue('--hm-pin')!==v.pin){
+    r.setProperty('--hm-c',v.c); r.setProperty('--hm-d',v.d); r.setProperty('--hm-ink',v.ink); r.setProperty('--hm-bg',v.bg); r.setProperty('--hm-halo',v.halo); r.setProperty('--hm-pin',v.pin); }
   return v;
 }
 (function(){
@@ -2451,7 +2520,8 @@ function updateDayMarker(sel){
       var demo=(typeof TRIP_DEMOS!=='undefined'&&typeof CURRENT_DESTINATION!=='undefined')?TRIP_DEMOS[CURRENT_DESTINATION]:null;
       var backISO=(demo&&demo.flBackISO)?demo.flBackISO:'2026-10-11T19:55:00+09:00';
       var back=new Date(backISO);
-      n=(!isNaN(back.getTime())&&new Date()>back)?total:1;
+      var _d=(window.__PAB&&window.__PAB.raw&&window.__PAB.raw.dates)||null, _a=_d&&new Date(_d.start+'T00:00:00'), _b=_d&&new Date(_d.end+'T23:59:59'), _n=new Date();
+      n=(_a&&!isNaN(_a.getTime())&&!isNaN(_b.getTime()))?(_n<_a?1:_n>_b?total:Math.floor((_n-_a)/864e5)+1):(!isNaN(back.getTime())&&_n>back)?total:1;
     }
     if(n<1) n=1; if(total&&n>total) n=total;
     var f=total>1?(n-1)/(total-1):0;
@@ -3201,7 +3271,7 @@ function speakText(rate){
   var st=document.getElementById('tr-status');
   if(!lastSpeak.text) return;
   if(!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance==='undefined'){
-    if(st) st.textContent='ההשמעה לא נתמכת בדפדפן הזה.';
+    if(st) st.textContent=(window.pabTrTx?pabTrTx('ההשמעה לא נתמכת בדפדפן הזה.','This browser cannot read text aloud.','Este navegador no puede leer el texto en voz alta.'):'ההשמעה לא נתמכת בדפדפן הזה.');
     return;
   }
   try{
@@ -3213,9 +3283,9 @@ function speakText(rate){
     var pre=lastSpeak.lang.slice(0,2).toLowerCase();
     var v=(ss.getVoices()||[]).filter(function(x){ return x.lang && x.lang.toLowerCase().indexOf(pre)===0; })[0];
     if(v) u.voice=v;
-    else if(st) st.textContent='לא נמצא במכשיר קול מתאים לשפה הזו, ההשמעה עשויה להישמע לא טוב.';
+    else if(st) st.textContent=(window.pabTrTx?pabTrTx('לא נמצא במכשיר קול מתאים לשפה הזו, ההשמעה עשויה להישמע לא טוב.','This phone has no voice for this language, so it may not sound right.','Este teléfono no tiene una voz para este idioma, puede que no suene bien.'):'לא נמצא במכשיר קול מתאים לשפה הזו, ההשמעה עשויה להישמע לא טוב.');
     ss.speak(u);
-  }catch(e){ if(st) st.textContent='ההשמעה נכשלה.'; }
+  }catch(e){ if(st) st.textContent=(window.pabTrTx?pabTrTx('ההשמעה נכשלה.','Could not read it aloud.','No se pudo leer en voz alta.'):'ההשמעה נכשלה.'); }
 }
 function translateText(){
   var inputEl=document.getElementById('tr-input'), outEl=document.getElementById('tr-output');
@@ -3227,7 +3297,7 @@ function translateText(){
   translateBusy=true;
   var goBtn=document.getElementById('tr-go-btn');
   if(goBtn) goBtn.disabled=true;
-  outEl.textContent='מתרגם...';
+  outEl.textContent=(window.pabTrTx?pabTrTx('מתרגם...','Translating...','Traduciendo...'):'מתרגם...');
   if(romajiEl) romajiEl.textContent='';
   if(altsEl) altsEl.textContent='';
   if(speakEl) speakEl.style.display='none';
@@ -3241,16 +3311,16 @@ function translateText(){
     var t = results.map(function(r){return r.t;}).join('\n');
     outEl.textContent = t;
     var rm = results.map(function(r){return r.rm;}).filter(Boolean).join(' / ');
-    if(romajiEl && rm) romajiEl.textContent = 'הגייה: '+rm;
-    if(altsEl && results.length===1 && results[0].alts.length>1) altsEl.textContent = 'אפשרויות נוספות: '+results[0].alts.join(', ');
-    var speakCode = translateDirection==='ja-he' ? 'he' : __lang.code;
+    if(romajiEl && rm) romajiEl.textContent = (window.pabTrTx?pabTrTx('הגייה: ','Pronunciation: ','Pronunciación: '):'הגייה: ')+rm;
+    if(altsEl && results.length===1 && results[0].alts.length>1) altsEl.textContent = (window.pabTrTx?pabTrTx('אפשרויות נוספות: ','More options: ','Más opciones: '):'אפשרויות נוספות: ')+results[0].alts.join(', ');
+    var speakCode = translateDirection==='ja-he' ? (window.pabTrHome?pabTrHome():'he') : __lang.code;
     lastSpeak = {text:t, lang:TTS_LANG[speakCode]||speakCode};
     if(speakEl) speakEl.style.display='flex';
   }).catch(function(e){
     var msg = e && e.message;
     outEl.textContent = (msg==='timeout')
-      ? 'התרגום לוקח יותר מדי זמן — אפשר לנסות שוב, או להעתיק את הטקסט ל-Google Translate.'
-      : (msg==='quota' ? 'לא הצלחתי לתרגם כרגע — אפשר לנסות שוב, או להעתיק את הטקסט ל-Google Translate.' : 'שגיאה בתרגום — יש לבדוק חיבור לאינטרנט.');
+      ? (window.pabTrTx?pabTrTx('התרגום לוקח יותר מדי זמן — אפשר לנסות שוב, או להעתיק את הטקסט ל-Google Translate.','The translation is taking too long — try again, or copy the text to Google Translate.','La traducción tarda demasiado — inténtalo de nuevo, o copia el texto en Google Translate.'):'התרגום לוקח יותר מדי זמן — אפשר לנסות שוב, או להעתיק את הטקסט ל-Google Translate.')
+      : (msg==='quota' ? (window.pabTrTx?pabTrTx('לא הצלחתי לתרגם כרגע — אפשר לנסות שוב, או להעתיק את הטקסט ל-Google Translate.','Couldn\'t translate right now — try again, or copy the text to Google Translate.','No se pudo traducir ahora — inténtalo de nuevo, o copia el texto en Google Translate.'):'לא הצלחתי לתרגם כרגע — אפשר לנסות שוב, או להעתיק את הטקסט ל-Google Translate.') : (window.pabTrTx?pabTrTx('שגיאה בתרגום — יש לבדוק חיבור לאינטרנט.','Translation error — check the internet connection.','Error de traducción — revisa la conexión a internet.'):'שגיאה בתרגום — יש לבדוק חיבור לאינטרנט.'));
   }).then(function(){
     translateBusy=false;
     if(goBtn) goBtn.disabled=false;
@@ -3304,28 +3374,28 @@ function handlePhotoOcr(file){
     statusEl.textContent=msg||'';
   }
   timer=setTimeout(function(){
-    finish('זיהוי הטקסט לוקח יותר מדי זמן. אפשר לנסות שוב עם תמונה קרובה וברורה יותר, או להקליד ידנית.');
+    finish((window.pabTrTx?pabTrTx('זיהוי הטקסט לוקח יותר מדי זמן. אפשר לנסות שוב עם תמונה קרובה וברורה יותר, או להקליד ידנית.','Reading the text is taking too long. Try again with a closer, clearer photo, or type it in.','Leer el texto tarda demasiado. Inténtalo con una foto más cercana y clara, o escríbelo.'):'זיהוי הטקסט לוקח יותר מדי זמן. אפשר לנסות שוב עם תמונה קרובה וברורה יותר, או להקליד ידנית.'));
   }, 120000);
-  statusEl.textContent='טוען רכיב זיהוי טקסט...';
+  statusEl.textContent=(window.pabTrTx?pabTrTx('טוען רכיב זיהוי טקסט...','Loading text recognition...','Cargando el reconocimiento de texto...'):'טוען רכיב זיהוי טקסט...');
   loadTesseract().then(function(){
     if(finished) return null;
-    statusEl.textContent='מכין את התמונה...';
+    statusEl.textContent=(window.pabTrTx?pabTrTx('מכין את התמונה...','Preparing the photo...','Preparando la foto...'):'מכין את התמונה...');
     return downscaleImageFile(file, 1600);
   }).then(function(img){
     if(finished || !img) return null;
-    statusEl.textContent='מזהה טקסט מהתמונה... בפעם הראשונה מורידים חבילת שפה (כ-15MB), זה יכול לקחת זמן.';
+    statusEl.textContent=(window.pabTrTx?pabTrTx('מזהה טקסט מהתמונה... בפעם הראשונה מורידים חבילת שפה (כ-15MB), זה יכול לקחת זמן.','Reading the text in the photo... The first time a language pack (about 15MB) is downloaded, so it can take a while.','Leyendo el texto de la foto... La primera vez se descarga un paquete de idioma (unos 15MB), puede tardar.'):'מזהה טקסט מהתמונה... בפעם הראשונה מורידים חבילת שפה (כ-15MB), זה יכול לקחת זמן.');
     return Tesseract.recognize(img, currentTranslateLang().tesseract, {logger:function(m){
       if(finished) return;
-      if(m && m.status==='recognizing text' && typeof m.progress==='number') statusEl.textContent='מזהה טקסט... '+Math.round(m.progress*100)+'%';
+      if(m && m.status==='recognizing text' && typeof m.progress==='number') statusEl.textContent=(window.pabTrTx?pabTrTx('מזהה טקסט... ','Reading the text... ','Leyendo el texto... '):'מזהה טקסט... ')+Math.round(m.progress*100)+'%';
     }});
   }).then(function(result){
     if(finished || !result) return;
     var text=((result.data&&result.data.text)||'').trim();
     document.getElementById('tr-input').value=text;
-    finish(text ? '' : 'לא זוהה טקסט בתמונה — אפשר לנסות שוב או להקליד ידנית.');
+    finish(text ? '' : (window.pabTrTx?pabTrTx('לא זוהה טקסט בתמונה — אפשר לנסות שוב או להקליד ידנית.','No text found in the photo — try again or type it in.','No se encontró texto en la foto — inténtalo de nuevo o escríbelo.'):'לא זוהה טקסט בתמונה — אפשר לנסות שוב או להקליד ידנית.'));
     if(text) translateText();
   }).catch(function(e){
-    finish((e&&(e.message==='timeout'||e.message==='load')) ? 'זיהוי תמונה דורש חיבור לאינטרנט בטעינה הראשונה. יש לבדוק חיבור ולנסות שוב.' : 'שגיאה בזיהוי הטקסט. יש לוודא חיבור לאינטרנט ולנסות שוב.');
+    finish((e&&(e.message==='timeout'||e.message==='load')) ? (window.pabTrTx?pabTrTx('זיהוי תמונה דורש חיבור לאינטרנט בטעינה הראשונה. יש לבדוק חיבור ולנסות שוב.','Reading a photo needs an internet connection the first time. Check the connection and try again.','Leer una foto necesita conexión a internet la primera vez. Revisa la conexión e inténtalo de nuevo.'):'זיהוי תמונה דורש חיבור לאינטרנט בטעינה הראשונה. יש לבדוק חיבור ולנסות שוב.') : (window.pabTrTx?pabTrTx('שגיאה בזיהוי הטקסט. יש לוודא חיבור לאינטרנט ולנסות שוב.','Could not read the text. Check the internet connection and try again.','No se pudo leer el texto. Revisa la conexión a internet e inténtalo de nuevo.'):'שגיאה בזיהוי הטקסט. יש לוודא חיבור לאינטרנט ולנסות שוב.'));
   });
 }
 paintTranslateDirButtons();
@@ -3422,11 +3492,11 @@ a[style*="text-decoration-color:var(--blue-300)"].pab-nw{white-space:nowrap}
       a.parentNode.insertBefore(w,a); w.appendChild(a);
       var n=document.createElement('a'); n.className='pab-nav'; n.href='https://www.google.com/maps/dir/?api=1&destination='+m[1];
       n.target='_blank'; n.rel='noopener'; n.style.color=a.style.color||'var(--blue-600)';
-      n.setAttribute('aria-label','ניווט אל '+(a.textContent||'').trim()); n.title='ניווט'; n.innerHTML=NAV_SVG;
+      var nE=typeof CURRENT_LANG!=='undefined'&&CURRENT_LANG==='en'; n.setAttribute('aria-label',(nE?'Navigate: ':'ניווט אל ')+(a.textContent||'').trim()); n.title=nE?'Navigate':'ניווט'; n.innerHTML=NAV_SVG;
       w.appendChild(n);
       var row=w.parentNode, card=a.closest('[data-daycard]');
       if(card&&card===document.querySelector('[data-daycard]')&&row&&!row.querySelector('.pab-chip-hint')){
-        var t=document.createElement('div'); t.className='pab-chip-hint'; t.textContent='לחיצה על השם: המקום במפה · על החץ: ניווט'; row.insertBefore(t,row.firstChild);
+        var t=document.createElement('div'); t.className='pab-chip-hint'; t.innerHTML='<span class="pab-l-he">לחיצה על השם: המקום במפה · על החץ: ניווט</span><span class="pab-l-en">Tap the name to see it on the map · the arrow to navigate</span>'; row.insertBefore(t,row.firstChild);
       }
     });
     /* Waze: only in a trip that asked for it at creation (window.PAB_WAZE = true: 'waze': True in build_private_trip.py TRIPS, waze: true in the API).
@@ -3562,7 +3632,7 @@ a[style*="text-decoration-color:var(--blue-300)"].pab-nw{white-space:nowrap}
   function keysFor(d){
     d=String(d||'');
     /* API trips (one page for every trip, CURRENT_DESTINATION 'api'): the country comes from the trip itself (2026-11-30: a Korea trip showed Tokyo's embassy) */
-    if(d==='api'){ if(window.__PAB&&window.__PAB.v2) return []; var r=(window.__PAB&&window.__PAB.raw)||{}, c=((r.destination&&r.destination.country)||'')+' '+(r.title||''), M=[[/korea|קוריאה/i,'korea'],[/japan|יפן/i,'japan'],[/thailand|תאילנד/i,'thailand'],[/ital|איטליה/i,'italy'],[/france|צרפת/i,'france'],[/united kingdom|england|london|אנגליה|בריטניה|לונדון/i,'uk'],[/albania|אלבניה/i,'albania'],[/portugal|פורטוגל/i,'portugal'],[/tanzania|טנזניה/i,'tanzania'],[/vietnam|וייטנאם/i,'vietnam'],[/argentin|ארגנטינה/i,'argentina'],[/chile|צ'?׳?ילה/i,'chile'],[/brazil|ברזיל/i,'brazil'],[/guatemala|גואטמלה/i,'guatemala'],[/costa rica|קוסטה ריקה/i,'costarica']], out=[];
+    if(d==='api'||(window.__PAB&&window.__PAB.v2)){ if(window.__PAB&&window.__PAB.v2) return []; var r=(window.__PAB&&window.__PAB.raw)||{}, c=((r.destination&&r.destination.country)||'')+' '+(r.title||''), M=[[/korea|קוריאה/i,'korea'],[/japan|יפן/i,'japan'],[/thailand|תאילנד/i,'thailand'],[/ital|איטליה/i,'italy'],[/france|צרפת/i,'france'],[/united kingdom|england|london|אנגליה|בריטניה|לונדון/i,'uk'],[/albania|אלבניה/i,'albania'],[/portugal|פורטוגל/i,'portugal'],[/tanzania|טנזניה/i,'tanzania'],[/vietnam|וייטנאם/i,'vietnam'],[/argentin|ארגנטינה/i,'argentina'],[/chile|צ'?׳?ילה/i,'chile'],[/brazil|ברזיל/i,'brazil'],[/guatemala|גואטמלה/i,'guatemala'],[/costa rica|קוסטה ריקה/i,'costarica']], out=[];
       M.forEach(function(x){ if(x[0].test(c)) out.push(x[1]); }); return out; }
     if(/^japan/.test(d)) return ['japan']; if(/^thailand/.test(d)) return ['thailand']; if(/^(italy|milano)/.test(d)) return ['italy'];
     if(/^korea/.test(d)) return ['korea']; if(/^normandy|^avishag-/.test(d)) return ['france']; if(/^paris-london/.test(d)) return ['france','uk'];
@@ -3586,18 +3656,18 @@ a[style*="text-decoration-color:var(--blue-300)"].pab-nw{white-space:nowrap}
     [].forEach.call(g.children,function(n){ var x=n.textContent||''; if((list.length&&x.indexOf('שגרירות')>-1)||x.indexOf('חדר מצב')>-1) n.setAttribute('data-pab-old','1'); });
     [].forEach.call(g.querySelectorAll('[data-pab-old]'),function(n){ n.parentNode.removeChild(n); });
     var have=digits(g.textContent);
-    list.push(MFA);
+    if((((window.__PAB||{}).raw||{}).language||'he')==='he') list.push(MFA);
     list.forEach(function(c){
       var tail=digits(c.tel).slice(-8); if(tail&&have.indexOf(tail)>-1) return;   /* already listed by the trip itself */
       var a=document.createElement('a'); a.className='pab-emg'; a.href='tel:'+c.tel;
       a.style.cssText='background:var(--surface-card);border:1px solid var(--border-card);border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.06);padding:18px 20px;text-decoration:none;display:block';
-      var t=document.createElement('div'); t.style.cssText='font:var(--fw-heavy) var(--text-13-5)/1.2 var(--font-ui);letter-spacing:var(--track-eyebrow);color:var(--red-600)'; t.textContent=c.t;
+      var t=document.createElement('div'); t.style.cssText='font:var(--fw-heavy) var(--text-13-5)/1.2 var(--font-ui);letter-spacing:var(--track-eyebrow);color:var(--red-600)'; t.textContent=(c===MFA&&typeof CURRENT_LANG!=='undefined'&&CURRENT_LANG==='en')?'Israel foreign ministry situation room, 24/7':c.t;
       var n=document.createElement('div'); n.setAttribute('dir','ltr'); n.style.cssText='margin-top:8px;font:var(--fw-black) var(--text-22)/1.2 var(--font-num);color:var(--navy-800);text-align:right'; n.textContent=c.show;
       a.appendChild(t); a.appendChild(n);
       if(c.note){ var s=document.createElement('div'); s.style.cssText='margin-top:6px;font:var(--fw-medium) var(--text-13)/1.4 var(--font-ui);color:var(--ink-6)'; ltrRuns(s,c.note); a.appendChild(s); }
       g.appendChild(a);
       if(c.wa){ var w=document.createElement('a'); w.className='pab-emg'; w.href='https://wa.me/'+c.wa; w.target='_blank'; w.rel='noopener';
-        w.style.cssText=a.style.cssText; var wt=document.createElement('div'); wt.style.cssText=t.style.cssText; wt.textContent='חדר המצב בוואטסאפ';
+        w.style.cssText=a.style.cssText; var wt=document.createElement('div'); wt.style.cssText=t.style.cssText; wt.textContent=(typeof CURRENT_LANG!=='undefined'&&CURRENT_LANG==='en')?'Situation room on WhatsApp':'חדר המצב בוואטסאפ';
         var wn=document.createElement('div'); wn.setAttribute('dir','ltr'); wn.style.cssText=n.style.cssText; wn.textContent=c.waShow; w.appendChild(wt); w.appendChild(wn); g.appendChild(w); }
     });
     /* 5b. (Dana 17.12) every number on the emergency screen looks tappable: each tel: / wa.me card gets a bare call (or chat) icon at its end, in the
@@ -3961,17 +4031,17 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 </script>
 <style>
 .pab-msgs{background:var(--surface-card,#fff);border:1px solid var(--border-card,#E2D9C4);border-radius:16px;padding:16px 18px;margin:18px 0 6px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
-.pab-msgs h3{margin:0 0 12px;padding-bottom:10px;border-bottom:2px solid var(--hm-d,#1B2A2E);font:var(--fw-heavy,800) 19px/1.25 var(--font-ui,Heebo,sans-serif);color:var(--hm-d,#1B2A2E);display:flex;align-items:center;gap:8px}
+.pab-msgs h3{margin:0 0 12px;padding-bottom:8px;border-bottom:2px solid var(--hm-d,#1B2A2E);font:700 18px/1.3 var(--font-ui,Heebo,sans-serif);color:var(--hm-d,#1B2A2E);display:flex;align-items:center;gap:8px}
 .pab-msgs h3>span:first-child{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px}
-.pab-msgs .pab-mb{font:600 14px/1.3 var(--font-ui,Heebo,sans-serif);color:#5B6B6E;overflow-wrap:anywhere;min-width:0}
-.pab-msgs .pab-msg.pin{background:var(--hm-bg,#ECE8DE);box-shadow:0 0 0 1.5px var(--hm-d,#1B2A2E);border-radius:12px;border-top:0;padding:10px 12px;margin:2px 0 12px}
+.pab-msgs .pab-mb{font:400 14px/1.3 var(--font-ui,Heebo,sans-serif);color:#5B6B6E;overflow-wrap:anywhere;min-width:0}
+.pab-msgs .pab-msg.pin{background:#fff;border-top:0;border-inline-start:4px solid var(--hm-pin,#1B2A2E);box-shadow:0 0 0 1px rgba(27,42,46,.12);border-radius:8px;padding:12px;margin:0 0 12px}.pab-msgs .pab-msg.pin .pab-meet a{color:var(--hm-pin,#1B2A2E)}
 .pab-msgs .pab-msg.pin+.pab-msg{border-top:0}
-.pab-pinl{display:flex;align-items:center;gap:5px;margin-bottom:4px;font:700 12.5px/1.3 var(--font-ui,Heebo,sans-serif);color:var(--hm-d,#1B2A2E);white-space:normal}
+.pab-pinl{display:flex;align-items:center;gap:5px;margin-bottom:4px;font:700 12px/1.3 var(--font-ui,Heebo,sans-serif);color:var(--hm-pin,#1B2A2E);white-space:normal}
 .pab-pinl svg{width:14px;height:14px;flex:none}
 .pab-meet{margin-top:6px;font-weight:700;white-space:normal}.pab-meet a{color:var(--blue-600,#1F5E8C);text-decoration:underline}
-.pab-msg{padding:10px 0;border-top:1px solid var(--border-card,#E2D9C4);white-space:pre-wrap;overflow-wrap:anywhere;font:500 15px/1.5 var(--font-ui,Heebo,sans-serif);color:var(--ink-2,#2b2f25)}
+.pab-msg{padding:12px 0;border-top:1px solid #E6DCCD;white-space:pre-wrap;overflow-wrap:anywhere;font:400 16px/1.5 var(--font-ui,Heebo,sans-serif);color:var(--ink-2,#2b2f25)}
 .pab-msg:first-of-type{border-top:0;padding-top:2px}
-.pab-msg small{display:block;color:var(--ink-6,#6b776f);font-size:12.5px;margin-top:3px}
+.pab-msg small{display:block;color:#5B6B6E;font-size:12px;margin-top:4px}
 .pab-msg button{margin-inline-start:8px;border:0;background:transparent;color:#791F1F;font:700 12.5px inherit;cursor:pointer;text-decoration:underline}
 .pab-more{border:0;background:transparent;color:var(--blue-600,#1F5FA0);font:700 14px inherit;cursor:pointer;padding:6px 0 0}
 .pab-compose textarea{width:100%;box-sizing:border-box;min-height:84px;border:1px solid #B9AF98;border-radius:12px;padding:10px 12px;font:500 15px/1.5 var(--font-ui,Heebo,sans-serif);color:#1F2A24;background:#fff;resize:vertical}
@@ -4011,9 +4081,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
   var d=(n9 && (Math.abs(n8[0]-c[0])+Math.abs(n8[1]-c[1])+Math.abs(n8[2]-c[2])<24 || lum(n8)>=lum(c))) ? n9 : n8;
   var cream=[255,253,248], ink=hex(c)==='#D6293F' ? [179,32,47] : (ratio(c,cream)>=4.5 ? c : d);   /* Japan: Dana 13.12, #B3202F */
   var bg=mix(mix(d,c,.6),[251,246,234],.11), halo=mix(d,bg,.18);
-  var v={c:hex(c),d:hex(d),ink:hex(ink),bg:hex(bg),halo:hex(halo)}, r=document.documentElement.style;
-  if(r.getPropertyValue('--hm-bg')!==v.bg||r.getPropertyValue('--hm-ink')!==v.ink||r.getPropertyValue('--hm-d')!==v.d){
-    r.setProperty('--hm-c',v.c); r.setProperty('--hm-d',v.d); r.setProperty('--hm-ink',v.ink); r.setProperty('--hm-bg',v.bg); r.setProperty('--hm-halo',v.halo); }
+  var v={c:hex(c),d:hex(d),ink:hex(ink),bg:hex(bg),halo:hex(halo),pin:hex(ratio(c,[255,255,255])>=4.5?c:(ratio(d,[255,255,255])>=4.5?d:[27,42,46]))}, r=document.documentElement.style;   /* pin: the pinned message's stripe and label (Dana 20.12, option B): c, else d, else ink; 4.5:1 on white because the 12px label is text (qa 20.12) */
+  if(r.getPropertyValue('--hm-bg')!==v.bg||r.getPropertyValue('--hm-ink')!==v.ink||r.getPropertyValue('--hm-d')!==v.d||r.getPropertyValue('--hm-pin')!==v.pin){
+    r.setProperty('--hm-c',v.c); r.setProperty('--hm-d',v.d); r.setProperty('--hm-ink',v.ink); r.setProperty('--hm-bg',v.bg); r.setProperty('--hm-halo',v.halo); r.setProperty('--hm-pin',v.pin); }
   return v;
 };
 window.PabHomeTop=function(o){
@@ -4204,9 +4274,9 @@ window.PabHomeTop=function(o){
     '#pm-fab .fb{position:absolute;top:0;right:-2px;min-width:20px;height:20px;box-sizing:border-box;border-radius:10px;background:#FFFDF8;color:var(--hm-d,var(--navy-800));font:700 11.5px/20px var(--font-ui);text-align:center;padding:0 5px;box-shadow:0 0 0 1.5px var(--hm-d,var(--navy-800))}'+
     '#pm-fab.solid .fb{background:var(--hm-d,var(--navy-800));color:#FFFDF8;box-shadow:0 0 0 1.5px #FFFDF8}'+
     '#pm-fab .fl{display:none}'+
-    '.pm-card{background:var(--surface-card);border:1px solid var(--border-card);border-radius:14px;padding:13px 15px;margin-bottom:10px;text-align:start}'+
-    '.pm-card.pin{border:1.5px solid var(--hm-d,#1B2A2E);background:var(--hm-bg,#ECE8DE);border-radius:12px;padding:11.5px 14.5px;margin:0 0 14px}.pm-pinl{display:flex;align-items:center;gap:5px;margin-bottom:4px;font:700 12.5px/1.3 var(--font-ui);color:var(--hm-d,#1B2A2E)}.pm-pinl svg{width:14px;height:14px;flex:none}.pm-meta{display:flex;justify-content:space-between;gap:8px;font:var(--fw-bold) 12px/1.4 var(--font-ui);color:var(--ink-6)}'+
-    '.pm-text{margin-top:5px;font:var(--fw-medium) var(--text-15)/1.55 var(--font-ui);color:var(--ink-2);white-space:pre-wrap;overflow-wrap:anywhere}'+
+    '.pm-card{background:var(--surface-card);border:1px solid var(--border-card);border-radius:16px;padding:12px 15px;margin-bottom:12px;text-align:start}'+
+    '.pm-card.pin{border:0;border-inline-start:4px solid var(--hm-pin,#1B2A2E);background:#fff;box-shadow:0 0 0 1px rgba(27,42,46,.12);border-radius:16px;padding:12px 16px 12px 12px;padding-inline-start:12px;padding-inline-end:16px;margin:0 0 12px}.pm-card.pin .pm-text a{color:var(--hm-pin,#1B2A2E)}.pm-pinl{display:flex;align-items:center;gap:5px;margin-bottom:4px;font:700 12px/1.3 var(--font-ui);color:var(--hm-pin,#1B2A2E)}.pm-pinl svg{width:14px;height:14px;flex:none}.pm-meta{display:flex;justify-content:space-between;gap:8px;font:var(--fw-bold) 12px/1.4 var(--font-ui);color:var(--ink-6)}'+
+    '.pm-text{margin-top:4px;font:400 16px/1.5 var(--font-ui);color:var(--ink-2);white-space:pre-wrap;overflow-wrap:anywhere}'+
     '.pm-day{margin-top:7px;font:var(--fw-bold) 12px/1.3 var(--font-ui);color:var(--blue-600)}'+
     '.pm-btn{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--blue-600);background:transparent;color:var(--blue-600);font:var(--fw-bold) var(--text-14)/1 var(--font-ui);cursor:pointer}'+
     '.pm-btn.fill{background:var(--blue-600);color:#fff}.pm-btn.sm{min-height:36px;padding:0 12px;font-size:13px}'+
@@ -5316,7 +5386,7 @@ body.pab-gs-open{overflow:hidden}
   font:var(--fw-bold) var(--text-16)/1 var(--font-ui);cursor:pointer}
 #a2hs-banner[hidden]{display:none !important}
 @media print{#a2hs-banner,#a2hs-sheet{display:none !important}}
-</style><div id="a2hs-banner" data-noprint hidden><span class="a2hs-badge"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 8v6M9 11h6"/><path d="M11 18.5h2"/></svg></span><div class="a2hs-txt"><div class="a2hs-t">הוסיפו למסך הבית</div><div class="a2hs-s">ונפתח בלחיצה אחת.</div></div><button type="button" class="a2hs-how" onclick="a2hsOpen()">איך?</button></div><div id="a2hs-sheet" role="dialog" aria-modal="true" aria-labelledby="a2hs-title"><div class="a2hs-bg" onclick="a2hsClose()"></div><div class="a2hs-panel"><div class="a2hs-grab"></div><h3 id="a2hs-title">הוספה למסך הבית</h3><p class="a2hs-sub">פעם אחת, ואחר כך האפליקציה תמיד בהישג יד.</p><div class="a2hs-tabs" role="tablist"><button type="button" role="tab" data-os="ios" onclick="a2hsTab('ios')">אייפון</button><button type="button" role="tab" data-os="android" onclick="a2hsTab('android')">אנדרואיד</button></div><div data-os-panel="ios"><ol class="a2hs-steps"><li><span class="a2hs-n">1</span><span>פותחים את הקישור ב-<b>Safari</b>.</span></li><li><span class="a2hs-n">2</span><span>לוחצים על כפתור השיתוף <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l4-4 4 4"/><path d="M12 3v12"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></span> בתחתית המסך. בגרסאות חדשות הוא מאחורי שלוש הנקודות <b>•••</b>.</span></li><li><span class="a2hs-n">3</span><span>גוללים למטה ובוחרים <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span> <b>הוספה למסך הבית</b>. לא רואים? לוחצים קודם על <b>עוד</b>.</span></li><li><span class="a2hs-n">4</span><span>לוחצים <b>הוסף</b>. זהו!</span></li></ol></div><div data-os-panel="android" hidden><ol class="a2hs-steps"><li><span class="a2hs-n">1</span><span>פותחים את הקישור ב-<b>Chrome</b>. נפתח בתוך וואטסאפ? לוחצים <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></span> ואז <b style="white-space:nowrap">פתיחה ב-Chrome</b>.</span></li><li><span class="a2hs-n">2</span><span>לוחצים על שלוש הנקודות <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></span> למעלה.</span></li><li><span class="a2hs-n">3</span><span>בוחרים <b>הוספה למסך הבית</b> או <b style="white-space:nowrap">התקנת אפליקציה</b>.</span></li><li><span class="a2hs-n">4</span><span>מאשרים. זהו!</span></li></ol></div><button type="button" class="a2hs-done" onclick="a2hsClose()">הבנתי</button></div></div><script>
+</style><div id="a2hs-banner" data-noprint hidden><span class="a2hs-badge"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 8v6M9 11h6"/><path d="M11 18.5h2"/></svg></span><div class="a2hs-txt"><div class="a2hs-t"><span class="pab-l-he">הוסיפו למסך הבית</span><span class="pab-l-en">Add it to your home screen</span></div><div class="a2hs-s"><span class="pab-l-he">ונפתח בלחיצה אחת.</span><span class="pab-l-en">And open it with one tap.</span></div></div><button type="button" class="a2hs-how" onclick="a2hsOpen()"><span class="pab-l-he">איך?</span><span class="pab-l-en">How?</span></button></div><div id="a2hs-sheet" role="dialog" aria-modal="true" aria-labelledby="a2hs-title"><div class="a2hs-bg" onclick="a2hsClose()"></div><div class="a2hs-panel"><div class="a2hs-grab"></div><h3 id="a2hs-title"><span class="pab-l-he">הוספה למסך הבית</span><span class="pab-l-en">Add to your home screen</span></h3><p class="a2hs-sub"><span class="pab-l-he">פעם אחת, ואחר כך האפליקציה תמיד בהישג יד.</span><span class="pab-l-en">Once, and the app is always at hand.</span></p><div class="a2hs-tabs" role="tablist"><button type="button" role="tab" data-os="ios" onclick="a2hsTab('ios')"><span class="pab-l-he">אייפון</span><span class="pab-l-en">iPhone</span></button><button type="button" role="tab" data-os="android" onclick="a2hsTab('android')"><span class="pab-l-he">אנדרואיד</span><span class="pab-l-en">Android</span></button></div><div data-os-panel="ios"><ol class="a2hs-steps"><li><span class="a2hs-n">1</span><span><span class="pab-l-he">פותחים את הקישור ב-<b>Safari</b>.</span><span class="pab-l-en">Open the link in <b>Safari</b>.</span></span></li><li><span class="a2hs-n">2</span><span><span class="pab-l-he">לוחצים על כפתור השיתוף <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l4-4 4 4"/><path d="M12 3v12"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></span> בתחתית המסך. בגרסאות חדשות הוא מאחורי שלוש הנקודות <b>•••</b>.</span><span class="pab-l-en">Tap the share button <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l4-4 4 4"/><path d="M12 3v12"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></span> at the bottom. On newer versions it is behind the three dots <b>•••</b>.</span></span></li><li><span class="a2hs-n">3</span><span><span class="pab-l-he">גוללים למטה ובוחרים <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span> <b>הוספה למסך הבית</b>. לא רואים? לוחצים קודם על <b>עוד</b>.</span><span class="pab-l-en">Scroll down and choose <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span> <b>Add to Home Screen</b>. Not there? Tap <b>More</b> first.</span></span></li><li><span class="a2hs-n">4</span><span><span class="pab-l-he">לוחצים <b>הוסף</b>. זהו!</span><span class="pab-l-en">Tap <b>Add</b>. Done!</span></span></li></ol></div><div data-os-panel="android" hidden><ol class="a2hs-steps"><li><span class="a2hs-n">1</span><span><span class="pab-l-he">פותחים את הקישור ב-<b>Chrome</b>. נפתח בתוך וואטסאפ? לוחצים <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></span> ואז <b style="white-space:nowrap">פתיחה ב-Chrome</b>.</span><span class="pab-l-en">Open the link in <b>Chrome</b>. Opened inside WhatsApp? Tap <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></span> and <b>Open in Chrome</b>.</span></span></li><li><span class="a2hs-n">2</span><span><span class="pab-l-he">לוחצים על שלוש הנקודות <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></span> למעלה.</span><span class="pab-l-en">Tap the three dots <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></span> at the top.</span></span></li><li><span class="a2hs-n">3</span><span><span class="pab-l-he">בוחרים <b>הוספה למסך הבית</b> או <b style="white-space:nowrap">התקנת אפליקציה</b>.</span><span class="pab-l-en">Choose <b>Add to Home screen</b> or <b>Install app</b>.</span></span></li><li><span class="a2hs-n">4</span><span><span class="pab-l-he">מאשרים. זהו!</span><span class="pab-l-en">Confirm. Done!</span></span></li></ol></div><button type="button" class="a2hs-done" onclick="a2hsClose()"><span class="pab-l-he">הבנתי</span><span class="pab-l-en">Got it</span></button></div></div><script>
 (function(){
   var standalone = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)
     || /PackAndBoardApp\//.test(navigator.userAgent||''); /* inside the P&B phone app (add_app_shell.py marker): no card (Dana 16.12) */
@@ -5545,10 +5615,87 @@ body.pab-gs-open{overflow:hidden}
   // after the messages layer has made this phone's chat id
   setTimeout(signUp,2500);
 
-  // the trip's card on "My trips" (mobile-app/www/app.js): destination, cities, dates, flights and agency, kept by the app
+  // this trip's name in the app's storage: its folder; an API trip t-<id>; a trip of my own (trip.html / trip2.html) own-<id>
+  function folderOf(){
+    if(window.PAB_OWN&&window.PAB_OWN.id) return 'own-'+window.PAB_OWN.id;
+    var f=location.pathname.replace(/^\/+|\/+$/g,'').split('/')[0]; if(f==='t'){ var ai=/^#([A-Za-z0-9_-]+)\./.exec(location.hash); if(ai) f='t-'+ai[1]; }
+    return f;
+  }
+
+  /* The Home Screen widget (mobile-app/ios/App/PabWidget, PROJECT_SPEC "ווידג'ט למסך הבית", 20.12.2026): a short summary of the days,
+     read from the day cards on the page, so a hand-built trip, an API trip (/t/, /t/v2/) and a trip of my own give the same one.
+     Per day only: its date, its city (or title), and the names of its activities with their time when the row has one. Never a hotel,
+     a flight, a booking number, a name or a message: rows about meals, luggage, hotels, flights and notes are left out, and an
+     activity is the place's name (the row's first bold or link), else the row's first words. A trip marked "no hours"
+     (<meta name="pab-no-hours" content="1">, TRIPS 'no_hours' in build_private_trip.py; the Poland delegation) gets no activities and no hours at all. */
+  function noHours(d){
+    try{ if(window.PAB_NO_HOURS===true||document.querySelector('meta[name="pab-no-hours"][content="1"]')) return true;
+      if(d&&d.noHours) return true; if(window.__PAB&&window.__PAB.raw&&window.__PAB.raw.no_hours) return true; }catch(e){}
+    return false;
+  }
+  var SKIP_LABEL=/^@@|ארוח|meal|comida|desayuno|cena|almuerzo|מזוודות|luggage|equipaje|לינה|מלון|hotel|alojamiento|hospedaje|טיס|flight|vuelo|הערה|note|nota|טיפ|tip\b|consejo/i;
+  var SKIP_NAME=/נתב["״]ג|פתיחה במפה|open in map|abrir en el mapa|נמל התעופה|שדה התעופה|airport|aeropuerto|מלון|hotel|hostel|לינה|צ['׳]?ק.?אין|check.?in|check.?out|טיס|flight|vuelo|PIN|הזמנה|booking|reserva|confirmation/i;
+  var MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12,ene:1,abr:4,ago:8,dic:12};
+  function iso(y,m,d){ return y+'-'+('0'+m).slice(-2)+'-'+('0'+d).slice(-2); }
+  function clean(s){ return String(s||'').replace(/[⁦-⁩‎‏]/g,'').replace(/\*\*/g,'').replace(/\s+/g,' ').trim(); }
+  function short(s,n){ s=clean(s); if(s.length<=n) return s; var c=s.slice(0,n); var sp=c.lastIndexOf(' '); return (sp>n*0.6?c.slice(0,sp):c).replace(/[\s,.;:–—-]+$/,'')+'…'; }
+  function hhmm(s){ var m=/^\s*(\d{1,2})[:.](\d{2})(?!\d)/.exec(clean(s)); if(!m||+m[1]>23||+m[2]>59) return ''; return ('0'+m[1]).slice(-2)+':'+m[2]; }
+  function actOf(label,el){
+    var text=clean(el.textContent); if(!text) return null;
+    var b=[].map.call(el.querySelectorAll('b,strong,a'),function(x){ return clean(x.textContent); }).filter(function(x){ return x&&x.length>1&&!SKIP_NAME.test(x); })[0];
+    var name=b||text.replace(/^\d{1,2}[:.]\d{2}(\s*[–—-]\s*\d{1,2}[:.]\d{2})?\s*/,'').split(/[.!?;:]\s|\s[—–-]\s|,\s/)[0];
+    name=name.replace(/\s*\([^)]*\)/g,'').trim();
+    if(!name||SKIP_NAME.test(name)) return null;
+    var a={n:short(name,48)}, h=hhmm(label)||hhmm(text); if(h) a.h=h; return a;
+  }
+  function days(d){
+    var cards=[].slice.call(document.querySelectorAll('[data-daycard]')); if(!cards.length) return null;
+    var raw=(window.__PAB&&window.__PAB.raw&&Array.isArray(window.__PAB.raw.days))?window.__PAB.raw.days:null;
+    var s0=new Date((d&&(d.flOutLandingISO||d.flOutISO))||''); if(isNaN(s0)) s0=null;
+    var hide=noHours(d), own=window.PAB_OWN, prevY=s0?s0.getFullYear():new Date().getFullYear(), prevM=s0?s0.getMonth()+1:0, out=[];
+    cards.forEach(function(c,i){
+      var n=+c.getAttribute('data-daycard')||i+1, h3=c.querySelector('h3'), chip=h3&&h3.parentNode?h3.parentNode.querySelector(':scope > span'):null, date='';
+      var r=raw&&raw[n-1]; if(r&&/^\d{4}-\d{2}-\d{2}/.test(String(r.date||''))) date=String(r.date).slice(0,10);
+      if(!date&&chip){ var ct=clean(chip.textContent), m=/(\d{1,2})\.(\d{1,2})(?:\.(\d{2,4}))?/.exec(ct), dd=0, mm=0, yy=0;
+        if(m){ dd=+m[1]; mm=+m[2]; yy=m[3]?(+m[3]<100?2000+(+m[3]):+m[3]):0; }
+        else { m=/([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2})/.exec(ct)||null; if(m&&MON[m[1].toLowerCase()]){ mm=MON[m[1].toLowerCase()]; dd=+m[2]; }
+          else { m=/(\d{1,2})\s+([a-zé]{3})/i.exec(ct); if(m&&MON[m[2].toLowerCase()]){ dd=+m[1]; mm=MON[m[2].toLowerCase()]; } } }
+        if(dd&&mm&&mm<=12&&dd<=31){ if(!yy){ yy=prevY; if(prevM&&mm<prevM-6) yy++; } prevY=yy; prevM=mm; date=iso(yy,mm,dd); } }
+      if(!date&&s0){ var x=new Date(s0.getFullYear(),s0.getMonth(),s0.getDate()+n-1); date=iso(x.getFullYear(),x.getMonth()+1,x.getDate()); }
+      if(!date) return;
+      var city=clean(c.getAttribute('data-day-city')||(r&&r.city)||'');
+      if(!city){ var p=c.previousElementSibling; while(p&&!p.hasAttribute('data-city')&&!p.hasAttribute('data-daycard')) p=p.previousElementSibling;
+        if(p&&p.hasAttribute('data-city')) city=clean(p.textContent).split(/\s+[—–-]\s+/)[0].replace(/\s*\([^)]*\)/g,'').trim(); }
+      if(!city&&h3) city=clean(h3.textContent).replace(/^[^·]*·\s*/,'');
+      var e={d:date,t:short(city,40)}, acts=[];
+      if(!hide&&!(own&&!own.paid&&i>=(own.open||2))){
+        [].forEach.call(c.querySelectorAll('div[style*="gap:11px"][style*="border-top"]'),function(row){
+          if(row.children.length!==2||row.closest('[data-edit-rows]')) return;
+          var label=clean(row.children[0].textContent); if(SKIP_LABEL.test(label)) return;
+          var a=actOf(label,row.children[1]); if(a) acts.push(a);
+        });
+        // a day told as a programme (v2, no rows): the place chips, in their order, without hours
+        if(!acts.length) [].forEach.call(c.querySelectorAll('div[style*="flex-wrap:wrap"] a[href*="google.com/maps"]'),function(x){ var t=clean(x.textContent); if(/[A-Za-z\u00C0-\u024F\u0590-\u05FF]{2}/.test(t)&&!SKIP_NAME.test(t)&&!acts.some(function(y){ return y.n===short(t,48); })&&acts.length<6&&x.closest('[data-daycard]')===c) acts.push({n:short(t,48)}); });
+      }
+      if(acts.length) e.a=acts.slice(0,6);
+      out.push(e);
+    });
+    return out.length?out.slice(0,60):null;
+  }
+  function tripLang(){ var l=(window.__PAB&&window.__PAB.raw&&window.__PAB.raw.language)||(typeof CURRENT_LANG!=='undefined'?CURRENT_LANG:'he'); return /^(he|en|es)$/.test(l)?l:'en'; }
+
+  // the trip's card on "My trips" (mobile-app/www/app.js): destination, cities, dates, flights and agency, kept by the app;
+  // and the days for the widget (w). The app's native side (PabWidget, ios/App/App/PabWidget.swift) keeps only what the widget shows.
+  var lastW='';
   function summary(){
     var C=window.Capacitor; if(!C||!C.nativePromise) return;
     var d=null; try{ if(typeof TRIP_DEMOS!=='undefined'&&typeof CURRENT_DESTINATION!=='undefined') d=TRIP_DEMOS[CURRENT_DESTINATION]||null; }catch(e){}
+    var w=null; try{ var ds=days(d); if(ds) w={v:1,lang:tripLang(),noHours:noHours(d),days:ds}; }catch(e){}
+    var refresh=function(){ return C.nativePromise('PabWidget','refresh',{}).catch(function(){}); };   // an app before 1.2.0 has no PabWidget
+    // a trip of my own: the app wrote its card (own.js); add the days only
+    if(window.PAB_OWN){ if(!w) return; var k='pab.app.meta.'+folderOf(), ws=JSON.stringify(w); if(ws===lastW) return; lastW=ws;
+      return C.nativePromise('Preferences','get',{key:k}).then(function(r){ var m={}; try{ m=JSON.parse((r&&r.value)||'{}')||{}; }catch(e){}
+        m.w=w; m.at=Date.now(); return C.nativePromise('Preferences','set',{key:k,value:JSON.stringify(m)}); }).then(refresh).catch(function(){}); }
     var txt=function(id){ var el=document.getElementById(id); return el?(el.textContent||'').trim():''; };
     var code=function(s){ var m=String(s||'').match(/\(([A-Z]{3})\)/g); return m?m.map(function(x){ return x.slice(1,4); }):[]; };
     var site=document.querySelector('meta[property="og:site_name"]'); site=site?site.content:'';
@@ -5562,9 +5709,11 @@ body.pab-gs-open{overflow:hidden}
       route:out.length>1?out[0]+' → '+out[out.length-1]:'', home:back.length?back[back.length-1]:'',
       agency:(site&&!/pack\s*&\s*board/i.test(site))?site:'', dest:(typeof CURRENT_DESTINATION!=='undefined'?CURRENT_DESTINATION:''),
       lang:lang(), at:Date.now()};
+    if(w) s.w=w;
     if(!s.title&&!s.start) return;
-    var folder=location.pathname.replace(/^\/+|\/+$/g,'').split('/')[0]; if(folder==='t'){ var ai=/^#([A-Za-z0-9_-]+)\./.exec(location.hash); if(ai) folder='t-'+ai[1]; }
-    C.nativePromise('Preferences','set',{key:'pab.app.meta.'+folder,value:JSON.stringify(s)}).catch(function(){});
+    var sig=JSON.stringify([s.title,s.start,s.end,s.cities,w]); if(sig===lastW) return; lastW=sig;
+    var folder=folderOf();
+    C.nativePromise('Preferences','set',{key:'pab.app.meta.'+folder,value:JSON.stringify(s)}).then(refresh).catch(function(){});
     /* app versions up to 1.1.0 keep every API trip under the one folder 't' (their parse() knows no #<id>), and read its name from
        packandboard.com/t/, whose <title> is the generic one. Hand them this trip's details under 't' too (2026-12-13). */
     /* 2026-12-14 (Dana: a deleted Vietnam trip still on top of "My trips"): only when the app's own 't' entry IS this trip. Before, every
@@ -5582,7 +5731,27 @@ body.pab-gs-open{overflow:hidden}
       return C.nativePromise('Preferences','set',{key:'pab.app.meta.t',value:JSON.stringify(s)});
     }).catch(function(){});
   }
-  setTimeout(summary,1200);
+  // again later (an API trip draws its days after its data arrives; a manager's edits come from the server) and when the app leaves the page
+  setTimeout(summary,1200); setTimeout(summary,6000);
+  document.addEventListener('visibilitychange',function(){ if(document.hidden) summary(); });
+
+  // the widget opens a trip at today's day: "My trips" (app.js) leaves the day in pab.app.openday just before it opens this page
+  function openDay(){
+    var C=window.Capacitor; if(!C||!C.nativePromise) return;
+    C.nativePromise('Preferences','get',{key:'pab.app.openday'}).then(function(r){
+      var o=null; try{ o=JSON.parse((r&&r.value)||'null'); }catch(e){}
+      if(!o||o.f!==folderOf()||!(Date.now()-(o.at||0)<120000)) return;
+      C.nativePromise('Preferences','remove',{key:'pab.app.openday'}).catch(function(){});
+      var n=+o.day; if(!(n>0)) return;
+      var tries=0, go=function(){
+        var pill=document.querySelector('[data-pill="'+n+'"]');
+        if(!pill||typeof showScreen!=='function'||typeof selectDay!=='function'){ if(++tries<40) setTimeout(go,150); return; }
+        try{ showScreen('days'); selectDay(pill); if(typeof centerPill==='function') centerPill(pill,true); if(typeof updatePillrowFade==='function') updatePillrowFade(); }catch(e){}
+      };
+      setTimeout(go,300);
+    }).catch(function(){});
+  }
+  openDay();
 
   // a trip link opened while this trip is on screen (WhatsApp, a QR in the camera): hand it to "My trips", which adds it and opens it
   try{
@@ -5636,9 +5805,9 @@ html.pab-he body *{letter-spacing:normal!important}
   function marks(){ root.classList.toggle('pab-he',he()); }
   marks();
 
-  /* 10. English only when the trip has English text: a Hebrew trip with no translation keeps no EN switch */
+  /* 10. the switch only when the trip has both languages: a Hebrew trip with no translation, or an English one with no Hebrew, keeps no EN | עב switch */
   var langs=P.languages||[R.language||'he'];
-  if(langs.length<2&&!document.getElementById('pab-es-switch')){ var ls=document.getElementById('lang-switch'); if(ls&&(R.language||'he')==='he') ls.style.setProperty('display','none','important'); }
+  if(langs.length<2&&!document.getElementById('pab-es-switch')){ var ls=document.getElementById('lang-switch'); if(ls) ls.style.setProperty('display','none','important'); }   /* an English trip with no Hebrew text too (design-review 20.12) */
 
   /* 9 + 12. inner screens: a class for the CSS above; back to the menu lands where the tile was (one rule) */
   /* no em dash as punctuation (pab-style): the shell's own words get a full stop and a new sentence (design-review 16.12) */
@@ -5772,11 +5941,11 @@ html.pab-he body *{letter-spacing:normal!important}
 
   /* 11. translator */
   var out=document.getElementById('tr-output'), inp=document.getElementById('tr-input'), st=document.getElementById('tr-status');
-  if(out&&inp){ var ERR=/^(לא הצלחתי לתרגם|התרגום לוקח יותר מדי זמן|שגיאה בתרגום)/;
+  if(out&&inp){ var ERR=/^(לא הצלחתי לתרגם|התרגום לוקח יותר מדי זמן|שגיאה בתרגום|Couldn't translate|The translation is taking|Translation error|No se pudo traducir|La traducción tarda|Error de traducción)/;
     new MutationObserver(function(){ var t=out.textContent||''; if(!ERR.test(t)||out.querySelector('a')) { if(!ERR.test(t)) out.classList.remove('pab-tr-err'); return; }
       out.classList.add('pab-tr-err'); out.textContent=t.replace(/ — .*$/,'.'); var lc=(typeof currentTranslateLang==='function'&&currentTranslateLang().code)||'en';
       var dirSrc=(typeof translateDirection!=='undefined'&&translateDirection!=='he-ja'), a=document.createElement('a'); a.target='_blank'; a.rel='noopener';
-      a.href='https://translate.google.com/?sl='+(dirSrc?lc:'iw')+'&tl='+(dirSrc?'iw':lc)+'&op=translate&text='+encodeURIComponent(inp.value.trim()); a.textContent=tx('פתיחה ב-Google Translate','Open in Google Translate','Abrir en Google Translate');
+      var hl=window.pabTrHome&&pabTrHome()!=='he'?pabTrHome():'iw'; a.href='https://translate.google.com/?sl='+(dirSrc?lc:hl)+'&tl='+(dirSrc?hl:lc)+'&op=translate&text='+encodeURIComponent(inp.value.trim()); a.textContent=tx('פתיחה ב-Google Translate','Open in Google Translate','Abrir en Google Translate');
       out.appendChild(document.createElement('br')); out.appendChild(a); }).observe(out,{childList:true,characterData:true,subtree:true});
     if(typeof window.translateText==='function'){ var tt=window.translateText; window.translateText=function(){ if(!inp.value.trim()){ if(st) st.textContent=tx('כתבו קודם טקסט לתרגום.','Type some text to translate first.','Escribe primero un texto.'); inp.focus(); return; } if(st) st.textContent=''; return tt.apply(this,arguments); }; }
     function ph(){ var L=T.translateLabel; if(L&&typeof L==='object') L=L.he||'';   /* a trip with English too keeps {he,en} (agent_trip_to_app.py) */
@@ -5816,11 +5985,28 @@ html.pab-he body *{letter-spacing:normal!important}
     if(n<1) return 0; for(var i=0;i<L.length;i++) if(n>=L[i].from_day&&n<=L[i].to_day) return i; return n>L[L.length-1].to_day?L.length-1:0; }
   var cur=(function(){ try{ var m=sessionStorage.getItem(KEY); for(var i=0;i<L.length;i++) if(L[i].code===m) return i; }catch(e){} return byDay(); })();
   var _ctl=currentTranslateLang; currentTranslateLang=function(){ var x=L[cur]; return x?{code:x.code,tesseract:x.tesseract,romanize:x.romanize}:_ctl(); };
+  /* the traveller's language (20.12): Hebrew, English or Spanish is the other side of the translation, and the screen's words */
+  function home(){ var l=typeof CURRENT_LANG!=='undefined'?CURRENT_LANG:'he'; return l==='en'||l==='es'?l:'he'; }
+  function nm(x){ var n=x.names||[], i={he:0,en:1,es:2}[home()]; return n[i]||n[1]||n[0]||''; }
+  window.pabTrHome=home;
+  window.pabTrTx=function(he,en,es){ var l=home(); return l==='es'?(es||en):l==='en'?en:he; };
+  try{ if(typeof TTS_LANG!=='undefined'){ if(!TTS_LANG.en) TTS_LANG.en='en-US'; if(!TTS_LANG.es) TTS_LANG.es='es-ES'; } }catch(e){}
   function voice(c){ try{ return (speechSynthesis.getVoices()||[]).some(function(v){ return String(v.lang||'').toLowerCase().indexOf(c)===0; }); }catch(e){ return false; } }
   function paint(){
-    var x=L[cur], he=x.names[0], set=function(id,t){ var e=document.getElementById(id); if(e) e.textContent=t; };
-    { set('tr-dir-he','עברית ← '+he); set('tr-dir-ja',he+' ← עברית'); set('translate-title','מתרגם עברית-'+he);
-      var i=document.getElementById('tr-input'); if(i) i.setAttribute('placeholder','הקלידו טקסט, או צלמו טקסט '+x.inHe+' למטה'); }
+    var x=L[cur], he=x.names[0], set=function(id,t){ var e=document.getElementById(id); if(e) e.textContent=t; }, i=document.getElementById('tr-input'), H=home();
+    if(H==='he'){ set('tr-dir-he','עברית ← '+he); set('tr-dir-ja',he+' ← עברית'); set('translate-title','מתרגם עברית-'+he); set('translate-tile-label','מתרגם עברית-'+he);
+      if(i) i.setAttribute('placeholder','הקלידו טקסט, או צלמו טקסט '+x.inHe+' למטה'); }
+    else if(H==='en'){ var d=nm(x); set('tr-dir-he','English → '+d); set('tr-dir-ja',d+' → English'); set('translate-title','English-'+d+' Translator'); set('translate-tile-label','English-'+d+' Translator');
+      if(i) i.setAttribute('placeholder','Type text, or photograph '+d+' text below'); }
+    else { var e=nm(x); set('tr-dir-he','Español → '+e); set('tr-dir-ja',e.charAt(0).toUpperCase()+e.slice(1)+' → español'); set('translate-title','Traductor español-'+e); set('translate-tile-label','Traductor español-'+e);
+      if(i) i.setAttribute('placeholder','Escribe un texto, o fotografía un texto en '+e+' abajo'); }
+    [].forEach.call(document.querySelectorAll('button[onclick^="speakText"]'),function(k){ var slow=parseFloat(((k.getAttribute('onclick')||'').match(/\(([\d.]+)/)||[])[1])<0.7, n=[].filter.call(k.childNodes,function(c){ return c.nodeType===3&&c.nodeValue.trim(); })[0];
+      if(n) n.nodeValue=slow?window.pabTrTx('השמעה לאט','Play slowly','Reproducir despacio'):window.pabTrTx('השמעה','Play','Reproducir'); });
+    /* English and Spanish are written left to right: the text box and the translation too (the page itself stays right to left) */
+    ['tr-input','tr-output'].forEach(function(id){ var e=document.getElementById(id); if(!e) return; if(H!=='he'){ e.style.direction='ltr'; e.style.textAlign='left'; e.setAttribute('data-pab-ltr','1'); }
+      else if(e.getAttribute('data-pab-ltr')){ e.style.direction=''; e.style.textAlign=''; e.removeAttribute('data-pab-ltr'); } });
+    var g=document.getElementById('pab-tr-lang'); if(g){ g.setAttribute('aria-label',window.pabTrTx('שפת התרגום','Translation language','Idioma de traducción'));
+      [].forEach.call(g.querySelectorAll('[data-pab-tr]'),function(b){ var y=L[+b.getAttribute('data-pab-tr')]; if(y) b.textContent=nm(y); }); }
     [].forEach.call(document.querySelectorAll('[data-pab-tr]'),function(b){ var on=+b.getAttribute('data-pab-tr')===cur;
       b.setAttribute('aria-pressed',on?'true':'false'); b.style.background=on?'var(--surface-card)':'transparent'; b.style.color=on?'var(--navy-800)':'var(--ink-6)'; b.style.boxShadow=on?'0 1px 4px rgba(0,0,0,.12)':'none'; });
     document.body.classList.toggle('pab-tr-nospeak', !!x.tts && typeof translateDirection!=='undefined' && translateDirection==='he-ja' && !voice(x.code)); }
@@ -5828,15 +6014,19 @@ html.pab-he body *{letter-spacing:normal!important}
     ['tr-output','tr-romaji','tr-alts'].forEach(function(id){ var e=document.getElementById(id); if(e) e.textContent=''; });
     var sp=document.getElementById('tr-speak'); if(sp) sp.style.display='none'; paint(); };
   function addSwitch(){ if(L.length<2||document.getElementById('pab-tr-lang')) return; var b=document.getElementById('tr-dir-he'), row=b&&b.parentNode; if(!row||!row.parentNode) return;
-    var w=document.createElement('div'); w.id='pab-tr-lang'; w.setAttribute('role','group'); w.setAttribute('aria-label','שפת התרגום'); w.setAttribute('data-dir-flip','');
+    var w=document.createElement('div'); w.id='pab-tr-lang'; w.setAttribute('role','group'); w.setAttribute('aria-label',window.pabTrTx('שפת התרגום','Translation language','Idioma de traducción')); w.setAttribute('data-dir-flip','');
     w.style.cssText='display:flex;gap:6px;margin-bottom:12px;padding:4px;background:var(--surface-muted);border-radius:var(--radius-pill)';
-    L.forEach(function(x,i){ var k=document.createElement('button'); k.type='button'; k.setAttribute('data-pab-tr',String(i)); k.textContent=x.names[0];
+    L.forEach(function(x,i){ var k=document.createElement('button'); k.type='button'; k.setAttribute('data-pab-tr',String(i)); k.textContent=nm(x);
       k.style.cssText='flex:1;min-height:40px;border:none;border-radius:var(--radius-pill);cursor:pointer;font:var(--fw-bold) var(--text-14)/1 var(--font-ui)';
       k.addEventListener('click',function(){ window.pabSetTr(i,1); }); w.appendChild(k); });
     row.parentNode.insertBefore(w,row); }
   var _sd=setTranslateDirection; setTranslateDirection=function(d){ _sd(d); paint(); };
   var _ss=showScreen; showScreen=function(n){ var r=_ss.apply(this,arguments); if(n==='translate'){ addSwitch(); paint(); } return r; };
   try{ speechSynthesis.addEventListener('voiceschanged',paint); }catch(e){}
+  /* the other side of the translation is the traveller's language, not always Hebrew (20.12) */
+  if(typeof translateChunk==='function'){ var _tc=translateChunk; translateChunk=function(ch,lp){ var m=home(); if(m!=='he') lp=String(lp).split('|').map(function(c){ return c==='he'?m:c; }).join('|'); return _tc(ch,lp); }; }
+  var _tl=window.toggleLanguage; if(typeof _tl==='function') window.toggleLanguage=function(){ var r=_tl.apply(this,arguments); paint(); return r; };
+  document.addEventListener('pab:lang',function(){ paint(); });
   addSwitch(); paint();
 })();
 </script>

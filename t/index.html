@@ -135,7 +135,8 @@
   function chips(places, city) { if (!places.length) return ''; return '<div data-dir-flip style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">' + places.map(function (p) { return '<a href="' + esc(placeUrl(p, city)) + '" target="_blank" rel="noopener" style="min-height:36px;padding:8px 14px;background:var(--surface-muted);color:var(--blue-600);border-radius:var(--radius-pill);font:var(--fw-bold) var(--text-13)/1.2 var(--font-ui);text-decoration:none">' + esc(pname(p)) + '</a>'; }).join('') + '</div>'; }
   function daycard(n, color, d) {
     var date = dayLabel(d.date) + (d.km ? ' · ' + d.km + ' km' : '');
-    var h = '<div data-daycard="' + n + '" data-dir-flip style="background:var(--surface-card);border:1px solid var(--border-card);border-inline-start:5px solid ' + color + ';border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.06);padding:18px 22px;margin-bottom:16px;scroll-margin-top:16px;position:relative;z-index:0;overflow:hidden"><span class="day-watermark" aria-hidden="true">' + ('0' + n).slice(-2) + '</span>';
+    /* data-day-city: the editor's day label reads the city from here, not from the legend colour (two cities may share a colour, 20.12) */
+    var h = '<div data-daycard="' + n + '"' + (d.city ? ' data-day-city="' + esc(d.city) + '"' : '') + ' data-dir-flip style="background:var(--surface-card);border:1px solid var(--border-card);border-inline-start:5px solid ' + color + ';border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.06);padding:18px 22px;margin-bottom:16px;scroll-margin-top:16px;position:relative;z-index:0;overflow:hidden"><span class="day-watermark" aria-hidden="true">' + ('0' + n).slice(-2) + '</span>';
     h += '<div data-dir-flip style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:8px"><h3 style="margin:0;font:var(--type-card-title);color:var(--ink-1)">' + W().day + ' ' + n + ' · ' + esc(d.title) + '</h3><span style="background:var(--blue-100);color:var(--blue-600);border-radius:var(--radius-pill);padding:5px 12px;font:var(--fw-heavy) var(--text-13)/1.2 var(--font-num);white-space:nowrap">' + date + '</span></div>';
     d.rows.forEach(function (r) { h += row(r.label, r.text); });
     if (d.tip) h += tip(d.tip);
@@ -335,7 +336,8 @@
     GEO.trip = trip; var dayMaps = {};
     var pills = '', days = '', cityMap = {}, dayCities = {};
     trip.days.forEach(function (d, i) { var c = cityColor[d.region || d.city || trip.title]; pills += pill(i + 1, d, c); days += daycard(i + 1, c, d); cityMap[String(i + 1)] = c; dayMaps[String(i + 1)] = dayMap(d); dayCities[String(i + 1)] = d.city ? d.city + (trip.destination && trip.destination.country ? ', ' + trip.destination.country : '') : ''; });
-    var legend = order.map(function (c) { return legendItem(cityColor[c], c); }).join('');
+    /* only cities: a day without a city (the flight days) is coloured, but the trip's title is not a legend item (20.12) */
+    var legend = order.filter(function (c) { return c !== trip.title || order.length === 1; }).map(function (c) { return legendItem(cityColor[c], c); }).join('');
     var out = trip.flights.filter(function (f) { return f.dir !== 'back'; })[0], back = trip.flights.filter(function (f) { return f.dir === 'back'; })[0];
     var fo = out ? flightBits(out) : null, fb = back ? flightBits(back) : null;
     if (!fo && trip.program) fo = programBits(trip.program.start); if (!fb && trip.program) fb = programBits(trip.program.end);
@@ -787,6 +789,8 @@
 .scroll-fade.is-visible{opacity:1}
 .scroll-fade-start{left:0;background:linear-gradient(to right, var(--surface-card), transparent)}
 .scroll-fade-end{right:0;background:linear-gradient(to left, var(--surface-card), transparent)}
+#days-pillbar .scroll-fade-start{background:linear-gradient(to right, var(--surface-canvas), transparent)}
+#days-pillbar .scroll-fade-end{background:linear-gradient(to left, var(--surface-canvas), transparent)}  /* the day bar sits on the page, no white box (Dana 20.12.2026) */
 </style>
 <style>html:not(.pab-has-docs) button[onclick*="'documents'"]{display:none !important}div:has(>[data-i18n="emergencyTodoText"]){display:none !important}html.pab-has-docs #doc-input,html.pab-has-docs #doc-input+button{display:none !important}.dest-stamp.geo-stamp{width:auto;height:auto;top:14px;left:16px;border-radius:12px;padding:6px 12px;background:#fff;border:0;box-shadow:0 3px 12px rgba(0,0,0,.18)}.dest-stamp.geo-stamp::before{display:none}.dest-stamp.geo-stamp img{height:38px;width:auto;max-width:200px;display:block}[data-i18n="eyebrow"]{margin-top:30px}.dest-stamp.geo-stamp.dk{padding:0;background:none;box-shadow:none;border-radius:0}.dest-stamp.geo-stamp.dk img{height:34px;max-width:150px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}</style>
 </head>
@@ -924,7 +928,7 @@
         <path id="day-route-path" d="M20 68 Q120 18 200 58 T380 38" fill="none" stroke="#6E8FD9" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 11"/>
         <circle cx="20" cy="68" r="6" fill="#6E8FD9"/><circle cx="200" cy="58" r="6" fill="#6E8FD9"/><circle cx="380" cy="38" r="6" fill="#6E8FD9"/></svg></div>
     
-    <div data-noprint style="background:var(--surface-card);border:1px solid var(--border-card);border-radius:18px;box-shadow:0 2px 8px rgba(214,41,63,.06);padding:20px 22px 16px;margin-top:16px">
+    <div data-noprint style="padding:20px 0 16px;margin-top:16px">
       <h2 data-i18n="titleDays" style="margin:0 0 16px;font:var(--type-section-title);color:var(--navy-800);text-align:center">יום אחר יום</h2>
       <div class="pillrow-wrap">
       <div id="days-pillrow" dir="ltr" style="display:flex;gap:9px;overflow-x:auto;padding:2px 2px 12px">
@@ -946,7 +950,7 @@
       <div class="scroll-fade scroll-fade-end" aria-hidden="true"></div>
       </div>
       <div data-selected-label data-i18n="daysSelectPrompt" style="font:var(--fw-bold) var(--text-15)/1.5 var(--font-ui);color:var(--ink-4)">בחרו יום כדי לראות את הלו"ז שלו</div>
-      <div id="days-legend" style="display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--border-hair)">
+      <div id="days-legend" data-dir-flip style="display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--border-hair)">
         <span style="display:flex;align-items:center;gap:6px;font:var(--type-meta);color:var(--ink-6)"><span style="width:9px;height:9px;border-radius:50%;background:#6E8FD9"></span><span data-i18n="cityTokyo">טוקיו</span></span>
         <span style="display:flex;align-items:center;gap:6px;font:var(--type-meta);color:var(--ink-6)"><span style="width:9px;height:9px;border-radius:50%;background:#D4526A"></span><span data-i18n="cityKyoto">קיוטו</span></span>
         <span style="display:flex;align-items:center;gap:6px;font:var(--type-meta);color:var(--ink-6)"><span style="width:9px;height:9px;border-radius:50%;background:#4FA37A"></span><span data-i18n="cityOsaka">אוסקה</span></span>
@@ -1948,9 +1952,9 @@ function pabHomeColors(){
   var d=(n9 && (Math.abs(n8[0]-c[0])+Math.abs(n8[1]-c[1])+Math.abs(n8[2]-c[2])<24 || lum(n8)>=lum(c))) ? n9 : n8;
   var cream=[255,253,248], ink=hex(c)==='#D6293F' ? [179,32,47] : (ratio(c,cream)>=4.5 ? c : d);   /* Japan: Dana 13.12, #B3202F */
   var bg=mix(mix(d,c,.6),[251,246,234],.11), halo=mix(d,bg,.18);
-  var v={c:hex(c),d:hex(d),ink:hex(ink),bg:hex(bg),halo:hex(halo)}, r=document.documentElement.style;
-  if(r.getPropertyValue('--hm-bg')!==v.bg||r.getPropertyValue('--hm-ink')!==v.ink||r.getPropertyValue('--hm-d')!==v.d){
-    r.setProperty('--hm-c',v.c); r.setProperty('--hm-d',v.d); r.setProperty('--hm-ink',v.ink); r.setProperty('--hm-bg',v.bg); r.setProperty('--hm-halo',v.halo); }
+  var v={c:hex(c),d:hex(d),ink:hex(ink),bg:hex(bg),halo:hex(halo),pin:hex(ratio(c,[255,255,255])>=4.5?c:(ratio(d,[255,255,255])>=4.5?d:[27,42,46]))}, r=document.documentElement.style;   /* pin: the pinned message's stripe and label (Dana 20.12, option B): c, else d, else ink; 4.5:1 on white because the 12px label is text (qa 20.12) */
+  if(r.getPropertyValue('--hm-bg')!==v.bg||r.getPropertyValue('--hm-ink')!==v.ink||r.getPropertyValue('--hm-d')!==v.d||r.getPropertyValue('--hm-pin')!==v.pin){
+    r.setProperty('--hm-c',v.c); r.setProperty('--hm-d',v.d); r.setProperty('--hm-ink',v.ink); r.setProperty('--hm-bg',v.bg); r.setProperty('--hm-halo',v.halo); r.setProperty('--hm-pin',v.pin); }
   return v;
 }
 (function(){
@@ -3614,17 +3618,17 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 </script>
 <style>
 .pab-msgs{background:var(--surface-card,#fff);border:1px solid var(--border-card,#E2D9C4);border-radius:16px;padding:16px 18px;margin:18px 0 6px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
-.pab-msgs h3{margin:0 0 12px;padding-bottom:10px;border-bottom:2px solid var(--hm-d,#1B2A2E);font:var(--fw-heavy,800) 19px/1.25 var(--font-ui,Heebo,sans-serif);color:var(--hm-d,#1B2A2E);display:flex;align-items:center;gap:8px}
+.pab-msgs h3{margin:0 0 12px;padding-bottom:8px;border-bottom:2px solid var(--hm-d,#1B2A2E);font:700 18px/1.3 var(--font-ui,Heebo,sans-serif);color:var(--hm-d,#1B2A2E);display:flex;align-items:center;gap:8px}
 .pab-msgs h3>span:first-child{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px}
-.pab-msgs .pab-mb{font:600 14px/1.3 var(--font-ui,Heebo,sans-serif);color:#5B6B6E;overflow-wrap:anywhere;min-width:0}
-.pab-msgs .pab-msg.pin{background:var(--hm-bg,#ECE8DE);box-shadow:0 0 0 1.5px var(--hm-d,#1B2A2E);border-radius:12px;border-top:0;padding:10px 12px;margin:2px 0 12px}
+.pab-msgs .pab-mb{font:400 14px/1.3 var(--font-ui,Heebo,sans-serif);color:#5B6B6E;overflow-wrap:anywhere;min-width:0}
+.pab-msgs .pab-msg.pin{background:#fff;border-top:0;border-inline-start:4px solid var(--hm-pin,#1B2A2E);box-shadow:0 0 0 1px rgba(27,42,46,.12);border-radius:8px;padding:12px;margin:0 0 12px}.pab-msgs .pab-msg.pin .pab-meet a{color:var(--hm-pin,#1B2A2E)}
 .pab-msgs .pab-msg.pin+.pab-msg{border-top:0}
-.pab-pinl{display:flex;align-items:center;gap:5px;margin-bottom:4px;font:700 12.5px/1.3 var(--font-ui,Heebo,sans-serif);color:var(--hm-d,#1B2A2E);white-space:normal}
+.pab-pinl{display:flex;align-items:center;gap:5px;margin-bottom:4px;font:700 12px/1.3 var(--font-ui,Heebo,sans-serif);color:var(--hm-pin,#1B2A2E);white-space:normal}
 .pab-pinl svg{width:14px;height:14px;flex:none}
 .pab-meet{margin-top:6px;font-weight:700;white-space:normal}.pab-meet a{color:var(--blue-600,#1F5E8C);text-decoration:underline}
-.pab-msg{padding:10px 0;border-top:1px solid var(--border-card,#E2D9C4);white-space:pre-wrap;overflow-wrap:anywhere;font:500 15px/1.5 var(--font-ui,Heebo,sans-serif);color:var(--ink-2,#2b2f25)}
+.pab-msg{padding:12px 0;border-top:1px solid #E6DCCD;white-space:pre-wrap;overflow-wrap:anywhere;font:400 16px/1.5 var(--font-ui,Heebo,sans-serif);color:var(--ink-2,#2b2f25)}
 .pab-msg:first-of-type{border-top:0;padding-top:2px}
-.pab-msg small{display:block;color:var(--ink-6,#6b776f);font-size:12.5px;margin-top:3px}
+.pab-msg small{display:block;color:#5B6B6E;font-size:12px;margin-top:4px}
 .pab-msg button{margin-inline-start:8px;border:0;background:transparent;color:#791F1F;font:700 12.5px inherit;cursor:pointer;text-decoration:underline}
 .pab-more{border:0;background:transparent;color:var(--blue-600,#1F5FA0);font:700 14px inherit;cursor:pointer;padding:6px 0 0}
 .pab-compose textarea{width:100%;box-sizing:border-box;min-height:84px;border:1px solid #B9AF98;border-radius:12px;padding:10px 12px;font:500 15px/1.5 var(--font-ui,Heebo,sans-serif);color:#1F2A24;background:#fff;resize:vertical}
@@ -3664,9 +3668,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
   var d=(n9 && (Math.abs(n8[0]-c[0])+Math.abs(n8[1]-c[1])+Math.abs(n8[2]-c[2])<24 || lum(n8)>=lum(c))) ? n9 : n8;
   var cream=[255,253,248], ink=hex(c)==='#D6293F' ? [179,32,47] : (ratio(c,cream)>=4.5 ? c : d);   /* Japan: Dana 13.12, #B3202F */
   var bg=mix(mix(d,c,.6),[251,246,234],.11), halo=mix(d,bg,.18);
-  var v={c:hex(c),d:hex(d),ink:hex(ink),bg:hex(bg),halo:hex(halo)}, r=document.documentElement.style;
-  if(r.getPropertyValue('--hm-bg')!==v.bg||r.getPropertyValue('--hm-ink')!==v.ink||r.getPropertyValue('--hm-d')!==v.d){
-    r.setProperty('--hm-c',v.c); r.setProperty('--hm-d',v.d); r.setProperty('--hm-ink',v.ink); r.setProperty('--hm-bg',v.bg); r.setProperty('--hm-halo',v.halo); }
+  var v={c:hex(c),d:hex(d),ink:hex(ink),bg:hex(bg),halo:hex(halo),pin:hex(ratio(c,[255,255,255])>=4.5?c:(ratio(d,[255,255,255])>=4.5?d:[27,42,46]))}, r=document.documentElement.style;   /* pin: the pinned message's stripe and label (Dana 20.12, option B): c, else d, else ink; 4.5:1 on white because the 12px label is text (qa 20.12) */
+  if(r.getPropertyValue('--hm-bg')!==v.bg||r.getPropertyValue('--hm-ink')!==v.ink||r.getPropertyValue('--hm-d')!==v.d||r.getPropertyValue('--hm-pin')!==v.pin){
+    r.setProperty('--hm-c',v.c); r.setProperty('--hm-d',v.d); r.setProperty('--hm-ink',v.ink); r.setProperty('--hm-bg',v.bg); r.setProperty('--hm-halo',v.halo); r.setProperty('--hm-pin',v.pin); }
   return v;
 };
 window.PabHomeTop=function(o){
@@ -3857,9 +3861,9 @@ window.PabHomeTop=function(o){
     '#pm-fab .fb{position:absolute;top:0;right:-2px;min-width:20px;height:20px;box-sizing:border-box;border-radius:10px;background:#FFFDF8;color:var(--hm-d,var(--navy-800));font:700 11.5px/20px var(--font-ui);text-align:center;padding:0 5px;box-shadow:0 0 0 1.5px var(--hm-d,var(--navy-800))}'+
     '#pm-fab.solid .fb{background:var(--hm-d,var(--navy-800));color:#FFFDF8;box-shadow:0 0 0 1.5px #FFFDF8}'+
     '#pm-fab .fl{display:none}'+
-    '.pm-card{background:var(--surface-card);border:1px solid var(--border-card);border-radius:14px;padding:13px 15px;margin-bottom:10px;text-align:start}'+
-    '.pm-card.pin{border:1.5px solid var(--hm-d,#1B2A2E);background:var(--hm-bg,#ECE8DE);border-radius:12px;padding:11.5px 14.5px;margin:0 0 14px}.pm-pinl{display:flex;align-items:center;gap:5px;margin-bottom:4px;font:700 12.5px/1.3 var(--font-ui);color:var(--hm-d,#1B2A2E)}.pm-pinl svg{width:14px;height:14px;flex:none}.pm-meta{display:flex;justify-content:space-between;gap:8px;font:var(--fw-bold) 12px/1.4 var(--font-ui);color:var(--ink-6)}'+
-    '.pm-text{margin-top:5px;font:var(--fw-medium) var(--text-15)/1.55 var(--font-ui);color:var(--ink-2);white-space:pre-wrap;overflow-wrap:anywhere}'+
+    '.pm-card{background:var(--surface-card);border:1px solid var(--border-card);border-radius:16px;padding:12px 15px;margin-bottom:12px;text-align:start}'+
+    '.pm-card.pin{border:0;border-inline-start:4px solid var(--hm-pin,#1B2A2E);background:#fff;box-shadow:0 0 0 1px rgba(27,42,46,.12);border-radius:16px;padding:12px 16px 12px 12px;padding-inline-start:12px;padding-inline-end:16px;margin:0 0 12px}.pm-card.pin .pm-text a{color:var(--hm-pin,#1B2A2E)}.pm-pinl{display:flex;align-items:center;gap:5px;margin-bottom:4px;font:700 12px/1.3 var(--font-ui);color:var(--hm-pin,#1B2A2E)}.pm-pinl svg{width:14px;height:14px;flex:none}.pm-meta{display:flex;justify-content:space-between;gap:8px;font:var(--fw-bold) 12px/1.4 var(--font-ui);color:var(--ink-6)}'+
+    '.pm-text{margin-top:4px;font:400 16px/1.5 var(--font-ui);color:var(--ink-2);white-space:pre-wrap;overflow-wrap:anywhere}'+
     '.pm-day{margin-top:7px;font:var(--fw-bold) 12px/1.3 var(--font-ui);color:var(--blue-600)}'+
     '.pm-btn{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--blue-600);background:transparent;color:var(--blue-600);font:var(--fw-bold) var(--text-14)/1 var(--font-ui);cursor:pointer}'+
     '.pm-btn.fill{background:var(--blue-600);color:#fff}.pm-btn.sm{min-height:36px;padding:0 12px;font-size:13px}'+
@@ -5147,10 +5151,87 @@ body.pab-gs-open{overflow:hidden}
   // after the messages layer has made this phone's chat id
   setTimeout(signUp,2500);
 
-  // the trip's card on "My trips" (mobile-app/www/app.js): destination, cities, dates, flights and agency, kept by the app
+  // this trip's name in the app's storage: its folder; an API trip t-<id>; a trip of my own (trip.html / trip2.html) own-<id>
+  function folderOf(){
+    if(window.PAB_OWN&&window.PAB_OWN.id) return 'own-'+window.PAB_OWN.id;
+    var f=location.pathname.replace(/^\/+|\/+$/g,'').split('/')[0]; if(f==='t'){ var ai=/^#([A-Za-z0-9_-]+)\./.exec(location.hash); if(ai) f='t-'+ai[1]; }
+    return f;
+  }
+
+  /* The Home Screen widget (mobile-app/ios/App/PabWidget, PROJECT_SPEC "ווידג'ט למסך הבית", 20.12.2026): a short summary of the days,
+     read from the day cards on the page, so a hand-built trip, an API trip (/t/, /t/v2/) and a trip of my own give the same one.
+     Per day only: its date, its city (or title), and the names of its activities with their time when the row has one. Never a hotel,
+     a flight, a booking number, a name or a message: rows about meals, luggage, hotels, flights and notes are left out, and an
+     activity is the place's name (the row's first bold or link), else the row's first words. A trip marked "no hours"
+     (<meta name="pab-no-hours" content="1">, TRIPS 'no_hours' in build_private_trip.py; the Poland delegation) gets no activities and no hours at all. */
+  function noHours(d){
+    try{ if(window.PAB_NO_HOURS===true||document.querySelector('meta[name="pab-no-hours"][content="1"]')) return true;
+      if(d&&d.noHours) return true; if(window.__PAB&&window.__PAB.raw&&window.__PAB.raw.no_hours) return true; }catch(e){}
+    return false;
+  }
+  var SKIP_LABEL=/^@@|ארוח|meal|comida|desayuno|cena|almuerzo|מזוודות|luggage|equipaje|לינה|מלון|hotel|alojamiento|hospedaje|טיס|flight|vuelo|הערה|note|nota|טיפ|tip\b|consejo/i;
+  var SKIP_NAME=/נתב["״]ג|פתיחה במפה|open in map|abrir en el mapa|נמל התעופה|שדה התעופה|airport|aeropuerto|מלון|hotel|hostel|לינה|צ['׳]?ק.?אין|check.?in|check.?out|טיס|flight|vuelo|PIN|הזמנה|booking|reserva|confirmation/i;
+  var MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12,ene:1,abr:4,ago:8,dic:12};
+  function iso(y,m,d){ return y+'-'+('0'+m).slice(-2)+'-'+('0'+d).slice(-2); }
+  function clean(s){ return String(s||'').replace(/[⁦-⁩‎‏]/g,'').replace(/\*\*/g,'').replace(/\s+/g,' ').trim(); }
+  function short(s,n){ s=clean(s); if(s.length<=n) return s; var c=s.slice(0,n); var sp=c.lastIndexOf(' '); return (sp>n*0.6?c.slice(0,sp):c).replace(/[\s,.;:–—-]+$/,'')+'…'; }
+  function hhmm(s){ var m=/^\s*(\d{1,2})[:.](\d{2})(?!\d)/.exec(clean(s)); if(!m||+m[1]>23||+m[2]>59) return ''; return ('0'+m[1]).slice(-2)+':'+m[2]; }
+  function actOf(label,el){
+    var text=clean(el.textContent); if(!text) return null;
+    var b=[].map.call(el.querySelectorAll('b,strong,a'),function(x){ return clean(x.textContent); }).filter(function(x){ return x&&x.length>1&&!SKIP_NAME.test(x); })[0];
+    var name=b||text.replace(/^\d{1,2}[:.]\d{2}(\s*[–—-]\s*\d{1,2}[:.]\d{2})?\s*/,'').split(/[.!?;:]\s|\s[—–-]\s|,\s/)[0];
+    name=name.replace(/\s*\([^)]*\)/g,'').trim();
+    if(!name||SKIP_NAME.test(name)) return null;
+    var a={n:short(name,48)}, h=hhmm(label)||hhmm(text); if(h) a.h=h; return a;
+  }
+  function days(d){
+    var cards=[].slice.call(document.querySelectorAll('[data-daycard]')); if(!cards.length) return null;
+    var raw=(window.__PAB&&window.__PAB.raw&&Array.isArray(window.__PAB.raw.days))?window.__PAB.raw.days:null;
+    var s0=new Date((d&&(d.flOutLandingISO||d.flOutISO))||''); if(isNaN(s0)) s0=null;
+    var hide=noHours(d), own=window.PAB_OWN, prevY=s0?s0.getFullYear():new Date().getFullYear(), prevM=s0?s0.getMonth()+1:0, out=[];
+    cards.forEach(function(c,i){
+      var n=+c.getAttribute('data-daycard')||i+1, h3=c.querySelector('h3'), chip=h3&&h3.parentNode?h3.parentNode.querySelector(':scope > span'):null, date='';
+      var r=raw&&raw[n-1]; if(r&&/^\d{4}-\d{2}-\d{2}/.test(String(r.date||''))) date=String(r.date).slice(0,10);
+      if(!date&&chip){ var ct=clean(chip.textContent), m=/(\d{1,2})\.(\d{1,2})(?:\.(\d{2,4}))?/.exec(ct), dd=0, mm=0, yy=0;
+        if(m){ dd=+m[1]; mm=+m[2]; yy=m[3]?(+m[3]<100?2000+(+m[3]):+m[3]):0; }
+        else { m=/([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2})/.exec(ct)||null; if(m&&MON[m[1].toLowerCase()]){ mm=MON[m[1].toLowerCase()]; dd=+m[2]; }
+          else { m=/(\d{1,2})\s+([a-zé]{3})/i.exec(ct); if(m&&MON[m[2].toLowerCase()]){ dd=+m[1]; mm=MON[m[2].toLowerCase()]; } } }
+        if(dd&&mm&&mm<=12&&dd<=31){ if(!yy){ yy=prevY; if(prevM&&mm<prevM-6) yy++; } prevY=yy; prevM=mm; date=iso(yy,mm,dd); } }
+      if(!date&&s0){ var x=new Date(s0.getFullYear(),s0.getMonth(),s0.getDate()+n-1); date=iso(x.getFullYear(),x.getMonth()+1,x.getDate()); }
+      if(!date) return;
+      var city=clean(c.getAttribute('data-day-city')||(r&&r.city)||'');
+      if(!city){ var p=c.previousElementSibling; while(p&&!p.hasAttribute('data-city')&&!p.hasAttribute('data-daycard')) p=p.previousElementSibling;
+        if(p&&p.hasAttribute('data-city')) city=clean(p.textContent).split(/\s+[—–-]\s+/)[0].replace(/\s*\([^)]*\)/g,'').trim(); }
+      if(!city&&h3) city=clean(h3.textContent).replace(/^[^·]*·\s*/,'');
+      var e={d:date,t:short(city,40)}, acts=[];
+      if(!hide&&!(own&&!own.paid&&i>=(own.open||2))){
+        [].forEach.call(c.querySelectorAll('div[style*="gap:11px"][style*="border-top"]'),function(row){
+          if(row.children.length!==2||row.closest('[data-edit-rows]')) return;
+          var label=clean(row.children[0].textContent); if(SKIP_LABEL.test(label)) return;
+          var a=actOf(label,row.children[1]); if(a) acts.push(a);
+        });
+        // a day told as a programme (v2, no rows): the place chips, in their order, without hours
+        if(!acts.length) [].forEach.call(c.querySelectorAll('div[style*="flex-wrap:wrap"] a[href*="google.com/maps"]'),function(x){ var t=clean(x.textContent); if(/[A-Za-z\u00C0-\u024F\u0590-\u05FF]{2}/.test(t)&&!SKIP_NAME.test(t)&&!acts.some(function(y){ return y.n===short(t,48); })&&acts.length<6&&x.closest('[data-daycard]')===c) acts.push({n:short(t,48)}); });
+      }
+      if(acts.length) e.a=acts.slice(0,6);
+      out.push(e);
+    });
+    return out.length?out.slice(0,60):null;
+  }
+  function tripLang(){ var l=(window.__PAB&&window.__PAB.raw&&window.__PAB.raw.language)||(typeof CURRENT_LANG!=='undefined'?CURRENT_LANG:'he'); return /^(he|en|es)$/.test(l)?l:'en'; }
+
+  // the trip's card on "My trips" (mobile-app/www/app.js): destination, cities, dates, flights and agency, kept by the app;
+  // and the days for the widget (w). The app's native side (PabWidget, ios/App/App/PabWidget.swift) keeps only what the widget shows.
+  var lastW='';
   function summary(){
     var C=window.Capacitor; if(!C||!C.nativePromise) return;
     var d=null; try{ if(typeof TRIP_DEMOS!=='undefined'&&typeof CURRENT_DESTINATION!=='undefined') d=TRIP_DEMOS[CURRENT_DESTINATION]||null; }catch(e){}
+    var w=null; try{ var ds=days(d); if(ds) w={v:1,lang:tripLang(),noHours:noHours(d),days:ds}; }catch(e){}
+    var refresh=function(){ return C.nativePromise('PabWidget','refresh',{}).catch(function(){}); };   // an app before 1.2.0 has no PabWidget
+    // a trip of my own: the app wrote its card (own.js); add the days only
+    if(window.PAB_OWN){ if(!w) return; var k='pab.app.meta.'+folderOf(), ws=JSON.stringify(w); if(ws===lastW) return; lastW=ws;
+      return C.nativePromise('Preferences','get',{key:k}).then(function(r){ var m={}; try{ m=JSON.parse((r&&r.value)||'{}')||{}; }catch(e){}
+        m.w=w; m.at=Date.now(); return C.nativePromise('Preferences','set',{key:k,value:JSON.stringify(m)}); }).then(refresh).catch(function(){}); }
     var txt=function(id){ var el=document.getElementById(id); return el?(el.textContent||'').trim():''; };
     var code=function(s){ var m=String(s||'').match(/\(([A-Z]{3})\)/g); return m?m.map(function(x){ return x.slice(1,4); }):[]; };
     var site=document.querySelector('meta[property="og:site_name"]'); site=site?site.content:'';
@@ -5164,9 +5245,11 @@ body.pab-gs-open{overflow:hidden}
       route:out.length>1?out[0]+' → '+out[out.length-1]:'', home:back.length?back[back.length-1]:'',
       agency:(site&&!/pack\s*&\s*board/i.test(site))?site:'', dest:(typeof CURRENT_DESTINATION!=='undefined'?CURRENT_DESTINATION:''),
       lang:lang(), at:Date.now()};
+    if(w) s.w=w;
     if(!s.title&&!s.start) return;
-    var folder=location.pathname.replace(/^\/+|\/+$/g,'').split('/')[0]; if(folder==='t'){ var ai=/^#([A-Za-z0-9_-]+)\./.exec(location.hash); if(ai) folder='t-'+ai[1]; }
-    C.nativePromise('Preferences','set',{key:'pab.app.meta.'+folder,value:JSON.stringify(s)}).catch(function(){});
+    var sig=JSON.stringify([s.title,s.start,s.end,s.cities,w]); if(sig===lastW) return; lastW=sig;
+    var folder=folderOf();
+    C.nativePromise('Preferences','set',{key:'pab.app.meta.'+folder,value:JSON.stringify(s)}).then(refresh).catch(function(){});
     /* app versions up to 1.1.0 keep every API trip under the one folder 't' (their parse() knows no #<id>), and read its name from
        packandboard.com/t/, whose <title> is the generic one. Hand them this trip's details under 't' too (2026-12-13). */
     /* 2026-12-14 (Dana: a deleted Vietnam trip still on top of "My trips"): only when the app's own 't' entry IS this trip. Before, every
@@ -5184,7 +5267,27 @@ body.pab-gs-open{overflow:hidden}
       return C.nativePromise('Preferences','set',{key:'pab.app.meta.t',value:JSON.stringify(s)});
     }).catch(function(){});
   }
-  setTimeout(summary,1200);
+  // again later (an API trip draws its days after its data arrives; a manager's edits come from the server) and when the app leaves the page
+  setTimeout(summary,1200); setTimeout(summary,6000);
+  document.addEventListener('visibilitychange',function(){ if(document.hidden) summary(); });
+
+  // the widget opens a trip at today's day: "My trips" (app.js) leaves the day in pab.app.openday just before it opens this page
+  function openDay(){
+    var C=window.Capacitor; if(!C||!C.nativePromise) return;
+    C.nativePromise('Preferences','get',{key:'pab.app.openday'}).then(function(r){
+      var o=null; try{ o=JSON.parse((r&&r.value)||'null'); }catch(e){}
+      if(!o||o.f!==folderOf()||!(Date.now()-(o.at||0)<120000)) return;
+      C.nativePromise('Preferences','remove',{key:'pab.app.openday'}).catch(function(){});
+      var n=+o.day; if(!(n>0)) return;
+      var tries=0, go=function(){
+        var pill=document.querySelector('[data-pill="'+n+'"]');
+        if(!pill||typeof showScreen!=='function'||typeof selectDay!=='function'){ if(++tries<40) setTimeout(go,150); return; }
+        try{ showScreen('days'); selectDay(pill); if(typeof centerPill==='function') centerPill(pill,true); if(typeof updatePillrowFade==='function') updatePillrowFade(); }catch(e){}
+      };
+      setTimeout(go,300);
+    }).catch(function(){});
+  }
+  openDay();
 
   // a trip link opened while this trip is on screen (WhatsApp, a QR in the camera): hand it to "My trips", which adds it and opens it
   try{
@@ -5238,9 +5341,9 @@ html.pab-he body *{letter-spacing:normal!important}
   function marks(){ root.classList.toggle('pab-he',he()); }
   marks();
 
-  /* 10. English only when the trip has English text: a Hebrew trip with no translation keeps no EN switch */
+  /* 10. the switch only when the trip has both languages: a Hebrew trip with no translation, or an English one with no Hebrew, keeps no EN | עב switch */
   var langs=P.languages||[R.language||'he'];
-  if(langs.length<2&&!document.getElementById('pab-es-switch')){ var ls=document.getElementById('lang-switch'); if(ls&&(R.language||'he')==='he') ls.style.setProperty('display','none','important'); }
+  if(langs.length<2&&!document.getElementById('pab-es-switch')){ var ls=document.getElementById('lang-switch'); if(ls) ls.style.setProperty('display','none','important'); }   /* an English trip with no Hebrew text too (design-review 20.12) */
 
   /* 9 + 12. inner screens: a class for the CSS above; back to the menu lands where the tile was (one rule) */
   /* no em dash as punctuation (pab-style): the shell's own words get a full stop and a new sentence (design-review 16.12) */
