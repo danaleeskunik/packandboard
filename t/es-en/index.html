@@ -5504,8 +5504,13 @@ html.pab-he body *{letter-spacing:normal!important}
   /* 4 + 12. day chips: always left to right, day 1 on the left, in every language (Dana 16.12.2026); a tap scrolls to that day */
   function pillDir(){ var p=$('[data-pill]'); if(p&&p.parentNode) p.parentNode.setAttribute('dir','ltr'); }
   pillDir();
-  if(typeof window.selectDay==='function'){ var sd=window.selectDay; window.selectDay=function(btn){ var r=sd.apply(this,arguments);
-    var n=btn&&btn.getAttribute('data-pill'), c=n&&$('[data-daycard="'+n+'"]'); if(c) setTimeout(function(){ var y=c.getBoundingClientRect().top+window.scrollY-12; window.scrollTo({top:y,behavior:'smooth'}); },30); return r; }; }
+  /* entering the screen (the tile picks today's day) opens at the top: the day bar and the day's start are both in view. a chip tap scrolls
+     only when the day's start is out of view, never past it (it took the page to the bottom on every entry during the trip, Dana 20.12.2026) */
+  var dayEnter=false;
+  if(typeof window.handleDaysTileClick==='function'){ var hd=window.handleDaysTileClick; window.handleDaysTileClick=function(){ dayEnter=true; try{ return hd.apply(this,arguments); } finally{ dayEnter=false; } }; }
+  if(typeof window.selectDay==='function'){ var sd=window.selectDay; window.selectDay=function(btn){ var r=sd.apply(this,arguments); if(dayEnter) return r;
+    var n=btn&&btn.getAttribute('data-pill'), c=n&&$('[data-daycard="'+n+'"]'); if(c) setTimeout(function(){ var t=c.getBoundingClientRect().top; if(t>=0&&t<window.innerHeight*0.6) return;
+      window.scrollTo({top:Math.max(0,t+window.scrollY-12),behavior:'smooth'}); },30); return r; }; }
 
   /* 1. no empty cards: tips and transit lists without text are not drawn */
   [['tips-list','titleTips'],['transit-list','titleTransit']].forEach(function(x){ var l=document.getElementById(x[0]); if(!l) return;
