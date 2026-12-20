@@ -339,6 +339,8 @@ window.PAB_DEMO_NOW=function(out){ var n=new Date(); if(!out||isNaN(out.getTime(
 .scroll-fade.is-visible{opacity:1}
 .scroll-fade-start{left:0;background:linear-gradient(to right, var(--surface-card), transparent)}
 .scroll-fade-end{right:0;background:linear-gradient(to left, var(--surface-card), transparent)}
+#days-pillbar .scroll-fade-start{background:linear-gradient(to right, var(--surface-canvas), transparent)}
+#days-pillbar .scroll-fade-end{background:linear-gradient(to left, var(--surface-canvas), transparent)}  /* the day bar sits on the page, no white box (Dana 20.12.2026) */
 </style>
 <!-- pab-demo-pwa -->
 <style>
@@ -646,7 +648,7 @@ body:has(#pab-install.on) #pab-sheet{bottom:calc(156px + env(safe-area-inset-bot
         <path id="day-route-path" d="M20 68 Q120 18 200 58 T380 38" fill="none" stroke="#6E8FD9" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 11"/>
         <circle cx="20" cy="68" r="6" fill="#6E8FD9"/><circle cx="200" cy="58" r="6" fill="#6E8FD9"/><circle cx="380" cy="38" r="6" fill="#6E8FD9"/></svg></div>
     
-    <div data-noprint style="background:var(--surface-card);border:1px solid var(--border-card);border-radius:18px;box-shadow:0 2px 8px rgba(214,41,63,.06);padding:20px 22px 16px;margin-top:16px">
+    <div data-noprint style="padding:20px 0 16px;margin-top:16px">
       <h2 data-i18n="titleDays" style="margin:0 0 16px;font:var(--type-section-title);color:var(--navy-800);text-align:center">יום אחר יום</h2>
       <div class="pillrow-wrap">
       <div id="days-pillrow" dir="ltr" style="display:flex;gap:9px;overflow-x:auto;padding:2px 2px 12px">
