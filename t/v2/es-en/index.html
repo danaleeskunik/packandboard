@@ -4264,7 +4264,7 @@ window.PabHomeTop=function(o){
       meta=LK+esc(meta); label=main;
     } else if(p){
       meta=LK+esc(tx('תשובה פרטית · רק אתם רואים','Private reply · only you see this','Respuesta privada · solo tú la ves'));
-      main=tx('המדריך ענה לשאלה שלכם','The guide answered your question','El guía respondió tu pregunta');
+      var GN=window.__pabGuideName||''; main=GN?tx('תשובה מ'+(/^[\u0590-\u05FF]/.test(GN)?'':'-')+GN+' לשאלה שלכם','A reply from '+GN+' to your question','Respuesta de '+GN+' a tu pregunta'):tx('המדריך ענה לשאלה שלכם','The guide answered your question','El guía respondió tu pregunta');
       if(a) more=tx('ועוד הודעה לכולם','And a message to everyone','Y un mensaje para todos');
       label=[main,more].filter(Boolean).join(', ');
     } else {
@@ -4290,7 +4290,7 @@ window.PabHomeTop=function(o){
   var top=PabHomeTop({tx:tx, lang:function(){ return ES()?'es':EN()?'en':'he'; }});
   /* the bar only while a message is unread on this phone (Dana 13.12, version A 14.12); the manager writes from the messages screen */
   function paintTop(){ var mgr=!!tok&&!!E, s=seen(), l=list[list.length-1], n=mgr?0:list.filter(function(m){ return String(m.at)>s; }).length;
-    var pin=mgr?null:pinnedMsg(); if(!n&&pin) l=pin;
+    var pin=null;
     top.set('all',{show:onHome(), n:n, pin:!!pin&&!n, msg:l?{text:msgParts(l.text).text+(msgParts(l.text).meet?' · '+tx('נקודת מפגש: ','Meeting point: ','Punto de encuentro: ')+msgParts(l.text).meet:''),at:l.at}:null, onOpen:function(){ composeOpen=false; showScreen('messages'); }}); }
   /* the chat screen's row "הודעה לכולם" (CHAT block below): the manager gets the compose box open */
   window.__pabOpenMsgs=function(){ var mgr=!!tok&&!!E; composeOpen=mgr; showScreen('messages'); if(mgr) setTimeout(function(){ var t=box.querySelector('textarea'); if(t) t.focus(); },80); };
@@ -4327,7 +4327,7 @@ window.PabHomeTop=function(o){
     rev.forEach(function(m){ var d=document.createElement('div'); d.className='pab-msg'+(m===pinM?' pin':'');
       if(m===pinM){ var pl=document.createElement('div'); pl.className='pab-pinl'; pl.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4.5l-4 4l-4 1.5l-1.5 1.5l7 7l1.5-1.5l1.5-4l4-4"/><path d="M9 15l-4.5 4.5"/><path d="M14.5 4l5.5 5.5"/></svg>'; pl.appendChild(document.createTextNode(tx('נעוץ · חשוב','Pinned · Important','Fijado · Importante'))); d.appendChild(pl); }
       msgBody(d,m.text); var sm=document.createElement('small'); var tm=document.createElement('span'); tm.dir='ltr'; tm.textContent=when(m.at); sm.appendChild(tm);
-      if(mgr){ var x=document.createElement('button'); x.type='button'; x.textContent=tx('מחיקה','Delete','Borrar'); x.onclick=function(){ if(confirm(tx('למחוק את ההודעה?','Delete this message?','¿Borrar este mensaje?'))) send({remove:m.at},x); }; sm.appendChild(x); }
+      if(mgr){ var x=document.createElement('button'); x.type='button'; x.textContent=tx('מחיקה','Delete','Borrar'); x.onclick=function(){ if(confirm(tx('למחוק את ההודעה?','Delete this message?','¿Borrar este mensaje?'))) send({remove:m.at},x); }; sm.appendChild(x); var pb=document.createElement('button'); pb.type='button'; pb.style.cssText='min-height:44px;padding:0 8px;color:var(--ink-1)'; pb.textContent=isPinned(m)?tx('ביטול נעיצה','Unpin','Desfijar'):tx('נעיצה','Pin','Fijar'); pb.onclick=function(){ send({pin:m.at,on:!isPinned(m)},pb); }; sm.appendChild(pb); }
       d.appendChild(sm); box.appendChild(d); });
     if(mgr&&!composeOpen){ var nb=document.createElement('button'); nb.type='button'; nb.className='pab-newmsg'; nb.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
       nb.appendChild(document.createTextNode(tx('הודעה חדשה','New message','Mensaje nuevo'))); nb.onclick=function(){ composeOpen=true; paint(); var t=box.querySelector('textarea'); if(t) t.focus(); }; box.appendChild(nb); }
@@ -4359,6 +4359,220 @@ window.PabHomeTop=function(o){
   }
   document.addEventListener('pab:check',function(e){ var d=e.detail||{}; if(d.legacy?d.trip:(typeof d.t==='string'&&d.t!==P.rev)) refresh(); });
 })();
+</script>
+<script>
+window.PabTravMsgs=function(o){
+  var tx=o.tx, esc=o.esc, ls=o.ls, R=o.R;
+  if(!document.getElementById('pmt-css')){ var st=document.createElement('style'); st.id='pmt-css'; st.textContent="body.pm-chatmode [data-screen=\"messages\"]>div:first-child,body.pm-chatmode [data-screen=\"messages\"]>h2{display:none!important}body.pm-chatmode #pm-fab{display:none!important}html.pmt-api [data-screen=\"messages\"] .pab-msgs{display:none!important}.pmt .pm-chead{box-shadow:none}.pmt-qdel{min-height:44px;min-width:44px;margin:-12px 0;padding:0 6px;border:0;background:none;color:var(--ink-1);font:700 14px/1 var(--font-ui);text-decoration:underline;text-underline-offset:3px;cursor:pointer}.pm-chat.pmt{background:var(--surface-canvas,#F5F1E8);border-radius:16px}body.pm-chatmode .pm-chat.pmt{background:var(--surface-canvas,#F5F1E8)}.pmt .pm-chead{gap:6px}.pmt-title{flex:1;min-width:0;margin:0;font:700 22px/1.25 var(--font-display,var(--font-ui));color:#fff;text-align:start}.pmt .pm-back{width:44px;height:44px}.pmt-bell{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}.pmt-bell[aria-pressed=true]{background:rgba(255,255,255,.18)}.pmt-bell svg{width:22px;height:22px}.pmt-bell:focus-visible,.pmt .pm-back:focus-visible{outline:2px solid #fff;outline-offset:-3px}.pmt-tabs{flex:none;display:flex;gap:4px;margin:12px 12px 4px;padding:4px;border-radius:16px;background:color-mix(in srgb,var(--navy-800) 9%,transparent)}.pmt-tab{flex:1 1 0;min-width:0;min-height:44px;display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 6px;border:0;border-radius:8px;background:transparent;color:var(--ink-6);font:500 16px/1.2 var(--font-ui);cursor:pointer;padding:4px 8px;-webkit-tap-highlight-color:transparent}.pmt-tab[aria-selected=true]{background:var(--surface-card,#fff);color:var(--ink-1);font-weight:700}.pmt-tab:focus-visible{outline:2px solid var(--navy-800);outline-offset:1px}.pmt-tab svg{width:14px;height:14px;flex:none}.pmt-n{font-style:normal;min-width:20px;height:20px;box-sizing:border-box;padding:0 6px;border-radius:999px;background:var(--navy-800);color:#fff;font:700 12px/20px var(--font-ui);text-align:center}.pmt-panel{flex:1;min-height:0;display:flex;flex-direction:column}.pmt-scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 12px 16px;display:flex;flex-direction:column}.pmt-card{background:var(--surface-card,#fff);border:1px solid var(--border-card);border-radius:16px;padding:12px 16px 0;margin:0 0 12px;text-align:start}.pmt-card.pin{border:1.5px solid var(--hm-pin,var(--navy-800))}.pmt-meta{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font:500 12px/1.3 var(--font-ui);color:var(--ink-6)}.pmt-tag{font:700 12px/1 var(--font-ui);color:#fff;background:var(--hm-pin,var(--navy-800));border-radius:8px;padding:4px 8px}.pmt-new{display:inline-flex;align-items:center;gap:5px;font-weight:700;color:var(--ink-1)}.pmt-new::before{content:\"\";width:8px;height:8px;border-radius:50%;background:var(--navy-800)}.pmt-at{margin-inline-start:auto;white-space:nowrap}.pmt-text{margin-top:6px;font:400 18px/1.5 var(--font-ui);color:var(--ink-1);white-space:pre-wrap;overflow-wrap:anywhere}.pmt-meet{margin-top:6px;font:500 16px/1.45 var(--font-ui);color:var(--ink-2);overflow-wrap:anywhere}.pmt-dayl{margin-top:6px;font:700 12px/1.3 var(--font-ui);color:var(--ink-6)}.pmt-acts{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:0 16px;margin-top:10px;border-top:1px solid var(--border-card)}.pmt-act{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 2px;border:0;background:none;color:var(--ink-1);font:700 14px/1.2 var(--font-ui);text-decoration:none;cursor:pointer}.pmt-act svg{width:16px;height:16px;flex:none}.pmt-act:focus-visible{outline:2px solid var(--navy-800);outline-offset:2px;border-radius:8px}.pmt-foot,.pmt-comp{flex:none;background:var(--surface-card,#FFFDF8);border-top:1px solid var(--border-card);padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));text-align:start}.pmt-foot p{margin:0 0 8px;font:500 14px/1.4 var(--font-ui);color:var(--ink-6)}.pmt-wide{display:block;width:100%;min-height:48px;border-radius:999px;border:1.5px solid var(--navy-800);background:transparent;color:var(--navy-800);font:700 16px/1.2 var(--font-ui);cursor:pointer;padding:0 16px}.pmt-wide.fill{background:var(--navy-800);color:#fff}.pmt .pmt-wide:disabled{opacity:.45!important;cursor:default}.pmt-wide:focus-visible{outline:2px solid var(--navy-800);outline-offset:2px}.pmt-empty{margin:auto;padding:32px 16px;text-align:center;font:500 16px/1.6 var(--font-ui);color:var(--ink-6)}.pmt-sk{height:86px;border-radius:16px;margin:0 0 12px;background:color-mix(in srgb,var(--navy-800) 7%,transparent);opacity:0;animation:pmtsk .2s .3s forwards}.pmt-sk.b{height:44px;width:60%;border-radius:16px}.pmt-sk.b.me{align-self:flex-end;width:50%}@keyframes pmtsk{to{opacity:1}}.pmt-off{flex:none;margin:0 12px 4px;font:500 14px/1.4 var(--font-ui);color:var(--ink-6);text-align:center}.pmt-lockl{display:flex;justify-content:center;align-items:center;gap:6px;font:500 14px/1.3 var(--font-ui);color:var(--ink-6);padding:4px 0 8px}.pmt-lockl svg{flex:none}.pmt-thread{display:flex;flex-direction:column;gap:4px}.pmt-sep{align-self:center;font:600 12px/1 var(--font-ui);color:var(--ink-6);background:color-mix(in srgb,var(--navy-800) 8%,transparent);border-radius:999px;padding:6px 12px;margin:10px 0 6px}.pmt-who{display:flex;align-items:center;gap:6px;align-self:flex-start;margin-top:8px;font:700 14px/1.2 var(--font-ui);color:var(--ink-2)}.pmt-who .pm-av{width:22px;height:22px;font-size:11px;background:var(--navy-800)}.pmt .pm-b{max-width:82%}.pmt .pm-b.them{border:1px solid var(--border-card)}.pmt .pm-b>div{font-size:16px}.pmt .pm-b small{direction:ltr}.pm-b.pend{opacity:.55}.pmt-st{display:flex;align-items:center;gap:4px;align-self:flex-end;font:500 12px/1.3 var(--font-ui);color:var(--ink-6);margin:0 2px 6px}.pmt-st svg{width:12px;height:12px;flex:none}.pmt-st.err{color:var(--ink-2)}.pmt-ql{display:block;margin:0 0 6px;padding:2px 8px;border-inline-start:3px solid currentColor;font-size:14px;line-height:1.4;opacity:.85;white-space:normal}.pmt-offer{align-self:stretch;background:var(--surface-card,#fff);border:1px solid var(--border-card);border-radius:16px;padding:16px;margin:8px 0;text-align:start}.pmt-offer b{display:block;font:700 16px/1.3 var(--font-ui);color:var(--ink-1)}.pmt-offer p{margin:4px 0 12px;font:500 14px/1.45 var(--font-ui);color:var(--ink-6)}.pmt-offer>div{display:flex;flex-wrap:wrap;gap:8px}.pmt-offer .pmt-wide{flex:1 1 auto;width:auto}.pmt-offer .pmt-wide:first-child{flex:2 1 auto}.pmt-emerg{margin:-10px 0 0;font:500 14px/1.3 var(--font-ui);color:var(--ink-6)}.pmt-emerg button{min-height:44px;padding:0 2px;border:0;background:none;color:var(--ink-1);font:700 14px/1 var(--font-ui);text-decoration:underline;text-underline-offset:3px;cursor:pointer}.pmt-quote{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:8px 12px;border-radius:8px;background:color-mix(in srgb,var(--navy-800) 7%,transparent);border-inline-start:3px solid var(--navy-800)}.pmt-quote>span{flex:1;min-width:0;font:500 14px/1.4 var(--font-ui);color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pmt-quote small{display:block;font:700 11.5px/1.3 var(--font-ui);color:var(--ink-6)}.pmt-quote button{flex:none;width:44px;height:44px;margin:-8px;border:0;background:none;color:var(--ink-6);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}.pmt-bar{display:flex;align-items:flex-end;gap:8px}.pmt-bar textarea,.pmt-name input{flex:1;min-width:0;width:100%;box-sizing:border-box;min-height:48px;border-radius:999px;padding:12px 16px;font:500 16px/1.4 var(--font-ui);border:1.5px solid color-mix(in srgb,var(--navy-800) 40%,transparent);background:#fff;color:var(--ink-1)}.pmt-bar textarea{max-height:120px;resize:none}.pmt-bar textarea:focus,.pmt-name input:focus{outline:none;border-color:var(--navy-800);box-shadow:0 0 0 1px var(--navy-800)}.pmt-bar textarea::placeholder,.pmt-name input::placeholder{color:var(--ink-6);opacity:1}.pmt-send{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--navy-800);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}.pmt .pmt-send:disabled{opacity:1!important;background:color-mix(in srgb,var(--navy-800) 14%,transparent);color:var(--ink-6);cursor:default}.pmt-send svg{width:20px;height:20px}.pmt[dir=rtl] .pmt-send svg{transform:scaleX(-1)}.pmt-send:focus-visible{outline:2px solid var(--navy-800);outline-offset:2px}.pmt-nml{margin-top:4px;font:500 14px/1.4 var(--font-ui);color:var(--ink-6)}.pmt-nml b{color:var(--ink-2)}.pmt-nml button{min-height:44px;min-width:44px;margin:-10px 0;padding:0 4px;border:0;background:none;color:var(--ink-1);font:700 14px/1 var(--font-ui);text-decoration:underline;text-underline-offset:3px;cursor:pointer}.pmt-name b{display:block;font:700 18px/1.3 var(--font-ui);color:var(--ink-1)}.pmt-name p{margin:4px 0 10px;font:500 14px/1.45 var(--font-ui);color:var(--ink-6)}.pmt-name input{display:block;margin:0 0 10px}.pmt-err{margin-top:6px;font:500 14px/1.4 var(--font-ui);color:var(--ink-2)}.pmt-err:empty{display:none}"; document.head.appendChild(st); }
+  try{ if(o.guideName()) window.__pabGuideName=o.guideName(); }catch(e){}
+  var S={tab:'priv', quote:null, nameEdit:false, draft:'', err:'', box:null, seen:''};
+  function he(){ return o.lang()==='he'; }
+  function svg(d,w){ return '<svg viewBox="0 0 24 24" width="'+(w||18)+'" height="'+(w||18)+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'; }
+  var I={
+    back:function(){ return svg('<path d="'+(he()?'M5 12h14M13 6l6 6-6 6':'M19 12H5M11 6l-6 6 6 6')+'"/>',22); },
+    bell:svg('<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>'),
+    bellOff:svg('<path d="M13.7 21a2 2 0 0 1-3.4 0"/><path d="M18.6 13.4A17 17 0 0 1 18 8a6 6 0 0 0-9.3-5"/><path d="M6.3 6.3A6 6 0 0 0 6 8c0 7-3 9-3 9h14"/><path d="M3 3l18 18"/>'),
+    lock:svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',13),
+    pin:svg('<path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'),
+    ask:svg('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/>'),
+    send:svg('<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/>'),
+    check:svg('<path d="M5 12l5 5L20 7"/>'),
+    clock:svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+    x:svg('<path d="M6 6l12 12M18 6 6 18"/>')
+  };
+  function inApp(){ var C=window.Capacitor; return !!(C&&(C.nativePromise||(C.isNativePlatform&&C.isNativePlatform()))); }
+  function pst(){ if(!R||inApp()) return 'none'; try{ return R.state(); }catch(e){ return 'none'; } }
+  function name(){ return ls('name')||''; }
+  function gname(){ return o.guideName()||tx('המדריך','The guide','El guía'); }
+  /* the guide's name wherever it is known (Dana 20.12); without it the trip's own word for the guide. Hebrew joins ל/מ/כש to a Hebrew name, with a hyphen to a Latin one. No verb that needs the guide's gender */
+  function GN(){ return o.guideName(); }
+  function hp(p,n){ return p+(/^[\u0590-\u05FF]/.test(n)?'':'-')+n; }
+  function tn(he,en,es,pre,heTail,enN,esN){ var n=GN(); return n?tx(hp(pre,n)+heTail,enN.replace('{n}',n),esN.replace('{n}',n)):tx(he,en,es); }
+  function lockText(){ var n=GN(); return n?tx('רק '+n+' רואה את השיחה הזו','Only '+n+' sees this chat','Solo '+n+' ve este chat'):tx('רק המדריך רואה את השיחה הזו','Only the guide sees this chat','Solo el guía ve este chat'); }
+  function toG(){ return tn('הודעה למדריך','Message to the guide','Mensaje para el guía','הודעה ל','','Message to {n}','Mensaje para {n}'); }
+  function queue(){ try{ var q=JSON.parse(ls('queue')||'[]'); return Array.isArray(q)?q:[]; }catch(e){ return []; } }
+  function setQueue(q){ ls('queue',q.length?JSON.stringify(q):null); }
+  function hm(a){ var d=new Date(a); return isNaN(d)?'':('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }
+  function dm(d){ return d.getDate()+'.'+(d.getMonth()+1); }
+  function when(a){ var d=new Date(a); return isNaN(d)?'':dm(d)+', '+hm(a); }
+  function dayName(a){ var d=new Date(a), t=new Date(); if(isNaN(d)) return '';
+    if(d.toDateString()===t.toDateString()) return tx('היום','Today','Hoy');
+    if(d.toDateString()===new Date(t.getTime()-864e5).toDateString()) return tx('אתמול','Yesterday','Ayer');
+    var L=o.lang(); if(L==='he') return (d.getDay()===6?'שבת':'יום '+'אבגדהו'.charAt(d.getDay())+'׳')+', '+dm(d);
+    try{ return d.toLocaleDateString(L==='es'?'es-ES':'en-GB',{weekday:'short'})+', '+dm(d); }catch(e){ return dm(d); } }
+  /* a guide's message: an empty "נקודת מפגש:" line is dropped; a meeting point with a value is the place behind "פתיחה במפה" */
+  var MEET=/^(נקודת מפגש|Meeting point|Punto de encuentro)\s*:\s*(.*)$/;
+  function parts(t){ var out=[], meet=''; String(t||'').split('\n').forEach(function(l){ var m=MEET.exec(l.trim()); if(m){ if(m[2].trim()) meet=m[2].trim(); return; } out.push(l); }); return {text:out.join('\n').trim(), meet:meet}; }
+  /* "לשאול על זה": the first line of the text says which message (no quote field in the data) */
+  var QP=['על ההודעה: ','About the message: ','Sobre el mensaje: '];
+  function qline(t){ return tx(QP[0],QP[1],QP[2])+'"'+t+'"'; }
+  function splitQ(t){ t=String(t||''); var nl=t.indexOf('\n'); if(nl<0) return null; var f=t.slice(0,nl);
+    for(var i=0;i<QP.length;i++) if(f.indexOf(QP[i])===0) return {q:f.slice(QP[i].length).replace(/^"|"$/g,''), text:t.slice(nl+1)}; return null; }
+  function excerpt(t){ var p=(parts(t).text||parts(t).meet||'').replace(/\s+/g,' ').trim(); return p.length>70?p.slice(0,70).replace(/\s+\S*$/,'')+'…':p; }
+
+  /* ---- the two tabs ---- */
+  function head(){
+    var p=pst(), bell='';
+    if(p!=='none'){ var onp=p==='on';
+      bell='<button type="button" class="pmt-bell" data-pmt="bell" aria-pressed="'+onp+'" aria-label="'+esc(onp?tx('ההתראות פועלות. לכיבוי','Notifications on. Tap to turn off','Avisos activados. Toca para desactivar'):tx('ההתראות כבויות. להפעלה','Notifications off. Tap to turn on','Avisos desactivados. Toca para activar'))+'">'+(onp?I.bell:I.bellOff)+'</button>'; }
+    return '<div class="pm-chead"><button type="button" class="pm-back" data-pmt="home" aria-label="'+esc(tx('חזרה','Back','Volver'))+'">'+I.back()+'</button><h2 class="pmt-title">'+esc(tx('הודעות','Messages','Mensajes'))+'</h2>'+bell+'</div>';
+  }
+  function tabs(){
+    var na=S.tab==='all'?0:o.unreadAll(), np=S.tab==='priv'?0:o.unreadPriv();
+    function b(k,label,n){ var on=S.tab===k; return '<button type="button" role="tab" class="pmt-tab" data-pmt="tab" data-tab="'+k+'" id="pmt-t-'+k+'" aria-selected="'+on+'" aria-controls="pmt-p-'+k+'" tabindex="'+(on?0:-1)+'">'+label+(n?'<i class="pmt-n" aria-label="'+esc(tx(n+' חדשות',n+' new',n+' nuevos'))+'">'+n+'</i>':'')+'</button>'; }
+    return '<div class="pmt-tabs" role="tablist" aria-label="'+esc(tx('הודעות','Messages','Mensajes'))+'">'+b('all',esc(tx('הודעות לכולם','To everyone','Para todos')),na)+b('priv',I.lock+esc(tx('שיחה פרטית','Private chat','Chat privado')),np)+'</div>';
+  }
+  function offLine(){ if(S.note) return '<div class="pmt-off" role="status">'+esc(S.note)+'</div>'; return navigator.onLine===false&&!pageBar()?'<div class="pmt-off" role="status">'+esc(tx('אין חיבור. מה שכבר נטען מוצג כאן, ויתעדכן כשיהיה חיבור.','No connection. What was loaded shows here and updates once you are online.','Sin conexión. Lo ya cargado se ve aquí y se actualizará con conexión.'))+'</div>':''; }
+  function allList(){
+    var L=o.all().slice().sort(function(a,b){ return a.at<b.at?1:-1; }), pin=null;
+    L.forEach(function(m){ if(!pin&&m.pinned) pin=m; }); if(pin) L=[pin].concat(L.filter(function(x){ return x!==pin; }));
+    if(!L.length){
+      if(!o.allLoaded()) return navigator.onLine===false?'<p class="pmt-empty">'+esc(tx('לא הצלחנו לטעון את ההודעות. ננסה שוב כשיהיה חיבור.','We could not load the messages. We will try again once you are online.','No pudimos cargar los mensajes. Lo intentaremos de nuevo con conexión.'))+'</p>':'<div class="pmt-sk"></div><div class="pmt-sk"></div>';
+      return '<p class="pmt-empty">'+esc(tn('עדיין אין הודעות מהמדריך.','No messages from the guide yet.','Aún no hay mensajes del guía.','עדיין אין הודעות מ','.','No messages from {n} yet.','Aún no hay mensajes de {n}.'))+'<br>'+esc(tx('הודעות לכל הקבוצה יופיעו כאן.','Messages to the whole group will show here.','Los mensajes para todo el grupo aparecerán aquí.'))+'</p>';
+    }
+    var seen=S.seen;
+    return L.map(function(m){ var p=parts(m.text), isNew=!!m.at&&m.at>seen, isPin=m===pin;
+      var meta=(isPin?'<span class="pmt-tag">'+esc(tx('נעוץ','Pinned','Fijado'))+'</span>':'')+(isNew?'<span class="pmt-new">'+esc(tx('חדש','New','Nuevo'))+'</span>':'')+'<span class="pmt-at" dir="ltr">'+esc(when(m.at))+'</span>';
+      var acts=(p.meet?'<a class="pmt-act" href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(p.meet)+'" target="_blank" rel="noopener">'+I.pin+esc(tx('פתיחה במפה','Open in Maps','Abrir en el mapa'))+'</a>':'')+
+        '<button type="button" class="pmt-act" data-pmt="askabout" data-id="'+esc(m.id)+'">'+I.ask+esc(tx('לשאול על זה','Ask about this','Preguntar sobre esto'))+'</button>';
+      return '<article class="pmt-card'+(isPin?' pin':'')+'"><div class="pmt-meta">'+meta+'</div>'+(p.text?'<div class="pmt-text pm-text" dir="auto">'+esc(p.text)+'</div>':'')+
+        (p.meet?'<div class="pmt-meet" dir="auto">'+esc(tx('נקודת מפגש: ','Meeting point: ','Punto de encuentro: '))+'<bdi>'+esc(p.meet)+'</bdi></div>':'')+
+        (m.day?'<div class="pmt-dayl">'+esc(tx('יום '+m.day,'Day '+m.day,'Día '+m.day))+'</div>':'')+'<div class="pmt-acts">'+acts+'</div></article>'; }).join('');
+  }
+  function bubble(m,mine,pend){ var q=splitQ(m.text);
+    return '<div class="pm-b '+(mine?'me':'them')+(pend?' pend':'')+'"><div dir="auto">'+(q?'<span class="pmt-ql">'+esc(q.q)+'</span>'+esc(q.text):esc(m.text))+'</div><small>'+esc(hm(m.at))+'</small></div>'; }
+  function threadHtml(){
+    var items=o.thread().slice().sort(function(a,b){ return a.at<b.at?-1:1; }), q=queue(), h='', lastDay='', prevG=false, G=gname();
+    if(!items.length&&!q.length){
+      if(!o.threadLoaded()) return '<div class="pmt-sk b"></div><div class="pmt-sk b me"></div>';
+      return '<p class="pmt-empty">'+esc(tn('עוד לא כתבתם למדריך.','You have not written to the guide yet.','Aún no has escrito al guía.','עוד לא כתבתם ל','.','You have not written to {n} yet.','Aún no has escrito a {n}.'))+'<br>'+esc(tx('אפשר לשאול כל דבר על הטיול.','You can ask anything about the trip.','Puedes preguntar lo que quieras sobre el viaje.'))+'</p>';
+    }
+    /* after the first private message, once: would they like a notification when the guide answers (never when on, blocked or impossible) */
+    var offer=items.some(function(m){ return m.mine; })&&!ls('pushoffer')&&pst()==='ask', offered=false;
+    function offerHtml(){ offered=true; return '<div class="pmt-offer"><b>'+esc(tn('רוצים לדעת כשהמדריך עונה?','Want to know when the guide answers?','¿Quieres saber cuándo responde el guía?','רוצים לדעת כש',' עונה?','Want to know when {n} answers?','¿Quieres saber cuándo responde {n}?'))+'</b><p>'+esc(tx('נשלח התראה לטלפון כשתגיע תשובה או הודעה חדשה.','We will notify your phone when an answer or a new message arrives.','Te avisaremos en el teléfono cuando llegue una respuesta o un mensaje nuevo.'))+'</p>'+
+        '<div><button type="button" class="pmt-wide fill" data-pmt="offer-on">'+esc(tx('הפעלת התראות','Turn on notifications','Activar avisos'))+'</button><button type="button" class="pmt-wide" data-pmt="offer-no">'+esc(tx('לא עכשיו','Not now','Ahora no'))+'</button></div></div>'; }
+    items.concat(q.map(function(x){ return {at:x.at, text:x.text, mine:true, pend:true, fail:x.fail}; })).forEach(function(m){
+      if(m.pend&&offer&&!offered) h+=offerHtml();
+      var d=new Date(m.at).toDateString(); if(d!==lastDay){ h+='<span class="pmt-sep">'+esc(dayName(m.at))+'</span>'; lastDay=d; prevG=false; }
+      if(!m.mine&&!prevG) h+='<div class="pmt-who"><span class="pm-av" aria-hidden="true">'+esc(o.guideName()?G.charAt(0):tx('מ','G','G'))+'</span>'+esc(G)+'</div>';
+      prevG=!m.mine; h+=bubble(m,m.mine,m.pend);
+      if(m.mine) h+=m.pend?'<div class="pmt-st'+(m.fail?' err':'')+'">'+I.clock+esc(m.fail?tx('לא נשלח.','Not sent.','No se envió.'):tx('יישלח כשיהיה חיבור','Will send when online','Se enviará con conexión'))+(m.fail?' <button type="button" class="pmt-qdel" data-pmt="qdel" data-at="'+esc(m.at)+'">'+esc(tx('מחיקה','Delete','Borrar'))+'</button>':'')+'</div>'
+        :'<div class="pmt-st">'+I.check+esc(tx('נשלח','Sent','Enviado'))+'</div>';
+    });
+    if(offer&&!offered) h+=offerHtml();
+    return '<div class="pmt-thread">'+h+'</div>';
+  }
+  function needName(){ return S.nameEdit||(!name()&&!o.thread().length&&!queue().length); }
+  function composer(){
+    var h='', em=o.emerg();
+    if(em) h+='<div class="pmt-emerg">'+esc(tx('דחוף? ','Urgent? ','¿Urgente? '))+'<button type="button" data-pmt="emerg">'+esc(tx('מספרי חירום','Emergency numbers','Números de emergencia'))+'</button></div>';
+    if(needName()){
+      var first=!S.nameEdit;
+      return h+'<div class="pmt-name"><b>'+esc(tx('איך קוראים לכם?','What is your name?','¿Cómo te llamas?'))+'</b><p>'+esc(GN()?tx('השם יופיע אצל '+GN()+' ליד ההודעות שלכם.',GN()+' will see it next to your messages.',GN()+' lo verá junto a tus mensajes.'):tx('המדריך יראה את השם ליד ההודעות שלכם.','The guide will see it next to your messages.','El guía lo verá junto a tus mensajes.'))+'</p>'+
+        '<input id="pm-name" maxlength="40" autocomplete="name" enterkeyhint="done" aria-label="'+esc(tx('השם שלכם','Your name','Tu nombre'))+'" placeholder="'+esc(tx('השם שלכם','Your name','Tu nombre'))+'" value="'+esc(name())+'">'+
+        '<button type="button" class="pmt-wide fill" data-pmt="namesave" data-namesave="1"'+(name()?'':' disabled')+'>'+esc(first?tx('המשך','Continue','Continuar'):tx('שמירה','Save','Guardar'))+'</button></div>';
+    }
+    if(S.quote) h+='<div class="pmt-quote"><span><small>'+esc(tx('על ההודעה','About the message','Sobre el mensaje'))+'</small><bdi>'+esc(S.quote)+'</bdi></span><button type="button" data-pmt="unquote" aria-label="'+esc(tx('הסרת הציטוט','Remove the quote','Quitar la cita'))+'">'+I.x+'</button></div>';
+    h+='<div class="pmt-bar"><textarea id="pm-q" rows="1" maxlength="1000" enterkeyhint="send" aria-label="'+esc(toG())+'" placeholder="'+esc(toG())+'"></textarea>'+
+      '<button type="button" class="pmt-send" id="pm-q-send" data-pmt="send" disabled aria-label="'+esc(tx('שליחה','Send','Enviar'))+'">'+I.send+'</button></div>';
+    var n=name();
+    h+='<div class="pmt-nml">'+(n?esc(tx('כותבים בשם ','Writing as ','Escribes como '))+'<b><bdi>'+esc(n)+'</bdi></b> · ':esc(tx('כותבים בלי שם · ','Writing without a name · ','Escribes sin nombre · ')))+'<button type="button" data-pmt="namechg" data-namechg="1">'+esc(n?tx('שינוי','Change','Cambiar'):tx('הוספת שם','Add a name','Añadir nombre'))+'</button></div>';
+    return h+'<div class="pmt-err" id="pm-st" role="status">'+esc(S.err)+'</div>';
+  }
+  function panel(){
+    if(S.tab==='all') return '<div class="pmt-panel" role="tabpanel" id="pmt-p-all" aria-labelledby="pmt-t-all">'+offLine()+'<div class="pmt-scroll" data-pmt-list>'+allList()+'</div>'+
+      '<div class="pmt-foot"><p>'+esc(tx('הודעות לכל הקבוצה. אי אפשר להגיב עליהן.','Messages to the whole group. You cannot reply to them.','Mensajes para todo el grupo. No se puede responder.'))+'</p><button type="button" class="pmt-wide" data-pmt="toask">'+esc(tn('שאלה למדריך','A question for the guide','Una pregunta para el guía','שאלה ל','','A question for {n}','Una pregunta para {n}'))+'</button></div></div>';
+    return '<div class="pmt-panel" role="tabpanel" id="pmt-p-priv" aria-labelledby="pmt-t-priv">'+offLine()+'<div class="pmt-scroll" data-pmt-list><div class="pmt-lockl">'+I.lock+esc(lockText())+'</div>'+threadHtml()+'</div><div class="pmt-comp">'+composer()+'</div></div>';
+  }
+  function visible(){ return S.box&&S.box.offsetParent!==null&&S.box.closest('[data-screen]')&&S.box.closest('[data-screen]').style.display!=='none'; }
+  function toBottom(){ if(S.tab!=='priv'||!S.box) return; var sc=S.box.querySelector('[data-pmt-list]'); if(sc) sc.scrollTop=sc.scrollHeight; }
+  /* the page's own "no internet" bar (add_offline.py) sits under the chat header: the tabs start below it */
+  function pageBar(){ var b=document.getElementById('pab-offline-bar'); return b&&!b.hidden&&b.offsetHeight&&getComputedStyle(b).position==='fixed'?b:null; }
+  function barPad(){ var t=S.box&&S.box.querySelector('.pmt-tabs'), b=pageBar(); if(t) t.style.marginTop=b?(b.offsetHeight+12)+'px':''; }
+  window.addEventListener('online',function(){ setTimeout(barPad,80); }); window.addEventListener('offline',function(){ setTimeout(barPad,80); });
+  function fit(){ barPad(); var c=S.box&&S.box.querySelector('.pmt'), v=window.visualViewport; if(!c||!document.body.classList.contains('pm-chatmode')) return; if(!v){ c.style.top=''; c.style.height=''; return; } c.style.top=v.offsetTop+'px'; c.style.bottom='auto'; c.style.height=v.height+'px'; }
+  if(window.visualViewport){ visualViewport.addEventListener('resize',fit); visualViewport.addEventListener('scroll',fit); }
+  function sendOk(){ var b=S.box&&S.box.querySelector('#pm-q-send'), i=S.box&&S.box.querySelector('#pm-q'); if(b&&i&&!b.hasAttribute('data-busy')) b.disabled=!i.value.trim()||!!S.sending;
+    var nb=S.box&&S.box.querySelector('[data-pmt="namesave"]'), ni=S.box&&S.box.querySelector('#pm-name'); if(nb&&ni) nb.disabled=!ni.value.trim(); }
+  function grow(t){ t.style.height='auto'; t.style.height=Math.min(120,t.scrollHeight+3)+'px'; }
+  function draw(){
+    if(!S.box) return;
+    var fa=document.activeElement, hadTab=!!fa&&S.box.contains(fa)&&fa.getAttribute('role')==='tab';
+    S.box.innerHTML='<div class="pm-chat pmt" dir="'+(he()?'rtl':'ltr')+'">'+head()+tabs()+panel()+'</div>';
+    var t=S.box.querySelector('#pm-q'); if(t&&S.draft){ t.value=S.draft; grow(t); }
+    sendOk(); toBottom(); fit();
+    if(hadTab){ var a=S.box.querySelector('.pmt-tab[aria-selected=true]'); if(a) try{ a.focus({preventScroll:true}); }catch(e){} }
+  }
+  /* new data while the traveller types: only the list and the numbers, never the field they are typing in */
+  function typing(){ var a=document.activeElement; return !!(a&&S.box&&S.box.contains(a)&&(a.id==='pm-q'||a.id==='pm-name')); }
+  function refresh(){ if(!S.box||!visible()) return; if(!typing()){ draw(); return; }
+    var sc=S.box.querySelector('[data-pmt-list]'); if(sc){ var atEnd=sc.scrollHeight-sc.scrollTop-sc.clientHeight<40; sc.innerHTML=S.tab==='all'?allList():'<div class="pmt-lockl">'+I.lock+esc(lockText())+'</div>'+threadHtml(); if(atEnd) toBottom(); }
+    var tb=S.box.querySelector('.pmt-tabs'); if(tb) tb.outerHTML=tabs(); }
+  function show(box,tab){
+    /* an inner root of its own: the page's older click and input handlers sit on the container itself and must never see these */
+    var root=box.querySelector(':scope>.pmt-root'); if(!root){ box.textContent=''; root=document.createElement('div'); root.className='pmt-root'; box.appendChild(root); wire(root); }
+    S.box=root; box=root;
+    if(tab==='all') S.seen=o.seenAll();   /* 'חדש' stays on what was unread when this visit began */
+    S.tab=tab; S.err=''; S.note=''; S.nameEdit=false; draw();
+    setTimeout(function(){ var a=box.querySelector('.pmt-tab[aria-selected=true]'); if(a&&!S.quote) try{ a.focus({preventScroll:true}); }catch(e){ a.focus(); } else if(S.quote){ var q=box.querySelector('#pm-q'); if(q) q.focus(); } },60);
+    flush();
+  }
+
+  /* ---- sending, and messages that wait for a connection ---- */
+  /* waiting messages go out in order; one the server refuses (r==='err') is marked "לא נשלח" with a delete button and never blocks the rest (qa 20.12).
+     'net': try again in 30s, and once when the module starts */
+  var flushing=false;
+  function waiting(){ return queue().filter(function(x){ return !x.fail; }); }
+  function flush(){
+    if(flushing||navigator.onLine===false) return; var w=waiting(); if(!w.length) return; var at=w[0].at; flushing=true;
+    o.send(w[0].text).then(function(r){ flushing=false; var q2=queue();
+      if(r==='ok') q2=q2.filter(function(x){ return x.at!==at; });
+      else if(r==='err') q2.forEach(function(x){ if(x.at===at) x.fail=true; });
+      setQueue(q2); refresh();
+      if(r==='net') setTimeout(flush,30000); else if(waiting().length) setTimeout(flush,4500); });
+  }
+  setTimeout(flush,1500);
+  window.addEventListener('online',function(){ setTimeout(flush,800); refresh(); }); window.addEventListener('offline',refresh);
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) flush(); });
+  function doSend(){
+    var t=S.box.querySelector('#pm-q'), b=S.box.querySelector('#pm-q-send'); if(!t) return; var v=(t.value||'').trim(); if(!v){ t.focus(); return; }
+    if(S.sending) return;
+    var full=(S.quote?qline(S.quote)+'\n':'')+v; if(full.length>1000) full=v.slice(0,1000); S.err='';
+    var done=function(){ S.draft=''; S.quote=null; t.value=''; draw(); var t2=S.box.querySelector('#pm-q'); if(t2) t2.focus(); };
+    if(navigator.onLine===false||waiting().length){ var q=queue(); q.push({at:new Date().toISOString(), text:full}); setQueue(q); done(); flush(); return; }
+    b.disabled=true; b.setAttribute('data-busy','1'); S.sending=true;
+    o.send(full).then(function(r){ S.sending=false; b.removeAttribute('data-busy');
+      if(r==='ok'){ done(); return; }
+      if(r==='net'){ var q=queue(); q.push({at:new Date().toISOString(), text:full}); setQueue(q); done(); return; }
+      S.err=tx('ההודעה לא נשלחה. אפשר לנסות שוב.','The message was not sent. Please try again.','El mensaje no se envió. Inténtalo de nuevo.'); var e=S.box.querySelector('#pm-st'); if(e) e.textContent=S.err; sendOk(); });
+  }
+  function saveName(){ var i=S.box.querySelector('#pm-name'), v=((i&&i.value)||'').trim().slice(0,40); if(!v){ if(i) i.focus(); return; } ls('name',v); S.nameEdit=false; draw(); var q=S.box.querySelector('#pm-q'); if(q) q.focus(); }
+  function wire(box){
+    box.addEventListener('input',function(e){ e.stopPropagation(); if(e.target.id==='pm-q'){ S.draft=e.target.value; grow(e.target); } sendOk(); });
+    box.addEventListener('keydown',function(e){
+      if(e.target.id==='pm-name'&&e.key==='Enter'){ e.preventDefault(); saveName(); return; }
+      if(e.target.getAttribute&&e.target.getAttribute('role')==='tab'&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){ e.preventDefault(); o.go(S.tab==='all'?'priv':'all'); }
+    });
+    box.addEventListener('click',function(e){
+      var t=e.target.closest&&e.target.closest('[data-pmt]'); if(!t||!box.contains(t)) return; e.stopPropagation(); var a=t.getAttribute('data-pmt');
+      if(a==='home') o.home();
+      else if(a==='tab'){ var k=t.getAttribute('data-tab'); if(k!==S.tab) o.go(k); }
+      else if(a==='toask'){ o.go('priv'); setTimeout(function(){ var q=box.querySelector('#pm-q,#pm-name'); if(q) q.focus(); },80); }
+      else if(a==='askabout'){ var id=t.getAttribute('data-id'), m=o.all().filter(function(x){ return String(x.id)===id; })[0]; if(m){ S.quote=excerpt(m.text); o.go('priv'); } }
+      else if(a==='unquote'){ S.quote=null; draw(); var q0=box.querySelector('#pm-q'); if(q0) q0.focus(); }
+      else if(a==='send') doSend();
+      else if(a==='qdel'){ var at0=t.getAttribute('data-at'); setQueue(queue().filter(function(x){ return x.at!==at0; })); draw(); }
+      else if(a==='namesave') saveName();
+      else if(a==='namechg'){ S.nameEdit=true; draw(); var n0=box.querySelector('#pm-name'); if(n0) n0.focus(); }
+      else if(a==='emerg') o.emerg(true);
+      else if(a==='offer-no'){ ls('pushoffer','1'); draw(); }
+      else if(a==='offer-on'){ ls('pushoffer','1'); if(R) R.on(); draw(); }
+      else if(a==='bell'){ var p=pst(); if(p==='on') R.off(); else if(p==='ask'||p==='err') R.on(); else if(p==='home'&&window.a2hsOpen) a2hsOpen();
+        else if(p==='denied'){ S.note=tx('ההתראות חסומות בהגדרות הטלפון.','Notifications are blocked in phone settings.','Los avisos están bloqueados en los ajustes.'); draw(); } }
+    });
+  }
+  return {show:show, refresh:refresh, flush:flush, ask:function(t){ S.quote=excerpt(t); o.go('priv'); }, tab:function(){ return S.tab; }};
+};
 </script>
 <script>/* the floating buttons stay on the trip, not on the window (Dana 15.12: on a wide screen the chat button sat in the window's corner,
      far from the trip). The trip's column is measured: --pm-colr / --pm-coll = the space right / left of it, --pm-colc = its middle. */
@@ -4533,6 +4747,7 @@ window.PabHomeTop=function(o){
   function bar(id,ph){ return '<div class="pm-cbar"><textarea class="pm-in pm-cin" id="'+id+'" rows="1" maxlength="1000" placeholder="'+ph+'"></textarea><button type="button" class="pm-sendb" id="'+id+'-send" aria-label="'+tx('שליחה','Send','Enviar')+'"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button></div><div class="pm-note" id="pm-st" role="status">'+esc(status)+'</div>'; }
   function nm(c){ return c.name||tx('מטייל','Traveller','Viajero'); }
   function paintScreen(){
+    if(TRV){ TRV.refresh(); return; }   /* the traveller: scripts/pab_msg_traveller.py */
     if(composing) return;
     var dir=rtl()?'rtl':'ltr', hc='';
     h2c.textContent=GUIDE?tx('שיחות עם המטיילים','Chats with travellers','Conversaciones con los viajeros'):tx('צ׳אט עם המדריך','Chat with the guide','Chat con el guía');
@@ -4667,6 +4882,20 @@ window.PabPushRow=function(o){
     document.addEventListener('visibilitychange',function(){ if(!document.hidden) appSignUp(); });
   }
   function pushRow(w){ return R.row(w); }
+  var TRV=null, prevSeen='', mbox=null, MSEEN='pab.t.'+P.tid+'.mseen';
+  function mseen(){ try{ return localStorage.getItem(MSEEN)||''; }catch(e){ return ''; } }
+  if(!GUIDE){ var mscr=document.querySelector('[data-screen="messages"]');
+    if(mscr){ mbox=document.createElement('div'); mbox.className='pmt-host'; mscr.appendChild(mbox); document.documentElement.classList.add('pmt-api');
+      TRV=PabTravMsgs({tx:tx, esc:esc, lang:lang, ls:ls, R:R,
+        all:function(){ var ip=window.__pabIsPinned||function(m){ return m.pinned===true; }; return (P.msgs||[]).map(function(m){ return {id:m.at, text:m.text, at:m.at, pinned:ip(m)}; }); },
+        seenAll:function(){ return prevSeen; }, unreadAll:function(){ var s=mseen(); return (P.msgs||[]).filter(function(m){ return String(m.at)>s; }).length; }, allLoaded:function(){ return true; },
+        thread:function(){ return mine.map(function(m){ return {at:m.at, text:m.text, mine:!m.g}; }); }, threadLoaded:function(){ return loaded; }, unreadPriv:unreadChat,
+        guideName:function(){ var g=P.raw&&P.raw.guide; return g&&g.name?String(g.name).slice(0,40):''; },
+        send:function(text){ return fetch(BASE+'/chat',{method:'POST',headers:H(),body:JSON.stringify({text:text,name:ls('name')||''})}).then(function(r){ if(!r.ok) return 'err';
+          return r.json().then(function(j){ ls('has','1'); mine=(j.thread&&j.thread.items)||mine; if('c' in j) crev=j.c; ls('cseen',new Date().toISOString()); paintFab(); return 'ok'; }); }, function(){ return 'net'; }); },
+        go:function(k){ showScreen(k==='all'?'messages':'chat'); }, home:function(){ showHome(); },
+        emerg:function(go){ if(!document.querySelector('[data-screen="emergency"]')) return false; if(go) showScreen('emergency'); return true; }});
+      ['pab:msgs','pab:lang'].forEach(function(ev){ document.addEventListener(ev,function(){ setTimeout(TRV.refresh,0); }); }); } }
   function clearBadge(){ R.clearBadge(); }
   /* the traveller's row on the home screen, above the guide's messages card (only while that card shows) */
   /* 2026-12-13 (Dana approved): no separate card. One short line at the bottom of the messages card; when on, a bare bell by its title */
@@ -4676,7 +4905,7 @@ window.PabPushRow=function(o){
     var h3=box.querySelector('h3'); if(h3) h3.insertAdjacentHTML('beforeend',R.bell());
     var d=document.createElement('div'); d.innerHTML=pushRow('home'); if(d.firstChild) box.appendChild(d.firstChild); }
   window.__pabPushHome=paintHomeRow;
-  function paintPush(){ paintHomeRow(); [].forEach.call(body2.querySelectorAll('.pm-push,.pm-push-none'),function(x){ var w=x.classList.contains('pm-push-chat')?'chat':'list'; var d=document.createElement('div'); d.innerHTML=pushRow(w); if(d.firstChild) x.parentNode.replaceChild(d.firstChild,x); else x.remove(); }); padBar(); }
+  function paintPush(){ if(TRV){ TRV.refresh(); return; } paintHomeRow(); [].forEach.call(body2.querySelectorAll('.pm-push,.pm-push-none'),function(x){ var w=x.classList.contains('pm-push-chat')?'chat':'list'; var d=document.createElement('div'); d.innerHTML=pushRow(w); if(d.firstChild) x.parentNode.replaceChild(d.firstChild,x); else x.remove(); }); padBar(); }
   /* a tap on a notification: ?open=chat|home (&c=<chat> for the guide), or a message from the service worker when the app is already open */
   function openFrom(o,c){ if(o==='chat'){ showScreen('chat'); if(GUIDE&&c) openChat(c); } else if(o==='home'){ showHome(); } clearBadge(); }
   /* the guide opens one thread: when only its last line is here, that one thread (/chats/<h>?lite=1, no list on the server);
@@ -4722,9 +4951,11 @@ window.PabPushRow=function(o){
   });
   var ss=window.showScreen;
   if(typeof ss==='function') window.showScreen=function(name){
+    if(TRV&&name==='messages') prevSeen=mseen();
     var r=ss.apply(this,arguments);
-    document.body.classList.toggle('pm-chatmode', name==='chat');
-    if(name==='chat'){ composing=false; chatOpen=null; status=''; ls('cseen',new Date().toISOString()); paintScreen(); load().then(function(){ if(chatShown()){ ls('cseen',new Date().toISOString()); paintScreen(); } paintFab(); }); }
+    document.body.classList.toggle('pm-chatmode', name==='chat'||(!!TRV&&name==='messages'));
+    if(TRV&&name==='messages') TRV.show(mbox,'all');
+    if(name==='chat'){ composing=false; chatOpen=null; status=''; ls('cseen',new Date().toISOString()); if(TRV) TRV.show(body2,'priv'); else paintScreen(); load().then(function(){ if(chatShown()){ ls('cseen',new Date().toISOString()); paintScreen(); } paintFab(); }); }
     if(name==='chat') clearBadge(); setTimeout(paintHomeRow,0); paintFab(); return r;
   };
   var sh=window.showHome; if(typeof sh==='function') window.showHome=function(){ var r=sh.apply(this,arguments); document.body.classList.remove('pm-chatmode'); clearBadge(); setTimeout(paintHomeRow,0); paintFab(); return r; };
