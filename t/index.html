@@ -128,7 +128,12 @@
   }
 
   /* ---- markup (ported from geo_lib.py) ---- */
-  function row(label, text) { return '<div data-dir-flip style="display:flex;gap:11px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--border-hair)"><div style="flex:0 0 ' + W().labelW + 'px;font:var(--fw-bold) var(--text-13-5)/1.6 var(--font-ui);color:var(--ink-6)">' + esc(label) + '</div><div style="flex:1;font:var(--fw-medium) var(--text-15-5)/var(--lh-body) var(--font-ui);color:var(--ink-2);text-wrap:pretty">' + bold(text) + '</div></div>'; }
+  /* what a day row is about, for the Home Screen widget (add_app_shell.py summary(): only 'act' rows are activities, 20.12 qa):
+     a row from the trip says it with kind, else its label tells (a meal, the luggage, tonight's stay or cruise, a note) */
+  var ROWKIND = [['meal', /ארוח|meal|comida|desayuno|cena|almuerzo/i], ['lug', /מזוודות|luggage|equipaje/i], ['stay', /^@@|לינה|מלון|hotel|lodg|accommodation|^\s*(stay|cruise|crucero|שייט|alojamiento|hospedaje)\s*$/i],
+    ['flight', /טיס|flight|vuelo/i], ['note', /הערה|note|nota|טיפ|tip\b|consejo/i]];
+  function rowKind(r) { if (r.kind) return r.kind; var l = String(r.label || ''); for (var i = 0; i < ROWKIND.length; i++) if (ROWKIND[i][1].test(l)) return ROWKIND[i][0]; return 'act'; }
+  function row(label, text, kind) { return '<div' + (kind ? ' data-pab-row="' + kind + '"' : '') + ' data-dir-flip style="display:flex;gap:11px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--border-hair)"><div style="flex:0 0 ' + W().labelW + 'px;font:var(--fw-bold) var(--text-13-5)/1.6 var(--font-ui);color:var(--ink-6)">' + esc(label) + '</div><div style="flex:1;font:var(--fw-medium) var(--text-15-5)/var(--lh-body) var(--font-ui);color:var(--ink-2);text-wrap:pretty">' + bold(text) + '</div></div>'; }
   function tip(text) { return '<div data-dir-flip style="padding-top:10px;border-top:1px solid var(--border-hair)"><div style="display:flex;gap:11px;padding:13px 15px;border-radius:10px;background:var(--orange-50);border-inline-start:4px solid var(--orange-500)"><div style="font:var(--fw-heavy) var(--text-14)/1.5 var(--font-ui);color:var(--orange-600);white-space:nowrap">' + esc(W().tip) + '</div><div style="font:var(--fw-semibold) var(--text-15-5)/var(--lh-snug) var(--font-ui);color:var(--orange-700)">' + bold(text) + '</div></div></div>'; }
   /* a place's shown name: the name only, never a "name | category" label (design-review 16.12) */
   function pname(p) { return String((p && p.name) || '').replace(/\*\*/g, '').split(/\s*[|｜]\s*/)[0].trim(); }
@@ -138,7 +143,7 @@
     /* data-day-city: the editor's day label reads the city from here, not from the legend colour (two cities may share a colour, 20.12) */
     var h = '<div data-daycard="' + n + '"' + (d.city ? ' data-day-city="' + esc(d.city) + '"' : '') + ' data-dir-flip style="background:var(--surface-card);border:1px solid var(--border-card);border-inline-start:5px solid ' + color + ';border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.06);padding:18px 22px;margin-bottom:16px;scroll-margin-top:16px;position:relative;z-index:0;overflow:hidden"><span class="day-watermark" aria-hidden="true">' + ('0' + n).slice(-2) + '</span>';
     h += '<div data-dir-flip style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:8px"><h3 style="margin:0;font:var(--type-card-title);color:var(--ink-1)">' + W().day + ' ' + n + ' · ' + esc(d.title) + '</h3><span style="background:var(--blue-100);color:var(--blue-600);border-radius:var(--radius-pill);padding:5px 12px;font:var(--fw-heavy) var(--text-13)/1.2 var(--font-num);white-space:nowrap">' + date + '</span></div>';
-    d.rows.forEach(function (r) { h += row(r.label, r.text); });
+    d.rows.forEach(function (r) { h += row(r.label, r.text, /^@@PABPROG/.test(r.label || '') ? '' : rowKind(r)); });
     if (d.tip) h += tip(d.tip);
     return h + chips(d.places || [], d.city) + '</div>';
   }
@@ -206,7 +211,10 @@
     if (langs.length === 1) { LANG = 'he'; return main; }
     /* every text field becomes {es:…, en:…}: the app shows the one of the current language (trField) */
     var per = {}; per[langs[0]] = main.trip;
-    langs.slice(1).forEach(function (l) { var t2 = Object.assign({}, trip.translations[l], { dates: trip.dates, language: l, destination: trip.translations[l].destination || trip.destination }); per[l] = buildOne(t2, brand, main.theme).trip; });
+    var perMaps = {}; perMaps[langs[0]] = main.dayMaps || {};
+    langs.slice(1).forEach(function (l) { var t2 = Object.assign({}, trip.translations[l], { dates: trip.dates, language: l, destination: trip.translations[l].destination || trip.destination }); var o2 = buildOne(t2, brand, main.theme); per[l] = o2.trip; perMaps[l] = o2.dayMaps || {}; });
+    /* the day map's caption (the city) in every language too: it is not a trip field, so trField never saw it (Dana 20.12: no Hebrew after EN) */
+    Object.keys(main.dayMaps || {}).forEach(function (k) { var m = main.dayMaps[k]; if (!m) return; var lb = {}, diff = false; langs.forEach(function (l) { var x = perMaps[l][k]; lb[l] = (x && x.label) || m.label; if (lb[l] !== m.label) diff = true; }); if (diff) m.label = lb; });
     Object.keys(main.trip).forEach(function (k) { var v = main.trip[k]; if (typeof v !== 'string') return; if (langs.every(function (l) { return per[l][k] === v; })) return; var o = {}; langs.forEach(function (l) { o[l] = per[l][k]; }); main.trip[k] = o; });
     main.languages = langs; main.eyebrow = {}; langs.forEach(function (l) { main.eyebrow[l] = l === trip.language ? (trip.eyebrow || '') : ((trip.translations[l] || {}).eyebrow || ''); });
     LANG = 'he';
@@ -1667,9 +1675,10 @@ var DAY_CITIES = {};
   renderDayMaps=function(cityMap){ if(cityMap!==DAY_CITIES['api']) return base(cityMap);
     [].forEach.call(document.querySelectorAll('[data-daycard]'),function(card){ var m=M[card.getAttribute('data-daycard')], old=card.querySelector('.day-map-box'); if(old) old.remove(); if(!m) return;
       var box=document.createElement('div'); box.className='day-map-box'; box.setAttribute('data-dir-flip','');
+      var ml=m.label; if(ml&&typeof ml==='object') ml=ml[typeof CURRENT_LANG!=='undefined'?CURRENT_LANG:'he']||ml.he||ml.en||ml.es||'';   /* a caption per language (20.12) */
       var lbl=(typeof UI_STRINGS!=='undefined'&&UI_STRINGS.mapsOpenButton&&typeof CURRENT_LANG!=='undefined'&&UI_STRINGS.mapsOpenButton[CURRENT_LANG])||(typeof CURRENT_LANG!=='undefined'&&CURRENT_LANG==='en'?'Open in Maps':typeof CURRENT_LANG!=='undefined'&&CURRENT_LANG==='es'?'Abrir en el mapa':'פתיחה במפה');
-      box.innerHTML='<iframe src="https://maps.google.com/maps?q='+encodeURIComponent(m.q)+'&z=14&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="'+e(m.label)+'"></iframe>'
-        +'<div class="day-map-caption" style="flex-wrap:nowrap"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0"><bdi>'+e(m.label)+'</bdi></span><a href="'+e(m.open)+'" target="_blank" rel="noopener" data-i18n="mapsOpenButton" style="flex-shrink:0;font:var(--fw-bold) var(--text-14)/1.3 var(--font-ui);color:var(--blue-600);text-decoration:underline;text-underline-offset:3px">'+e(lbl)+'</a></div>';
+      box.innerHTML='<iframe src="https://maps.google.com/maps?q='+encodeURIComponent(m.q)+'&z=14&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="'+e(ml)+'"></iframe>'
+        +'<div class="day-map-caption" style="flex-wrap:nowrap"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0"><bdi>'+e(ml)+'</bdi></span><a href="'+e(m.open)+'" target="_blank" rel="noopener" data-i18n="mapsOpenButton" style="flex-shrink:0;font:var(--fw-bold) var(--text-14)/1.3 var(--font-ui);color:var(--blue-600);text-decoration:underline;text-underline-offset:3px">'+e(lbl)+'</a></div>';
       card.appendChild(box); }); };
 })();
 DAY_CITIES['api'] = window.__PAB.dayCities;
@@ -3302,8 +3311,75 @@ a[style*="text-decoration-color:var(--blue-300)"].pab-nw{white-space:nowrap}
   /* 8c. a short place name (up to 20 letters) never breaks across two lines */
   function nw(root){ [].forEach.call((root||document).querySelectorAll('a[style*="text-decoration-color:var(--blue-300)"]:not(.pab-nw)'),function(a){ if((a.textContent||'').trim().length<=20) a.classList.add('pab-nw'); }); }
   nw(); var nwT; new MutationObserver(function(){ clearTimeout(nwT); nwT=setTimeout(nw,80); }).observe(document.body,{childList:true,subtree:true});
+  /* 9. the traveller's language (Dana 20.12: "a full switch to English, always, however the trip was built"). The words this layer writes above
+        (map arrows and their hint, the emergency cards, the language switch's own label) are Hebrew in the code; here they follow the current
+        language on every switch and every redraw, and go back to Hebrew on the way back. Cards are found by their number, so a card the trip
+        itself carries with the same number is translated too. A hint a later layer already wrote in two languages (spans inside) is left alone. */
+  var EMB_EN={'+97225303155':['Israel Foreign Ministry situation room, 24/7','Also on WhatsApp: +972-50-507-3969'],'wa:972505073969':['Situation room on WhatsApp'],
+    '+351934158450':['Israeli Embassy in Lisbon: emergency','Call or WhatsApp'],'+351210455500':['Israeli Embassy in Lisbon','R. António Enes 16, Lisbon'],
+    '+81332640911':['Israeli Embassy in Tokyo','3 Nibanchō, Chiyoda, Tokyo'],'+6622049290':['Israeli Embassy in Bangkok: emergency'],'+6622049200':['Israeli Embassy in Bangkok','Ocean Tower 2, Sukhumvit 19'],
+    '+393400580062':['Israeli Embassy in Rome: emergency','In Italy, call 112 first'],'+390636198500':['Israeli Embassy in Rome','Via Michele Mercati 14'],
+    '+82232108500':['Israeli Embassy in Seoul','11 Cheonggyecheon-ro, Jongno-gu'],'+33659444461':['Israeli Embassy in Paris: emergency','After office hours (17:30–09:00)'],'+33140765500':['Israeli Embassy in Paris'],
+    '+447511223617':['Israeli Embassy in London: emergency','WhatsApp, 24/7'],'+442079579500':['Israeli Embassy in London'],
+    '+355697020501':['Israeli Embassy in Tirana: emergency'],'+35544508523':['Israeli Embassy in Tirana'],
+    '+254110150031':['Israeli Embassy in Nairobi: emergency (also covers Tanzania)','Mobile and WhatsApp, 24/7'],'+254204927500':['Israeli Embassy in Nairobi','After the recorded message, press 1'],
+    '+842437187500':['Israeli Embassy in Hanoi','Hanoi Towers, 49 Hai Ba Trung, 10th floor'],
+    '+5491139501427':['Israeli Embassy in Buenos Aires: emergency'],'+541137244500':['Israeli Embassy in Buenos Aires','Av. de Mayo 701'],
+    '+56932444276':['Israeli Embassy in Santiago: emergency'],'+56227500500':['Israeli Embassy in Santiago','Alonso de Córdova 5320, Las Condes'],
+    '+14153180843':['Israeli Consulate in San Francisco: emergency'],'+14158447500':['Israeli Consulate in San Francisco','456 Montgomery St, Suite 2100'],
+    '+13238353270':['Israeli Consulate in Los Angeles: emergency','WhatsApp, emergencies only'],'+13238525500':['Israeli Consulate in Los Angeles','11766 Wilshire Blvd, Suite 1600'],
+    '+5561996974271':['Israeli Embassy in Brasília: emergency','Call or WhatsApp'],'+556121050500':['Israeli Embassy in Brasília'],
+    '+50243900192':['Israeli Embassy in Guatemala: emergency','WhatsApp only. The switchboard works too'],'+50223178500':['Israeli Embassy in Guatemala','9a Avenida, Ciudad de Guatemala'],
+    '+50671810960':['Israeli Embassy in San José: emergency','Outside office hours, only when a life is in danger'],'+50622216444':['Israeli Embassy in San José','Edificio Centro Colón, Piso 1, Paseo Colón']};
+  var HINT_HE='לחיצה על השם: המקום במפה · על החץ: ניווט', HINT_EN='Tap the name to see it on the map · the arrow to navigate';
+  function curL(){ return (typeof CURRENT_LANG!=='undefined'&&CURRENT_LANG)||'he'; }
+  function setT(el,v){ if(el&&el.textContent!==v) el.textContent=v; }
+  function setA(el,a,v){ if(el&&el.getAttribute(a)!==v) el.setAttribute(a,v); }
+  function relabel(){
+    var L=curL(), en=L!=='he';
+    [].forEach.call(document.querySelectorAll('a.pab-nav'),function(n){
+      var cur=n.getAttribute('aria-label')||''; if(cur&&!/^(ניווט אל |Navigate: )/.test(cur)) return;   /* a label a later layer wrote (Spanish) */
+      var nm=((n.parentNode&&n.parentNode.querySelector('a:not(.pab-nav)'))||{}).textContent||''; nm=nm.trim();
+      setA(n,'aria-label',(en?'Navigate: ':'ניווט אל ')+nm); setA(n,'title',en?'Navigate':'ניווט');
+    });
+    [].forEach.call(document.querySelectorAll('.pab-chip-hint'),function(t){ if(t.children.length) return; if(t.textContent===HINT_HE||t.textContent===HINT_EN) setT(t,en?HINT_EN:HINT_HE); });
+    [].forEach.call(document.querySelectorAll('#pack-custom-list button[aria-label="הסרה"],#pack-custom-list button[aria-label="Remove"]'),function(b){ setA(b,'aria-label',en?'Remove':'הסרה'); });   /* the master's own remove button */
+    [].forEach.call(document.querySelectorAll('#apps-links a[href*="airalo"]'),function(x){ var v=x.textContent; if(v==='Airalo — גלישה בחו״ל'||v==='Airalo — eSIM data abroad') setT(x,en?'Airalo — eSIM data abroad':'Airalo — גלישה בחו״ל'); });   /* the affiliate link (Travelpayouts) on the demos */
+    var sw=document.getElementById('lang-switch'), sa=sw&&sw.getAttribute('aria-label')||'';
+    if(sw&&/^(Switch language|החלפת שפה)/.test(sa)) setA(sw,'aria-label',en?'Switch language':'החלפת שפה');
+    [].forEach.call(document.querySelectorAll('#emergency-grid a[href^="tel:"],#emergency-grid a[href*="wa.me/"]'),function(a){
+      var h=a.getAttribute('href')||'', k=/wa\.me\/(\d+)/.test(h)?'wa:'+RegExp.$1:h.replace(/^tel:/,'').replace(/[^\d+]/g,''), e=EMB_EN[k]; if(!e) return;
+      var ds=[].filter.call(a.children,function(c){ return c.tagName==='DIV'&&!c.hasAttribute('dir'); }), t=ds[0], nt=ds[1];
+      if(!t) return;
+      if(!a.hasAttribute('data-pab-he')){ a.setAttribute('data-pab-he','1'); t.setAttribute('data-he',t.innerHTML); if(nt) nt.setAttribute('data-he',nt.innerHTML); }
+      if(en){ setT(t,e[0]); if(nt&&e[1]) setT(nt,e[1]); }
+      else { if(t.innerHTML!==t.getAttribute('data-he')) t.innerHTML=t.getAttribute('data-he'); if(nt&&nt.innerHTML!==nt.getAttribute('data-he')) nt.innerHTML=nt.getAttribute('data-he'); }
+      var num=a.querySelector('div[dir="ltr"]'); if(num&&/right/.test(num.style.textAlign||'')&&en) num.style.textAlign='left'; else if(num&&!en&&num.style.textAlign==='left') num.style.textAlign='right';
+    });
+  }
+  window.pabRelabel=relabel;
+  /* 10. the EN switch only when the trip has English text (trip-app-rules "מתג EN רק כשיש לטיול טקסט באנגלית", Dana 20.12): a trip whose day-by-day
+         is Hebrew only (or window.PAB_NO_EN, set by build_private_trip.py 'en': False) hides it, and opens in Hebrew even when another trip on this
+         site saved English as the choice (the choice is kept for the trips that have English). API pages decide for themselves (api_ux_fixes 10). */
+  (function(){
+    if(window.__PAB) return;
+    var t=typeof ACTIVE_TRIP_DEMO!=='undefined'?ACTIVE_TRIP_DEMO:null, f=t&&t.daysHtml;
+    var hasEn=!window.PAB_NO_EN&&(!t||(f&&typeof f==='object'&&!Array.isArray(f)&&typeof f.en==='string'&&f.en.length>0));
+    if(hasEn) return;
+    var sw=document.getElementById('lang-switch'); if(sw) sw.style.setProperty('display','none','important');
+    if(typeof CURRENT_LANG!=='undefined'&&CURRENT_LANG==='en'&&typeof applyLanguage==='function'){
+      var keep=null; try{ keep=localStorage.getItem('packandboard.lang'); }catch(_){}
+      applyLanguage('he'); try{ if(keep) localStorage.setItem('packandboard.lang',keep); }catch(_){}
+    }
+  })();
+  var rlT; new MutationObserver(function(){ clearTimeout(rlT); rlT=setTimeout(relabel,60); }).observe(document.body,{childList:true,subtree:true});
+  /* the folded flights bar (older pages) redraws only on its own timer: toggling twice redraws it at once in the new language */
+  function flBar(){ var b=document.getElementById('fl-compact'); if(b&&b.style.display!=='none'&&typeof window.toggleFlightCard==='function'){ window.toggleFlightCard(); window.toggleFlightCard(); } }
+  var al0=window.applyLanguage; if(typeof al0==='function') window.applyLanguage=function(){ var r=al0.apply(this,arguments); try{ relabel(); flBar(); }catch(_){} return r; };
+  document.addEventListener('pab:lang',function(){ try{ relabel(); }catch(_){} });
+  relabel();
   var ss=window.showScreen;
-  if(typeof ss==='function') window.showScreen=function(name){ var r=ss.apply(this,arguments); if(name==='emergency') addEmergency(); return r; };
+  if(typeof ss==='function') window.showScreen=function(name){ var r=ss.apply(this,arguments); if(name==='emergency'){ addEmergency(); relabel(); } return r; };
 })();
 </script>
 <!-- pab-a11y -->
@@ -3337,12 +3413,13 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
   function labels(){
     [].forEach.call(document.querySelectorAll('img:not([alt])'),function(i){ i.setAttribute('alt', i.closest('button,a')?'':(i.getAttribute('title')||'')); });
     [].forEach.call(document.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select,textarea'),function(c){
+      if(c.hasAttribute('data-pab-ph-aria')){ var ph=c.getAttribute('placeholder'); if(ph&&c.getAttribute('aria-label')!==ph) c.setAttribute('aria-label',ph); return; }   /* follows the placeholder into the new language (20.12) */
       if(c.getAttribute('aria-label')||c.getAttribute('aria-labelledby')||c.getAttribute('title')) return;
       if(c.id && document.querySelector('label[for="'+c.id+'"]')) return;
       if(c.closest('label')) return;
       var l=c.previousElementSibling; while(l && l.tagName!=='LABEL') l=l.previousElementSibling;
       if(l){ if(!l.id) l.id='pab-l-'+Math.random().toString(36).slice(2,8); c.setAttribute('aria-labelledby',l.id); }
-      else if(c.getAttribute('placeholder')) c.setAttribute('aria-label',c.getAttribute('placeholder'));
+      else if(c.getAttribute('placeholder')){ c.setAttribute('aria-label',c.getAttribute('placeholder')); c.setAttribute('data-pab-ph-aria','1'); }
     });
   }
   /* 2. text colours: the day pills and tip labels take their colour from the city / theme (light greens, blues, purples on a pale tint of the same colour: 2.6 to 4.4:1).
@@ -4922,7 +4999,9 @@ body.pab-gs-open{overflow:hidden}
   font:var(--fw-bold) var(--text-16)/1 var(--font-ui);cursor:pointer}
 #a2hs-banner[hidden]{display:none !important}
 @media print{#a2hs-banner,#a2hs-sheet{display:none !important}}
-</style><div id="a2hs-banner" data-noprint hidden><span class="a2hs-badge"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 8v6M9 11h6"/><path d="M11 18.5h2"/></svg></span><div class="a2hs-txt"><div class="a2hs-t">הוסיפו למסך הבית</div><div class="a2hs-s">ונפתח בלחיצה אחת.</div></div><button type="button" class="a2hs-how" onclick="a2hsOpen()">איך?</button></div><div id="a2hs-sheet" role="dialog" aria-modal="true" aria-labelledby="a2hs-title"><div class="a2hs-bg" onclick="a2hsClose()"></div><div class="a2hs-panel"><div class="a2hs-grab"></div><h3 id="a2hs-title">הוספה למסך הבית</h3><p class="a2hs-sub">פעם אחת, ואחר כך האפליקציה תמיד בהישג יד.</p><div class="a2hs-tabs" role="tablist"><button type="button" role="tab" data-os="ios" onclick="a2hsTab('ios')">אייפון</button><button type="button" role="tab" data-os="android" onclick="a2hsTab('android')">אנדרואיד</button></div><div data-os-panel="ios"><ol class="a2hs-steps"><li><span class="a2hs-n">1</span><span>פותחים את הקישור ב-<b>Safari</b>.</span></li><li><span class="a2hs-n">2</span><span>לוחצים על כפתור השיתוף <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l4-4 4 4"/><path d="M12 3v12"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></span> בתחתית המסך. בגרסאות חדשות הוא מאחורי שלוש הנקודות <b>•••</b>.</span></li><li><span class="a2hs-n">3</span><span>גוללים למטה ובוחרים <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span> <b>הוספה למסך הבית</b>. לא רואים? לוחצים קודם על <b>עוד</b>.</span></li><li><span class="a2hs-n">4</span><span>לוחצים <b>הוסף</b>. זהו!</span></li></ol></div><div data-os-panel="android" hidden><ol class="a2hs-steps"><li><span class="a2hs-n">1</span><span>פותחים את הקישור ב-<b>Chrome</b>. נפתח בתוך וואטסאפ? לוחצים <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></span> ואז <b style="white-space:nowrap">פתיחה ב-Chrome</b>.</span></li><li><span class="a2hs-n">2</span><span>לוחצים על שלוש הנקודות <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></span> למעלה.</span></li><li><span class="a2hs-n">3</span><span>בוחרים <b>הוספה למסך הבית</b> או <b style="white-space:nowrap">התקנת אפליקציה</b>.</span></li><li><span class="a2hs-n">4</span><span>מאשרים. זהו!</span></li></ol></div><button type="button" class="a2hs-done" onclick="a2hsClose()">הבנתי</button></div></div><script>
+html[lang="en"] .pab-l-he,html[lang="es"] .pab-l-he,html:not([lang="en"]):not([lang="es"]) .pab-l-en{display:none !important}
+html[lang="en"] #a2hs-banner,html[lang="en"] #a2hs-sheet,html[lang="es"] #a2hs-banner,html[lang="es"] #a2hs-sheet{direction:ltr}
+</style><div id="a2hs-banner" data-noprint hidden><span class="a2hs-badge"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 8v6M9 11h6"/><path d="M11 18.5h2"/></svg></span><div class="a2hs-txt"><div class="a2hs-t"><span class="pab-l-he">הוסיפו למסך הבית</span><span class="pab-l-en">Add it to your home screen</span></div><div class="a2hs-s"><span class="pab-l-he">ונפתח בלחיצה אחת.</span><span class="pab-l-en">And open it with one tap.</span></div></div><button type="button" class="a2hs-how" onclick="a2hsOpen()"><span class="pab-l-he">איך?</span><span class="pab-l-en">How?</span></button></div><div id="a2hs-sheet" role="dialog" aria-modal="true" aria-labelledby="a2hs-title"><div class="a2hs-bg" onclick="a2hsClose()"></div><div class="a2hs-panel"><div class="a2hs-grab"></div><h3 id="a2hs-title"><span class="pab-l-he">הוספה למסך הבית</span><span class="pab-l-en">Add to your home screen</span></h3><p class="a2hs-sub"><span class="pab-l-he">פעם אחת, ואחר כך האפליקציה תמיד בהישג יד.</span><span class="pab-l-en">Once, and the app is always at hand.</span></p><div class="a2hs-tabs" role="tablist"><button type="button" role="tab" data-os="ios" onclick="a2hsTab('ios')"><span class="pab-l-he">אייפון</span><span class="pab-l-en">iPhone</span></button><button type="button" role="tab" data-os="android" onclick="a2hsTab('android')"><span class="pab-l-he">אנדרואיד</span><span class="pab-l-en">Android</span></button></div><div data-os-panel="ios"><ol class="a2hs-steps"><li><span class="a2hs-n">1</span><span><span class="pab-l-he">פותחים את הקישור ב-<b>Safari</b>.</span><span class="pab-l-en">Open the link in <b>Safari</b>.</span></span></li><li><span class="a2hs-n">2</span><span><span class="pab-l-he">לוחצים על כפתור השיתוף <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l4-4 4 4"/><path d="M12 3v12"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></span> בתחתית המסך. בגרסאות חדשות הוא מאחורי שלוש הנקודות <b>•••</b>.</span><span class="pab-l-en">Tap the share button <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l4-4 4 4"/><path d="M12 3v12"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></span> at the bottom. On newer versions it is behind the three dots <b>•••</b>.</span></span></li><li><span class="a2hs-n">3</span><span><span class="pab-l-he">גוללים למטה ובוחרים <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span> <b>הוספה למסך הבית</b>. לא רואים? לוחצים קודם על <b>עוד</b>.</span><span class="pab-l-en">Scroll down and choose <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span> <b>Add to Home Screen</b>. Not there? Tap <b>More</b> first.</span></span></li><li><span class="a2hs-n">4</span><span><span class="pab-l-he">לוחצים <b>הוסף</b>. זהו!</span><span class="pab-l-en">Tap <b>Add</b>. Done!</span></span></li></ol></div><div data-os-panel="android" hidden><ol class="a2hs-steps"><li><span class="a2hs-n">1</span><span><span class="pab-l-he">פותחים את הקישור ב-<b>Chrome</b>. נפתח בתוך וואטסאפ? לוחצים <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></span> ואז <b style="white-space:nowrap">פתיחה ב-Chrome</b>.</span><span class="pab-l-en">Open the link in <b>Chrome</b>. Opened inside WhatsApp? Tap <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></span> and <b>Open in Chrome</b>.</span></span></li><li><span class="a2hs-n">2</span><span><span class="pab-l-he">לוחצים על שלוש הנקודות <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></span> למעלה.</span><span class="pab-l-en">Tap the three dots <span class="a2hs-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></span> at the top.</span></span></li><li><span class="a2hs-n">3</span><span><span class="pab-l-he">בוחרים <b>הוספה למסך הבית</b> או <b style="white-space:nowrap">התקנת אפליקציה</b>.</span><span class="pab-l-en">Choose <b>Add to Home screen</b> or <b>Install app</b>.</span></span></li><li><span class="a2hs-n">4</span><span><span class="pab-l-he">מאשרים. זהו!</span><span class="pab-l-en">Confirm. Done!</span></span></li></ol></div><button type="button" class="a2hs-done" onclick="a2hsClose()"><span class="pab-l-he">הבנתי</span><span class="pab-l-en">Got it</span></button></div></div><script>
 (function(){
   var standalone = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)
     || /PackAndBoardApp\//.test(navigator.userAgent||''); /* inside the P&B phone app (add_app_shell.py marker): no card (Dana 16.12) */
@@ -5169,7 +5248,7 @@ body.pab-gs-open{overflow:hidden}
       if(d&&d.noHours) return true; if(window.__PAB&&window.__PAB.raw&&window.__PAB.raw.no_hours) return true; }catch(e){}
     return false;
   }
-  var SKIP_LABEL=/^@@|ארוח|meal|comida|desayuno|cena|almuerzo|מזוודות|luggage|equipaje|לינה|מלון|hotel|alojamiento|hospedaje|טיס|flight|vuelo|הערה|note|nota|טיפ|tip\b|consejo/i;
+  var SKIP_LABEL=/^@@|ארוח|meal|comida|desayuno|cena|almuerzo|מזוודות|luggage|equipaje|לינה|מלון|hotel|lodg|accommodation|alojamiento|hospedaje|^\s*(stay|cruise|crucero|שייט)\s*$|טיס|flight|vuelo|הערה|note|nota|טיפ|tip\b|consejo/i;
   var SKIP_NAME=/נתב["״]ג|פתיחה במפה|open in map|abrir en el mapa|נמל התעופה|שדה התעופה|airport|aeropuerto|מלון|hotel|hostel|לינה|צ['׳]?ק.?אין|check.?in|check.?out|טיס|flight|vuelo|PIN|הזמנה|booking|reserva|confirmation/i;
   var MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12,ene:1,abr:4,ago:8,dic:12};
   function iso(y,m,d){ return y+'-'+('0'+m).slice(-2)+'-'+('0'+d).slice(-2); }
@@ -5205,8 +5284,12 @@ body.pab-gs-open{overflow:hidden}
       if(!city&&h3) city=clean(h3.textContent).replace(/^[^·]*·\s*/,'');
       var e={d:date,t:short(city,40)}, acts=[];
       if(!hide&&!(own&&!own.paid&&i>=(own.open||2))){
+        // the API renderers (pab_trip_render.js, v2) mark each row with what it is about (data-pab-row): then only activities count, never
+        // tonight's stay or cruise, a meal, the luggage, or the agency's story of the day (parts). Older pages: the label decides
+        var marked=!!c.querySelector('[data-pab-row]');
         [].forEach.call(c.querySelectorAll('div[style*="gap:11px"][style*="border-top"]'),function(row){
           if(row.children.length!==2||row.closest('[data-edit-rows]')) return;
+          if(marked&&row.getAttribute('data-pab-row')!=='act') return;
           var label=clean(row.children[0].textContent); if(SKIP_LABEL.test(label)) return;
           var a=actOf(label,row.children[1]); if(a) acts.push(a);
         });
@@ -5283,6 +5366,8 @@ body.pab-gs-open{overflow:hidden}
         var pill=document.querySelector('[data-pill="'+n+'"]');
         if(!pill||typeof showScreen!=='function'||typeof selectDay!=='function'){ if(++tries<40) setTimeout(go,150); return; }
         try{ showScreen('days'); selectDay(pill); if(typeof centerPill==='function') centerPill(pill,true); if(typeof updatePillrowFade==='function') updatePillrowFade(); }catch(e){}
+        /* the day from its top, the same as the day-by-day tile (a restored scroll or a late map must not leave it at the foot) */
+        var top=function(){ try{ window.scrollTo(0,0); }catch(e){} }; top(); setTimeout(top,500); setTimeout(top,1500);
       };
       setTimeout(go,300);
     }).catch(function(){});
