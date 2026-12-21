@@ -1,0 +1,28 @@
+# Cloudflare Pages headers for packandboard.com (prepared 2026-12-16, not live yet).
+# Used only by scripts/publish_pages.py. GitHub Pages ignores this file.
+# CSP starts as Report-Only: encrypted trip pages decrypt to inline HTML+JS that cannot be scanned ahead,
+# so violations are collected first (browser console on the pages.dev copy), then switched to enforcing.
+
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(self), camera=(self), microphone=(), payment=(), usb=()
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com https://www.googletagmanager.com https://emrldtp.com https://emrldtp.com https://*.emrldtp.com https://*.travelpayouts.com https://translate.google.com https://translate.googleapis.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://www.gstatic.com https://translate.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: data: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.dana-lees.workers.dev https://*.packandboard.com https://api.frankfurter.dev https://api.frankfurter.app https://api.open-meteo.com https://api.mymemory.translated.net https://translate.googleapis.com https://*.google-analytics.com https://analytics.google.com https://www.googletagmanager.com https://cdn.jsdelivr.net https://unpkg.com https://tessdata.projectnaptha.com https://emrldtp.com https://*.emrldtp.com https://*.travelpayouts.com data: blob:; worker-src 'self' blob:; frame-src 'self' https://www.google.com https://maps.google.com https://www.youtube.com https://www.youtube-nocookie.com; frame-ancestors 'self'; form-action 'self' https:; base-uri 'self'; object-src 'none'
+
+# iOS universal links: JSON, never a redirect, never cached long
+/.well-known/apple-app-site-association
+  Content-Type: application/json
+  Cache-Control: max-age=300
+
+# service workers must always be fresh
+/*/sw.js
+  Cache-Control: no-cache
+
+/*.webmanifest
+  Content-Type: application/manifest+json
+
+# files for search engines and AI assistants
+/llms.txt
+  Content-Type: text/plain; charset=utf-8

@@ -1,0 +1,89 @@
+# Publishes this repo to Cloudflare Pages (project "packandboard" = packandboard.com) on every push to main,
+# so the site can go live from anywhere, not only from Dana's Mac (added 21.12.2026).
+# Same staging as scripts/publish_pages.py on the Mac: the whole repo, minus .git/.github/CNAME/.nojekyll,
+# plus _headers and 404.html, which live only on Pages. Their copies here are .github/pages/; keep them the
+# same as packandboard-site/_headers and packandboard-site/404.html in the project.
+# Needs two repository secrets (Settings > Secrets and variables > Actions):
+#   CLOUDFLARE_API_TOKEN   the Pages:Edit token (the api_token in scripts/cloudflare_pages_key.json)
+#   CLOUDFLARE_ACCOUNT_ID  the account_id in the same file
+# Without them the run only prints a notice and deploys nothing.
+name: Publish to packandboard.com
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      SITE: https://packandboard.com
+    steps:
+      - name: Check the Cloudflare secrets
+        id: keys
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice::CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID are not set. Nothing was deployed."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.keys.outputs.ok == 'true'
+        with:
+          fetch-depth: 0
+
+      - name: Stage the site
+        if: steps.keys.outputs.ok == 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/site"
+          rsync -a --exclude '.git' --exclude '.github' --exclude 'CNAME' --exclude '.nojekyll' \
+            --exclude '.DS_Store' --exclude 'trip_copies' --exclude 'node_modules' --exclude '.wrangler' \
+            ./ "$RUNNER_TEMP/site/"
+          cp .github/pages/_headers .github/pages/404.html "$RUNNER_TEMP/site/"
+          echo "staged $(find "$RUNNER_TEMP/site" -type f | wc -l) files"
+
+      - name: Deploy to Cloudflare Pages
+        if: steps.keys.outputs.ok == 'true'
+        run: |
+          npx --yes wrangler@3 pages deploy "$RUNNER_TEMP/site" --project-name packandboard \
+            --branch main --commit-hash "$GITHUB_SHA" --commit-message "$(git log -1 --format=%s | head -c 300)" --commit-dirty=true
+
+      - name: LIVE-MATCH the changed files
+        if: steps.keys.outputs.ok == 'true'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            FILES=$(git diff --name-only --diff-filter=AMR "$BEFORE" "$GITHUB_SHA")
+          else
+            FILES="index.html"
+          fi
+          FILES=$(printf '%s\n' "$FILES" | grep -E '\.(html|json|js|css|webmanifest|txt|xml)$' | grep -vE '^(\.github/|404\.html$)' | head -60 || true)
+          [ -z "$FILES" ] && { echo "no text files changed, nothing to compare"; exit 0; }
+          for try in $(seq 1 12); do
+            MISS=""
+            for f in $FILES; do
+              url="$SITE/$f"; url="${url%index.html}"
+              live=$(curl -sfL -H 'Cache-Control: no-cache' "$url?v=$RANDOM$RANDOM" \
+                | sed -E 's#<script[^>]*static\.cloudflareinsights\.com[^>]*></script>##' | sha1sum | cut -d' ' -f1)
+              mine=$(sha1sum "$f" | cut -d' ' -f1)
+              [ "$live" = "$mine" ] || MISS="$MISS $f"
+            done
+            if [ -z "$MISS" ]; then echo "LIVE-MATCH: all $(echo $FILES | wc -w) changed files are live on $SITE"; exit 0; fi
+            sleep 10
+          done
+          echo "::error::NOT MATCHING on $SITE:$MISS"
+          exit 1
