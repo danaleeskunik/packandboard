@@ -5600,14 +5600,14 @@ html.pab-he body *{letter-spacing:normal!important}
     function labels(){ var code=FX_CURRENCY.code, sym=FX_CURRENCY.symbol;
       var lb=ilsBox&&ilsBox.firstElementChild, lu=usdBox&&usdBox.firstElementChild; if(lb) lb.textContent=swap?code:'ILS'; if(lu) lu.textContent='USD';
       var s1=document.getElementById('fx-label-symbol'), s2=document.getElementById('fx-input-symbol'); if(s1) s1.textContent=swap?'₪':sym; if(s2) s2.textContent=swap?'₪':sym;
-      var sb=document.getElementById('pab-fx-swap'); if(sb){ var nm=CURN[code]; var w=nm?nm:'<bdi dir="ltr">'+code+'</bdi>'; /* words, or the code isolated with a space: never "מUSDל" (qa 16.12) */
+      var sb=document.getElementById('pab-fx-swap'); if(sb){ sb.setAttribute('aria-label',tx('החלפת כיוון ההמרה','Swap the conversion direction','Cambiar la dirección')); var nm=CURN[code]; var w=nm?nm:'<bdi dir="ltr">'+code+'</bdi>'; /* words, or the code isolated with a space: never "מUSDל" (qa 16.12) */
         sb.lastChild.innerHTML=he()?(swap?'משקלים ל'+(nm?'':'־')+w:'מ'+(nm?'':'־')+w+' לשקלים'):(swap?'₪ to '+code:code+' to ₪'); } }
     var lab=document.querySelector('label[for="fx-yen"]');
     if(lab&&FX_CURRENCY.code!=='ILS'){ var row=document.createElement('div'); row.setAttribute('data-dir-flip',''); row.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px';
       lab.parentNode.insertBefore(row,lab); lab.style.marginBottom='0'; row.appendChild(lab);
       var sb=document.createElement('button'); sb.type='button'; sb.id='pab-fx-swap'; sb.className='pab-fx-swap'; sb.setAttribute('aria-label',tx('החלפת כיוון ההמרה','Swap the conversion direction','Cambiar la dirección'));
       sb.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg><span></span>';
-      sb.onclick=function(){ swap=!swap; labels(); recalc(); }; row.appendChild(sb); labels(); }
+      sb.onclick=function(){ swap=!swap; labels(); recalc(); }; row.appendChild(sb); labels(); document.addEventListener('pab:lang',labels); }   /* the label in the language shown (21.12) */
     recalc(); }
 
   /* 8. emergency: the agency's or guide's contact, when the trip has one */
@@ -5649,7 +5649,9 @@ html.pab-he body *{letter-spacing:normal!important}
   setTimeout(tiles,50);
 
   document.addEventListener('pab:lang',function(){ marks(); cdDir(); pillDir(); });
-  var tl=window.toggleLanguage; if(typeof tl==='function') window.toggleLanguage=function(){ var r=tl.apply(this,arguments); marks(); cdDir(); pillDir(); return r; };
+  /* 21.12: the switch tells the page (pab:lang): until now nothing sent it, so every layer that waits for it (the converter's label, the guide's name,
+     the messages) stayed in the first language */
+  var tl=window.toggleLanguage; if(typeof tl==='function'&&!tl.__pabEv){ window.toggleLanguage=function(){ var r=tl.apply(this,arguments); try{ document.dispatchEvent(new CustomEvent('pab:lang')); }catch(e){ marks(); cdDir(); pillDir(); } return r; }; window.toggleLanguage.__pabEv=1; }
 })();
 </script>
 </body>
