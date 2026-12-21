@@ -19,7 +19,13 @@
 <meta name="twitter:image" content="https://packandboard.com/assets/share-demo-zoco-camino.jpg">
 
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;800&family=Miriam+Libre:wght@700&display=swap" rel="stylesheet">
+<script>
+/* no lock flash (Dana 21.12): with a key to try (#p= in the link, or one saved on this device) the lock form stays hidden until that key fails.
+   No #c= buyer code here: the tour gate (tour_gate.py) has its own screen. The CSS animation shows it anyway after 12 s if a script never ran. */
+var _KEY='pab.trip.pw.zoco-camino'; try{ var _h=location.hash||''; if(/[#&]p=[A-Za-z0-9_-]/.test(_h)||(!/[#&]c=/.test(_h)&&localStorage.getItem(_KEY))) document.documentElement.className+=' pab-wait'; }catch(e){}
+</script>
 <style>
+.pab-wait .wrap{visibility:hidden;animation:pabshow 0s 12s forwards}@keyframes pabshow{to{visibility:visible}}
 :root{--bg:#F7F2E8;--card:#fff;--line:#E2D9C4;--ink:#1F2A24;--ink2:#6b776f;--brand:#1F4E79;--amber:#D49A3A;--blue:#2F7FC8;--btn:#1F4E79;--btnink:#F7F2E8;--shadow:0 1px 2px rgba(23,53,42,.06),0 8px 24px rgba(23,53,42,.07)}
 @media(prefers-color-scheme:dark){:root{--blue:#5FA8E8;--bg:#101a15;--card:#1a2a22;--line:#2b3f34;--ink:#eef2ec;--ink2:#9fb0a5;--brand:#cfe6d8;--btn:#cfe6d8;--btnink:#101a15;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25)}}
 *{box-sizing:border-box}
@@ -168,7 +174,10 @@ label.rem{display:flex;gap:8px;align-items:center;color:var(--ink2);font-size:14
     det.appendChild(box);return det;
   }
   function render(groups){}
+  var PEND=0;
+  function showLock(){ setTimeout(function(){ if(!PEND){ var c=document.documentElement.classList; if(c) c.remove('pab-wait'); } },0); }
   async function unlock(pw,remember,silent){
+    PEND++;
     try{
       var g=await decrypt(pw);
       try{ if(remember) localStorage.setItem(KEY,pw);}catch(e){}
@@ -178,7 +187,7 @@ label.rem{display:flex;gap:8px;align-items:center;color:var(--ink2);font-size:14
       if(!silent) document.getElementById('err').textContent='La contraseña no es correcta.';
       try{localStorage.removeItem(KEY);}catch(x){}
       return false;
-    }
+    }finally{ PEND--; showLock(); }
   }
   document.getElementById('f').addEventListener('submit',function(ev){
     ev.preventDefault(); unlock(document.getElementById('pw').value,document.getElementById('rem').checked,false);
@@ -188,6 +197,7 @@ label.rem{display:flex;gap:8px;align-items:center;color:var(--ink2);font-size:14
     if(hp){ unlock(hp[1],true,true).then(function(ok){ if(!ok){ try{ var s=localStorage.getItem(KEY); if(s) unlock(s,true,true); }catch(e){} } }); }
     else { var saved=localStorage.getItem(KEY); if(saved) unlock(saved,true,true); }
   }catch(e){}
+  showLock();   /* nothing to try (or the head guessed wrong): the lock form shows now */
 })();
 </script>
 </body>
