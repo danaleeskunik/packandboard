@@ -4367,8 +4367,91 @@ window.PabHomeTop=function(o){
 <script>
 window.PabTravMsgs=function(o){
   var tx=o.tx, esc=o.esc, ls=o.ls, R=o.R;
+if(!window.PabMsgTr) window.PabMsgTr=(function(){
+  /* PabMsgTr.use({lang, ls}) once per page (the first wins): lang() 'he'|'en'|'es' = the page shown now; ls(key[,value|null]) the trip's storage.
+     PabMsgTr.html(text) -> '<div class="ptr" ...>' under a message ('' inside when the message is already in the page's language). */
+  var O=null, W={
+    he:{btn:'תרגום לעברית',busy:'מתרגמים…',lbl:'תרגום אוטומטי',hide:'הסתרת התרגום',err:'לא הצלחנו לתרגם. אפשר לנסות שוב.',off:'אין חיבור. אפשר לתרגם כשהרשת תחזור.'},
+    en:{btn:'Translate to English',busy:'Translating…',lbl:'Automatic translation',hide:'Hide translation',err:'Could not translate. Try again.',off:'No connection. You can translate once you are online.'},
+    es:{btn:'Traducir al español',busy:'Traduciendo…',lbl:'Traducción automática',hide:'Ocultar traducción',err:'No se pudo traducir. Inténtalo de nuevo.',off:'Sin conexión. Podrás traducir cuando tengas red.'}};
+  var SRC={}, ST={}, LAST='', N=0, MAX=100, TIMEOUT=12000;
+  function L(){ var l=''; try{ l=O&&O.lang(); }catch(e){} return W[l]?l:'he'; }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function hash(s){ var h=5381; for(var i=0;i<s.length;i++) h=((h<<5)+h+s.charCodeAt(i))|0; return (h>>>0).toString(36)+s.length.toString(36); }
+  /* the language of a text by its WORDS (qa 21.12: "נפגשים ב-Tivoli Gardens בשעה 10" is Hebrew): each word is Hebrew if it has a Hebrew letter,
+     else Latin, else another script; words of digits or signs only do not count. 2 Hebrew words or more = Hebrew, else the most words
+     (Hebrew wins a tie). Nothing ('') under 3 letters, for one word alone, and for Latin only of up to 2 words (a place: "Tivoli Gardens", "Nyhavn 17") */
+  var HE1=/[א-ת]/, LA1=/[A-Za-zÀ-ɏ]/, L1=null; try{ L1=new RegExp('\\p{L}','u'); }catch(e){}
+  function script(t){ var w={he:0,la:0,x:0}, letters=0;
+    String(t||'').split(/[\s\-־–—\/.,;:!?()\[\]]+/).forEach(function(x){ if(!x) return;
+      var n=0; for(var k=0;k<x.length;k++){ var c=x.charAt(k); if(HE1.test(c)||LA1.test(c)||(L1&&L1.test(c))) n++; } if(!n) return; letters+=n;
+      if(HE1.test(x)) w.he++; else if(LA1.test(x)) w.la++; else w.x++; });
+    var words=w.he+w.la+w.x; if(letters<3||words<2) return '';
+    if(w.he>=2) return 'he';
+    if(!w.he&&!w.x&&w.la<=2) return '';
+    return w.he>=w.la&&w.he>=w.x?'he':w.la>=w.x?'la':'x'; }
+  function need(t){ var s=script(t); return !!s&&s!==(L()==='he'?'he':'la'); }
+  /* the phone's cache: {k:[keys, oldest first], v:{key:text}} */
+  function cache(){ try{ var c=JSON.parse((O&&O.ls('tr'))||'null'); if(c&&c.k&&c.v) return c; }catch(e){} return {k:[],v:{}}; }
+  function cget(k){ return cache().v[k]; }
+  function cput(k,t){ var c=cache(); if(!(k in c.v)) c.k.push(k); c.v[k]=t; while(c.k.length>MAX) delete c.v[c.k.shift()]; try{ O&&O.ls('tr',JSON.stringify(c)); }catch(e){} }
+  /* Google, as the translator tile does (translateChunk), with sl=auto; long texts in pieces of whole lines */
+  function pieces(t){ var out=[], cur=''; String(t).split('\n').forEach(function(l){ while(l.length>1200){ var c=l.slice(0,1200), cut=Math.max(c.lastIndexOf('. '),c.lastIndexOf(' ')); cut=cut>400?cut+1:1200; push(l.slice(0,cut)); l=l.slice(cut); } push(l); });
+    function push(l){ if(cur&&cur.length+l.length+1>1200){ out.push(cur); cur=l; } else cur=cur?cur+'\n'+l:l; } if(cur||!out.length) out.push(cur); return out; }
+  function gt(text,tl){
+    var one=function(q){ return fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='+(tl==='he'?'iw':tl)+'&dt=t&q='+encodeURIComponent(q),{cache:'no-store',credentials:'omit'})
+      .then(function(r){ if(!r.ok) throw new Error('gtx'); return r.json(); })
+      .then(function(d){ var t=((d&&d[0])||[]).map(function(x){ return x&&x[0]?x[0]:''; }).join(''); if(!t&&q.trim()) throw new Error('gtx'); return t; }); };
+    var all=pieces(text), res=[], p=Promise.resolve();
+    all.forEach(function(q){ p=p.then(function(){ return q.trim()?one(q).then(function(t){ res.push(t); }):res.push(q); }); });
+    return Promise.race([p.then(function(){ return res.join('\n'); }), new Promise(function(_,no){ setTimeout(function(){ no(new Error('timeout')); },TIMEOUT); })]);
+  }
+  function key(h){ return L()+':'+h; }
+  function inner(h,n){
+    var w=W[L()], k=key(h), s=ST[k]||{}, out=s.open?cget(k):null;
+    if(!need(SRC[h])) return '';
+    var oid='ptr-o-'+n;
+    if(out!=null) return '<div class="ptr-out" id="'+oid+'" lang="'+L()+'" dir="'+(L()==='he'?'rtl':'ltr')+'"><span class="ptr-lbl">'+esc(w.lbl)+'</span><div class="ptr-txt">'+esc(out)+'</div></div>'+
+      '<div class="ptr-row"><button type="button" class="ptr-btn" aria-expanded="true" aria-controls="'+oid+'">'+esc(w.hide)+'</button><span class="ptr-st" role="status"></span></div>';
+    if(s.busy) return '<div class="ptr-row"><button type="button" class="ptr-btn" aria-disabled="true" aria-expanded="false">'+esc(w.busy)+'</button><span class="ptr-st" role="status"></span></div>';
+    return '<div class="ptr-row"><button type="button" class="ptr-btn" aria-expanded="false">'+esc(w.btn)+'</button><span class="ptr-st" role="status">'+esc(s.st?w[s.st]:'')+'</span></div>';
+  }
+  /* a new language: every control starts closed again */
+  function fresh(){ var l=L(); if(l!==LAST){ if(LAST) ST={}; LAST=l; } }
+  function html(text){ fresh(); var t=String(text==null?'':text), h=hash(t); SRC[h]=t; var n=++N, in_=inner(h,n), busy=(ST[key(h)]||{}).busy&&in_;
+    return '<div class="ptr" data-ptr="'+h+'" data-ptr-n="'+n+'"'+(busy?' aria-busy="true"':'')+'>'+in_+'</div>'; }
+  function paint(h){ fresh(); [].forEach.call(document.querySelectorAll('.ptr[data-ptr]'),function(el){ var hh=el.getAttribute('data-ptr'); if(h&&hh!==h) return;
+    var had=document.activeElement&&el.contains(document.activeElement), k=key(hh);
+    el.innerHTML=inner(hh,el.getAttribute('data-ptr-n')); if((ST[k]||{}).busy&&el.innerHTML) el.setAttribute('aria-busy','true'); else el.removeAttribute('aria-busy');
+    if(had){ var b=el.querySelector('.ptr-btn'); if(b) try{ b.focus({preventScroll:true}); }catch(e){} } }); }
+  function tap(h){
+    var k=key(h), s=ST[k]||(ST[k]={}), tl=L(), t=SRC[h]; if(s.busy||t==null) return;
+    if(s.open){ s.open=false; s.st=''; paint(h); return; }
+    if(cget(k)!=null){ s.open=true; s.st=''; paint(h); return; }
+    if(navigator.onLine===false){ s.st='off'; paint(h); return; }
+    s.busy=true; s.st=''; paint(h);
+    gt(t,tl).then(function(r){ cput(k,r); var s2=ST[k]; if(s2){ s2.busy=false; s2.open=true; } paint(h); },
+      function(){ var s2=ST[k]; if(s2){ s2.busy=false; s2.st=navigator.onLine===false?'off':'err'; } paint(h); });
+  }
+  /* the capture phase: the screens' own click handlers on the same containers never see these taps */
+  document.addEventListener('click',function(e){ var b=e.target&&e.target.closest&&e.target.closest('.ptr-btn'); if(!b) return; var p=b.closest('.ptr[data-ptr]'); if(!p) return;
+    e.stopPropagation(); e.preventDefault(); tap(p.getAttribute('data-ptr')); },true);
+  if(!document.getElementById('ptr-css')){ var st=document.createElement('style'); st.id='ptr-css'; st.textContent=".ptr{margin-top:4px}.ptr:empty{display:none}.pm-b .ptr{white-space:normal}.ptr .ptr-out{margin:8px 0 4px;padding-inline-start:10px;border-inline-start:2px solid color-mix(in srgb,var(--navy-800) 30%,transparent);text-align:start}.ptr .ptr-lbl{display:block;font:700 12px/1.3 var(--font-ui);color:var(--ink-6);margin:0 0 2px;white-space:normal}.ptr .ptr-txt,.pm-b.them .ptr .ptr-txt{font:400 16px/1.5 var(--font-ui);color:var(--ink-2);white-space:pre-wrap;overflow-wrap:anywhere}.pm-b .ptr .ptr-txt{font-size:inherit}.ptr .ptr-row{display:flex;flex-wrap:wrap;align-items:center;white-space:normal}.ptr-btn{min-height:44px;margin:-8px 0 -10px;padding:0 2px;border:0;background:none;color:var(--blue-600);font:700 14px/1.2 var(--font-ui);text-decoration:underline;text-underline-offset:3px;cursor:pointer;-webkit-tap-highlight-color:transparent}.ptr-btn[aria-disabled=true]{color:var(--ink-6);text-decoration:none;cursor:default}.ptr-btn:focus-visible{outline:2px solid var(--navy-800);outline-offset:2px;border-radius:8px}.ptr .ptr-st{flex-basis:100%;margin-top:6px;font:500 14px/1.4 var(--font-ui);color:var(--ink-2)}.ptr .ptr-st:empty{display:none}"; document.head.appendChild(st); }
+  document.addEventListener('pab:lang',function(){ paint(); });
+  /* the language switch tells the page (pab:lang). API pages already do it (api_ux_fixes.py); our own trips did not: added here, once all the
+     page's scripts have wrapped toggleLanguage, and only when no inner layer has sent it already (never twice) */
+  function hook(){ var tl=window.toggleLanguage; if(typeof tl!=='function'||tl.__pabEv) return;
+    var w=function(){ var fired=false, f=function(){ fired=true; }; document.addEventListener('pab:lang',f); var r;
+      try{ r=tl.apply(this,arguments); } finally{ document.removeEventListener('pab:lang',f); }
+      if(!fired) try{ document.dispatchEvent(new CustomEvent('pab:lang')); }catch(e){} return r; };
+    w.__pabEv=1; window.toggleLanguage=w; }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',hook); else setTimeout(hook,0);
+  return {use:function(o){ if(!O&&o&&o.lang&&o.ls) O=o; }, html:html, need:need, script:script};
+})();
+
   if(!document.getElementById('pmt-css')){ var st=document.createElement('style'); st.id='pmt-css'; st.textContent="body.pm-chatmode [data-screen=\"messages\"]>div:first-child,body.pm-chatmode [data-screen=\"messages\"]>h2{display:none!important}body.pm-chatmode #pm-fab{display:none!important}html.pmt-api [data-screen=\"messages\"] .pab-msgs{display:none!important}.pmt .pm-chead{box-shadow:none}.pmt-qdel{min-height:44px;min-width:44px;margin:-12px 0;padding:0 6px;border:0;background:none;color:var(--ink-1);font:700 14px/1 var(--font-ui);text-decoration:underline;text-underline-offset:3px;cursor:pointer}.pm-chat.pmt{background:var(--surface-canvas,#F5F1E8);border-radius:16px}body.pm-chatmode .pm-chat.pmt{background:var(--surface-canvas,#F5F1E8)}.pmt .pm-chead{gap:6px}.pmt-title{flex:1;min-width:0;margin:0;font:700 22px/1.25 var(--font-display,var(--font-ui));color:#fff;text-align:start}.pmt .pm-back{width:44px;height:44px}.pmt-bell{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}.pmt-bell[aria-pressed=true]{background:rgba(255,255,255,.18)}.pmt-bell svg{width:22px;height:22px}.pmt-bell:focus-visible,.pmt .pm-back:focus-visible{outline:2px solid #fff;outline-offset:-3px}.pmt-tabs{flex:none;display:flex;gap:4px;margin:12px 12px 4px;padding:4px;border-radius:16px;background:color-mix(in srgb,var(--navy-800) 9%,transparent)}.pmt-tab{flex:1 1 0;min-width:0;min-height:44px;display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 6px;border:0;border-radius:8px;background:transparent;color:var(--ink-6);font:500 16px/1.2 var(--font-ui);cursor:pointer;padding:4px 8px;-webkit-tap-highlight-color:transparent}.pmt-tab[aria-selected=true]{background:var(--surface-card,#fff);color:var(--ink-1);font-weight:700}.pmt-tab:focus-visible{outline:2px solid var(--navy-800);outline-offset:1px}.pmt-tab svg{width:14px;height:14px;flex:none}.pmt-n{font-style:normal;min-width:20px;height:20px;box-sizing:border-box;padding:0 6px;border-radius:999px;background:var(--navy-800);color:#fff;font:700 12px/20px var(--font-ui);text-align:center}.pmt-panel{flex:1;min-height:0;display:flex;flex-direction:column}.pmt-scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 12px 16px;display:flex;flex-direction:column}.pmt-card{background:var(--surface-card,#fff);border:1px solid var(--border-card);border-radius:16px;padding:12px 16px 0;margin:0 0 12px;text-align:start}.pmt-card.pin{border:1.5px solid var(--hm-pin,var(--navy-800))}.pmt-meta{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font:500 12px/1.3 var(--font-ui);color:var(--ink-6)}.pmt-tag{font:700 12px/1 var(--font-ui);color:#fff;background:var(--hm-pin,var(--navy-800));border-radius:8px;padding:4px 8px}.pmt-new{display:inline-flex;align-items:center;gap:5px;font-weight:700;color:var(--ink-1)}.pmt-new::before{content:\"\";width:8px;height:8px;border-radius:50%;background:var(--navy-800)}.pmt-at{margin-inline-start:auto;white-space:nowrap}.pmt-text{margin-top:6px;font:400 18px/1.5 var(--font-ui);color:var(--ink-1);white-space:pre-wrap;overflow-wrap:anywhere}.pmt-meet{margin-top:6px;font:500 16px/1.45 var(--font-ui);color:var(--ink-2);overflow-wrap:anywhere}.pmt-dayl{margin-top:6px;font:700 12px/1.3 var(--font-ui);color:var(--ink-6)}.pmt-acts{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:0 16px;margin-top:10px;border-top:1px solid var(--border-card)}.pmt-act{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 2px;border:0;background:none;color:var(--ink-1);font:700 14px/1.2 var(--font-ui);text-decoration:none;cursor:pointer}.pmt-act svg{width:16px;height:16px;flex:none}.pmt-act:focus-visible{outline:2px solid var(--navy-800);outline-offset:2px;border-radius:8px}.pmt-foot,.pmt-comp{flex:none;background:var(--surface-card,#FFFDF8);border-top:1px solid var(--border-card);padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));text-align:start}.pmt-foot p{margin:0 0 8px;font:500 14px/1.4 var(--font-ui);color:var(--ink-6)}.pmt-wide{display:block;width:100%;min-height:48px;border-radius:999px;border:1.5px solid var(--navy-800);background:transparent;color:var(--navy-800);font:700 16px/1.2 var(--font-ui);cursor:pointer;padding:0 16px}.pmt-wide.fill{background:var(--navy-800);color:#fff}.pmt .pmt-wide:disabled{opacity:.45!important;cursor:default}.pmt-wide:focus-visible{outline:2px solid var(--navy-800);outline-offset:2px}.pmt-empty{margin:auto;padding:32px 16px;text-align:center;font:500 16px/1.6 var(--font-ui);color:var(--ink-6)}.pmt-sk{height:86px;border-radius:16px;margin:0 0 12px;background:color-mix(in srgb,var(--navy-800) 7%,transparent);opacity:0;animation:pmtsk .2s .3s forwards}.pmt-sk.b{height:44px;width:60%;border-radius:16px}.pmt-sk.b.me{align-self:flex-end;width:50%}@keyframes pmtsk{to{opacity:1}}.pmt-off{flex:none;margin:0 12px 4px;font:500 14px/1.4 var(--font-ui);color:var(--ink-6);text-align:center}.pmt-lockl{display:flex;justify-content:center;align-items:center;gap:6px;font:500 14px/1.3 var(--font-ui);color:var(--ink-6);padding:4px 0 8px}.pmt-lockl svg{flex:none}.pmt-thread{display:flex;flex-direction:column;gap:4px}.pmt-sep{align-self:center;font:600 12px/1 var(--font-ui);color:var(--ink-6);background:color-mix(in srgb,var(--navy-800) 8%,transparent);border-radius:999px;padding:6px 12px;margin:10px 0 6px}.pmt-who{display:flex;align-items:center;gap:6px;align-self:flex-start;margin-top:8px;font:700 14px/1.2 var(--font-ui);color:var(--ink-2)}.pmt-who .pm-av{width:22px;height:22px;font-size:11px;background:var(--navy-800)}.pmt .pm-b{max-width:82%}.pmt .pm-b.them{border:1px solid var(--border-card)}.pmt .pm-b>div{font-size:16px}.pmt .pm-b small{direction:ltr}.pm-b.pend{opacity:.55}.pmt-st{display:flex;align-items:center;gap:4px;align-self:flex-end;font:500 12px/1.3 var(--font-ui);color:var(--ink-6);margin:0 2px 6px}.pmt-st svg{width:12px;height:12px;flex:none}.pmt-st.err{color:var(--ink-2)}.pmt-ql{display:block;margin:0 0 6px;padding:2px 8px;border-inline-start:3px solid currentColor;font-size:14px;line-height:1.4;opacity:.85;white-space:normal}.pmt-offer{align-self:stretch;background:var(--surface-card,#fff);border:1px solid var(--border-card);border-radius:16px;padding:16px;margin:8px 0;text-align:start}.pmt-offer b{display:block;font:700 16px/1.3 var(--font-ui);color:var(--ink-1)}.pmt-offer p{margin:4px 0 12px;font:500 14px/1.45 var(--font-ui);color:var(--ink-6)}.pmt-offer>div{display:flex;flex-wrap:wrap;gap:8px}.pmt-offer .pmt-wide{flex:1 1 auto;width:auto}.pmt-offer .pmt-wide:first-child{flex:2 1 auto}.pmt-emerg{margin:-10px 0 0;font:500 14px/1.3 var(--font-ui);color:var(--ink-6)}.pmt-emerg button{min-height:44px;padding:0 2px;border:0;background:none;color:var(--ink-1);font:700 14px/1 var(--font-ui);text-decoration:underline;text-underline-offset:3px;cursor:pointer}.pmt-quote{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:8px 12px;border-radius:8px;background:color-mix(in srgb,var(--navy-800) 7%,transparent);border-inline-start:3px solid var(--navy-800)}.pmt-quote>span{flex:1;min-width:0;font:500 14px/1.4 var(--font-ui);color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pmt-quote small{display:block;font:700 11.5px/1.3 var(--font-ui);color:var(--ink-6)}.pmt-quote button{flex:none;width:44px;height:44px;margin:-8px;border:0;background:none;color:var(--ink-6);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}.pmt-bar{display:flex;align-items:flex-end;gap:8px}.pmt-bar textarea,.pmt-name input{flex:1;min-width:0;width:100%;box-sizing:border-box;min-height:48px;border-radius:999px;padding:12px 16px;font:500 16px/1.4 var(--font-ui);border:1.5px solid color-mix(in srgb,var(--navy-800) 40%,transparent);background:#fff;color:var(--ink-1)}.pmt-bar textarea{max-height:120px;resize:none}.pmt-bar textarea:focus,.pmt-name input:focus{outline:none;border-color:var(--navy-800);box-shadow:0 0 0 1px var(--navy-800)}.pmt-bar textarea::placeholder,.pmt-name input::placeholder{color:var(--ink-6);opacity:1}.pmt-send{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--navy-800);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}.pmt .pmt-send:disabled{opacity:1!important;background:color-mix(in srgb,var(--navy-800) 14%,transparent);color:var(--ink-6);cursor:default}.pmt-send svg{width:20px;height:20px}.pmt[dir=rtl] .pmt-send svg{transform:scaleX(-1)}.pmt-send:focus-visible{outline:2px solid var(--navy-800);outline-offset:2px}.pmt-nml{margin-top:4px;font:500 14px/1.4 var(--font-ui);color:var(--ink-6)}.pmt-nml b{color:var(--ink-2)}.pmt-nml button{min-height:44px;min-width:44px;margin:-10px 0;padding:0 4px;border:0;background:none;color:var(--ink-1);font:700 14px/1 var(--font-ui);text-decoration:underline;text-underline-offset:3px;cursor:pointer}.pmt-name b{display:block;font:700 18px/1.3 var(--font-ui);color:var(--ink-1)}.pmt-name p{margin:4px 0 10px;font:500 14px/1.45 var(--font-ui);color:var(--ink-6)}.pmt-name input{display:block;margin:0 0 10px}.pmt-err{margin-top:6px;font:500 14px/1.4 var(--font-ui);color:var(--ink-2)}.pmt-err:empty{display:none}"; document.head.appendChild(st); }
   try{ Object.defineProperty(window,'__pabGuideName',{configurable:true,get:function(){ return o.guideName()||''; }}); }catch(e){}   /* a getter (21.12): the name in the language shown now */
+  PabMsgTr.use({lang:o.lang, ls:o.ls});
   var S={tab:'priv', quote:null, nameEdit:false, draft:'', err:'', box:null, seen:''};
   function he(){ return o.lang()==='he'; }
   function svg(d,w){ return '<svg viewBox="0 0 24 24" width="'+(w||18)+'" height="'+(w||18)+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'; }
@@ -4439,12 +4522,12 @@ window.PabTravMsgs=function(o){
       var meta=(isPin?'<span class="pmt-tag">'+esc(tx('נעוץ','Pinned','Fijado'))+'</span>':'')+(isNew?'<span class="pmt-new">'+esc(tx('חדש','New','Nuevo'))+'</span>':'')+'<span class="pmt-at" dir="ltr">'+esc(when(m.at))+'</span>';
       var acts=(p.meet?'<a class="pmt-act" href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(p.meet)+'" target="_blank" rel="noopener">'+I.pin+esc(tx('פתיחה במפה','Open in Maps','Abrir en el mapa'))+'</a>':'')+
         '<button type="button" class="pmt-act" data-pmt="askabout" data-id="'+esc(m.id)+'">'+I.ask+esc(tx('לשאול על זה','Ask about this','Preguntar sobre esto'))+'</button>';
-      return '<article class="pmt-card'+(isPin?' pin':'')+'"><div class="pmt-meta">'+meta+'</div>'+(p.text?'<div class="pmt-text pm-text" dir="auto">'+esc(p.text)+'</div>':'')+
+      return '<article class="pmt-card'+(isPin?' pin':'')+'"><div class="pmt-meta">'+meta+'</div>'+(p.text?'<div class="pmt-text pm-text" dir="auto">'+esc(p.text)+'</div>'+PabMsgTr.html(p.text):'')+
         (p.meet?'<div class="pmt-meet" dir="auto">'+esc(tx('נקודת מפגש: ','Meeting point: ','Punto de encuentro: '))+'<bdi>'+esc(p.meet)+'</bdi></div>':'')+
         (m.day?'<div class="pmt-dayl">'+esc(tx('יום '+m.day,'Day '+m.day,'Día '+m.day))+'</div>':'')+'<div class="pmt-acts">'+acts+'</div></article>'; }).join('');
   }
   function bubble(m,mine,pend){ var q=splitQ(m.text);
-    return '<div class="pm-b '+(mine?'me':'them')+(pend?' pend':'')+'"><div dir="auto">'+(q?'<span class="pmt-ql">'+esc(q.q)+'</span>'+esc(q.text):esc(m.text))+'</div><small>'+esc(hm(m.at))+'</small></div>'; }
+    return '<div class="pm-b '+(mine?'me':'them')+(pend?' pend':'')+'"><div dir="auto">'+(q?'<span class="pmt-ql">'+esc(q.q)+'</span>'+esc(q.text):esc(m.text))+'</div>'+(mine?'':PabMsgTr.html(m.text))+'<small>'+esc(hm(m.at))+'</small></div>'; }
   function threadHtml(){
     var items=o.thread().slice().sort(function(a,b){ return a.at<b.at?-1:1; }), q=queue(), h='', lastDay='', prevG=false, G=gname();
     if(!items.length&&!q.length){
@@ -4741,7 +4824,7 @@ window.PabTravMsgs=function(o){
     fab.setAttribute('aria-label',label); fab.classList.toggle('unread',cnt>0);
     fab.style.display=chatShown()?'none':'flex'; fabPlace(true); fabLook();
   }
-  function bub(m,me){ return '<div class="pm-b '+(me?'me':'them')+'"><div>'+esc(m.text)+'</div><small>'+esc(ago(m.at))+'</small></div>'; }
+  function bub(m,me){ return '<div class="pm-b '+(me?'me':'them')+'"><div dir="auto">'+esc(m.text)+'</div>'+(GUIDE&&!me?PabMsgTr.html(m.text):'')+'<small>'+esc(ago(m.at))+'</small></div>'; }
   /* the name (Dana 14.12, option A): only the message field; under it one quiet line "נשלח בלי שם · הוספת שם" / "נשלח בשם: X · שינוי" */
   var nameEdit=false;
   function nameBlock(){ var n=ls('name');
@@ -4886,6 +4969,7 @@ window.PabPushRow=function(o){
     document.addEventListener('visibilitychange',function(){ if(!document.hidden) appSignUp(); });
   }
   function pushRow(w){ return R.row(w); }
+  PabMsgTr.use({lang:lang, ls:ls});   /* "תרגום" under a message in another language (21.12): the guide's chats and the traveller's screens */
   var TRV=null, prevSeen='', mbox=null, MSEEN='pab.t.'+P.tid+'.mseen';
   function mseen(){ try{ return localStorage.getItem(MSEEN)||''; }catch(e){ return ''; } }
   if(!GUIDE){ var mscr=document.querySelector('[data-screen="messages"]');
