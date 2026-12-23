@@ -3472,8 +3472,21 @@ a[style*="text-decoration-color:var(--blue-300)"].pab-nw{white-space:nowrap}
   /* 11. the day-by-day tile during the trip: its second line is today's day title, so it says so ("היום: ...", Dana 23.12) */
   (function(){
     var u0=window.updateDaysFeaturedTile, sub=document.getElementById('days-tile-sub'); if(typeof u0!=='function'||!sub) return;
+    /* a trip without both flights (API): the day comes from the trip's own dates. The template fell back to the Japan master's flight dates (Dana 23.12) */
+    var R=window.__PAB&&window.__PAB.raw, g0=window.getCurrentTripDayNumber;
+    if(R&&typeof g0==='function') window.getCurrentTripDayNumber=function(){
+      var D=(typeof TRIP_DEMOS!=='undefined'&&typeof CURRENT_DESTINATION!=='undefined')?TRIP_DEMOS[CURRENT_DESTINATION]:null;
+      if(D&&D.flOutISO&&D.flBackISO) return g0();
+      try{
+        var utc=function(x){ var m=/^(\d{4})-(\d\d)-(\d\d)/.exec(x||''); return m?Date.UTC(+m[1],m[2]-1,+m[3]):NaN; };
+        var ds=R.days||[], dd=R.dates||{}, st=utc(dd.start||(ds[0]||{}).date), en=utc(dd.end||(ds[ds.length-1]||{}).date);
+        var w=new Date(), nw=Date.UTC(w.getFullYear(),w.getMonth(),w.getDate()), tot=document.querySelectorAll('[data-daycard]').length;
+        if(isNaN(st)||isNaN(en)||nw<st||nw>en) return null;
+        var n=Math.round((nw-st)/86400000)+1; return tot&&n>tot?tot:n;
+      }catch(_){ return null; }
+    };
     function today(){
-      var tx=sub.textContent.trim(); if(!tx||/^(היום|Today|Hoy):/.test(tx)) return;
+      var tx=sub.textContent.trim().replace(/^Día\s*\d+\s*[·\-–]?\s*/i,''); if(!tx||/^(היום|Today|Hoy):/.test(tx)) return;
       var L=curL(); sub.textContent=(L==='en'?'Today: ':L==='es'?'Hoy: ':'היום: ')+tx;
     }
     window.updateDaysFeaturedTile=function(){ var r=u0.apply(this,arguments); try{ today(); }catch(_){} return r; };
