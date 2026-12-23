@@ -148,7 +148,7 @@ legend{margin-bottom:6px;padding:0}
 .phead{margin-bottom:22px}
 .phead h1.display{margin-top:8px}
 .wordmark{font-family:var(--f-display);font-weight:700;font-size:22px;color:var(--brand-dark);white-space:nowrap;direction:ltr;text-decoration:none}
-.wordmark .amp{color:var(--accent)}
+.wordmark{display:inline-flex;align-items:center;line-height:0}.wordmark svg{display:block;height:1.37em;width:auto;--pab-plane:var(--accent)}
 .saved{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ok);font-weight:500}
 .saved.busy{color:var(--muted)}
 .saved.err{color:var(--err)}
