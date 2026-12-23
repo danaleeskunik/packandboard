@@ -15,9 +15,9 @@
   var ES_MONTH = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   /* the words the renderer writes itself, per language (the rest of the app's words are the app's own) */
   var L = {
-    he: { day: 'יום', tip: 'טיפ', forecast: 'תחזית: ', flights: 'טיסות', out: 'הלוך', back: 'חזור', landing: 'נחיתה: ', general: 'שימושי בדרך', map: 'פתיחה במפה', noFood: 'הסוכנות עוד לא הוסיפה המלצות אוכל לטיול הזה.', footer: 'מדריך טיול דיגיטלי אישי', days: 'ימים', items: 'פריטים', from: '', labelW: 62 },
-    en: { day: 'Day', tip: 'Good to know', forecast: 'Forecast: ', flights: 'Flights', out: 'Outbound', back: 'Return', landing: 'Landing: ', general: 'Handy on the way', map: 'Open in Maps', noFood: 'The agency has not added food tips to this trip yet.', footer: 'Personal digital trip guide', days: 'days', items: 'dishes', from: 'from ', labelW: 82 },
-    es: { day: 'Día', tip: 'Bueno saber', forecast: 'Previsión: ', flights: 'Vuelos', out: 'Ida', back: 'Vuelta', landing: 'Llegada: ', general: 'General', map: 'Abrir en el mapa', noFood: 'La agencia aún no añadió recomendaciones de comida.', footer: 'Guía de viaje digital', days: 'días', items: 'platos', from: 'desde las ', labelW: 82 } };
+    he: { legWalk: 'הליכה', legCar: 'נסיעה', legWalkL: 'מסלול הליכה מ%a אל %b, נפתח ב-Google Maps', legCarL: 'מסלול נסיעה מ%a אל %b, נפתח ב-Google Maps', day: 'יום', tip: 'טיפ', forecast: 'תחזית: ', flights: 'טיסות', out: 'הלוך', back: 'חזור', landing: 'נחיתה: ', general: 'שימושי בדרך', map: 'פתיחה במפה', noFood: 'הסוכנות עוד לא הוסיפה המלצות אוכל לטיול הזה.', footer: 'מדריך טיול דיגיטלי אישי', days: 'ימים', items: 'פריטים', from: '', labelW: 62 },
+    en: { legWalk: 'Walk', legCar: 'Drive', legWalkL: 'Walking route from %a to %b, opens in Google Maps', legCarL: 'Driving route from %a to %b, opens in Google Maps', day: 'Day', tip: 'Good to know', forecast: 'Forecast: ', flights: 'Flights', out: 'Outbound', back: 'Return', landing: 'Landing: ', general: 'Handy on the way', map: 'Open in Maps', noFood: 'The agency has not added food tips to this trip yet.', footer: 'Personal digital trip guide', days: 'days', items: 'dishes', from: 'from ', labelW: 82 },
+    es: { legWalk: 'A pie', legCar: 'En coche', legWalkL: 'Ruta a pie de %a a %b, se abre en Google Maps', legCarL: 'Ruta en coche de %a a %b, se abre en Google Maps', day: 'Día', tip: 'Bueno saber', forecast: 'Previsión: ', flights: 'Vuelos', out: 'Ida', back: 'Vuelta', landing: 'Llegada: ', general: 'General', map: 'Abrir en el mapa', noFood: 'La agencia aún no añadió recomendaciones de comida.', footer: 'Guía de viaje digital', days: 'días', items: 'platos', from: 'desde las ', labelW: 82 } };
   var LANG = 'he';
   function W() { return L[LANG] || L.he; }
   var EN_MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -139,17 +139,43 @@
   var ROWKIND = [['meal', /ארוח|meal|comida|desayuno|cena|almuerzo/i], ['lug', /מזוודות|luggage|equipaje/i], ['stay', /^@@|לינה|מלון|hotel|lodg|accommodation|^\s*(stay|cruise|crucero|שייט|alojamiento|hospedaje)\s*$/i],
     ['flight', /טיס|flight|vuelo/i], ['note', /הערה|note|nota|טיפ|tip\b|consejo/i]];
   function rowKind(r) { if (r.kind) return r.kind; var l = String(r.label || ''); for (var i = 0; i < ROWKIND.length; i++) if (ROWKIND[i][1].test(l)) return ROWKIND[i][0]; return 'act'; }
-  function row(label, text, kind) { return '<div' + (kind ? ' data-pab-row="' + kind + '"' : '') + ' data-dir-flip style="display:flex;gap:11px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--border-hair)"><div style="flex:0 0 ' + W().labelW + 'px;font:var(--fw-bold) var(--text-13-5)/1.6 var(--font-ui);color:var(--ink-6)">' + esc(label) + '</div><div style="flex:1;font:var(--fw-medium) var(--text-15-5)/var(--lh-body) var(--font-ui);color:var(--ink-2);text-wrap:pretty">' + bold(text) + '</div></div>'; }
+  function row(label, text, kind, noTop) { return '<div' + (kind ? ' data-pab-row="' + kind + '"' : '') + ' data-dir-flip style="display:flex;gap:11px;align-items:flex-start;padding:10px 0;border-top:' + (noTop ? '0' : '1px solid var(--border-hair)') + '"><div style="flex:0 0 ' + W().labelW + 'px;font:var(--fw-bold) var(--text-13-5)/1.6 var(--font-ui);color:var(--ink-6)">' + esc(label) + '</div><div style="flex:1;font:var(--fw-medium) var(--text-15-5)/var(--lh-body) var(--font-ui);color:var(--ink-2);text-wrap:pretty">' + bold(text) + '</div></div>'; }
   function tip(text) { return '<div data-dir-flip style="padding-top:10px;border-top:1px solid var(--border-hair)"><div style="display:flex;gap:11px;padding:13px 15px;border-radius:10px;background:var(--orange-50);border-inline-start:4px solid var(--orange-500)"><div style="font:var(--fw-heavy) var(--text-14)/1.5 var(--font-ui);color:var(--orange-600);white-space:nowrap">' + esc(W().tip) + '</div><div style="font:var(--fw-semibold) var(--text-15-5)/var(--lh-snug) var(--font-ui);color:var(--orange-700)">' + bold(text) + '</div></div></div>'; }
   /* a place's shown name: the name only, never a "name | category" label (design-review 16.12) */
   function pname(p) { return String((p && p.name) || '').replace(/\*\*/g, '').split(/\s*[|｜]\s*/)[0].trim(); }
   function chips(places, city) { if (!places.length) return ''; return '<div data-dir-flip style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">' + places.map(function (p) { return '<a href="' + esc(placeUrl(p, city)) + '" target="_blank" rel="noopener" style="min-height:36px;padding:8px 14px;background:var(--surface-muted);color:var(--blue-600);border-radius:var(--radius-pill);font:var(--fw-bold) var(--text-13)/1.2 var(--font-ui);text-decoration:none">' + esc(pname(p)) + '</a>'; }).join('') + '</div>'; }
+  /* "הליכה" / "נסיעה" between two places in a row (own trips, team/design-mocks/own-trip-additions SPEC 1, Dana 22.12): a quiet row that opens
+     Google Maps directions from one place to the next, walking or driving by the trip's "move" (own.js step 4; empty = walking). Only between
+     two rows that each name a place (r.pi = the index in d.places, written by own.js); never a flight, never the same place twice. A trip
+     without pi (agency and API trips, older own trips) draws exactly as before. The leg takes the line above the next row (one line, not two). */
+  var MV = { walk: '<path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0"/><path d="M16 17h4"/><path d="M4 13h4"/>',
+    car: '<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>' };
+  function legPlace(r, ps) { var p = r && typeof r.pi === 'number' ? ps[r.pi] : null, ty = String((p && p.type) || '');
+    /* never a flight: its own type, or a "transport" that is a flight (own.js has no flight type from the server) */
+    return p && (p.name || p.query) && ty !== 'flight' && !(ty === 'transport' && /טיס|flight|vuelo|airport|נמל התעופה|שדה התעופה|נתב"ג/i.test((p.name || '') + ' ' + (p.query || ''))) ? p : null; }
+  function legRow(a, b, city, move) {
+    var qa = linkQ(a, city).replace(/\s+/g, ' ').trim(), qb = linkQ(b, city).replace(/\s+/g, ' ').trim();
+    if (!qa || !qb || qa.toLowerCase() === qb.toLowerCase()) return '';
+    var car = move === 'car', w = W(), na = pname(a) || qa, nb = pname(b) || qb;
+    var from = LANG === 'he' && /^[A-Za-z0-9À-ɏ]/.test(na) ? '-' + na : na;   /* "מ-Tivoli", "מגן" (microcopy) */
+    var lab = (car ? w.legCarL : w.legWalkL).replace('%a', function () { return from; }).replace('%b', function () { return nb; });
+    var u = 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent(qa) + '&destination=' + encodeURIComponent(qb) + '&travelmode=' + (car ? 'driving' : 'walking');
+    /* in line with the rows' text: after the label column on a wide screen, at the edge below 480px where the label sits above the text
+       (add_app_fixes "pab-day-rows"); one inline style, no media query: the clamp is 0 under 480px and the label width from 480 */
+    return '<div data-pab-leg="' + (car ? 'car' : 'walk') + '" data-noprint data-dir-flip style="display:flex;align-items:center;padding:0;padding-inline-start:clamp(0px, (100vw - 479px) * 1000, ' + (W().labelW + 11) + 'px);border-top:1px solid var(--border-hair)"><div style="flex:1;min-width:0">' +
+      '<a href="' + esc(u) + '" target="_blank" rel="noopener" data-pab-nav="1" aria-label="' + esc(lab) + '" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;font:var(--fw-medium) var(--text-14)/1.3 var(--font-ui);color:var(--ink-6);text-decoration:underline;text-underline-offset:3px">' +
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="flex-shrink:0">' + MV[car ? 'car' : 'walk'] + '</svg>' +
+      '<span>' + esc(car ? w.legCar : w.legWalk) + '</span>' +
+      '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="flex-shrink:0"><path d="M7 17 17 7M9 7h8v8"/></svg></a></div></div>';
+  }
   function daycard(n, color, d) {
     var date = dayLabel(d.date) + (d.km ? ' · ' + d.km + ' km' : '');
     /* data-day-city: the editor's day label reads the city from here, not from the legend colour (two cities may share a colour, 20.12) */
     var h = '<div data-daycard="' + n + '"' + (d.city ? ' data-day-city="' + esc(d.city) + '"' : '') + ' data-dir-flip style="background:var(--surface-card);border:1px solid var(--border-card);border-inline-start:5px solid ' + color + ';border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.06);padding:18px 22px;margin-bottom:16px;scroll-margin-top:16px;position:relative;z-index:0;overflow:hidden"><span class="day-watermark" aria-hidden="true">' + ('0' + n).slice(-2) + '</span>';
     h += '<div data-dir-flip style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:8px"><h3 style="margin:0;font:var(--type-card-title);color:var(--ink-1)">' + W().day + ' ' + n + ' · ' + esc(d.title) + '</h3><span style="background:var(--blue-100);color:var(--blue-600);border-radius:var(--radius-pill);padding:5px 12px;font:var(--fw-heavy) var(--text-13)/1.2 var(--font-num);white-space:nowrap">' + date + '</span></div>';
-    d.rows.forEach(function (r) { h += row(r.label, r.text, /^@@PABPROG/.test(r.label || '') ? '' : rowKind(r)); });
+    var ps = d.places || [], move = GEO.trip && GEO.trip.move;
+    d.rows.forEach(function (r, k) { var a = k ? legPlace(d.rows[k - 1], ps) : null, b = a ? legPlace(r, ps) : null, lg = b && a !== b ? legRow(a, b, d.city, move) : '';
+      h += lg + row(r.label, r.text, /^@@PABPROG/.test(r.label || '') ? '' : rowKind(r), !!lg); });
     if (d.tip) h += tip(d.tip);
     return h + chips(d.places || [], d.city) + '</div>';
   }
@@ -344,6 +370,9 @@
     var TR = trLang(trip);
     var bc = (brand && Array.isArray(brand.colors) ? brand.colors : []).filter(function (c) { return /^#[0-9a-fA-F]{6}$/.test(c); });
     var th = sharedTheme || (bc.length >= 2 ? makeThemeMulti(bc) : makeTheme(pickBase(trip, brand))), cityColor = {}, order = [];
+    /* a shared trip of my own (22.12): the palette its owner's phone drew it with (build_own_trip_page.py ownTheme), the same colours */
+    if (!sharedTheme && Array.isArray(trip.own_tiles) && trip.own_tiles.length >= 4 && trip.own_tiles.every(function (c) { return /^#[0-9a-fA-F]{6}$/.test(c); })) {
+      th = makeTheme(trip.own_tiles[0]); th.tiles = trip.own_tiles.slice(0, 4); th.day = th.tiles.concat(th.day).slice(0, 6); }
     trip.days.forEach(function (d) { var c = d.region || d.city || trip.title; if (!(c in cityColor)) { cityColor[c] = th.day[order.length % th.day.length]; order.push(c); } });
     var cities = (trip.destination && trip.destination.cities) || [], coords = {}, wxPairs = [];
     cities.forEach(function (c, i) { if (c.lat != null && c.lng != null) { coords['c' + i] = [c.lat, c.lng]; wxPairs.push(['c' + i, c.name]); } });
@@ -351,7 +380,9 @@
     var pills = '', days = '', cityMap = {}, dayCities = {};
     trip.days.forEach(function (d, i) { var c = cityColor[d.region || d.city || trip.title]; pills += pill(i + 1, d, c); days += daycard(i + 1, c, d); cityMap[String(i + 1)] = c; dayMaps[String(i + 1)] = dayMap(d); dayCities[String(i + 1)] = d.city ? d.city + (trip.destination && trip.destination.country ? ', ' + trip.destination.country : '') : ''; });
     /* only cities: a day without a city (the flight days) is coloured, but the trip's title is not a legend item (20.12) */
-    var legend = order.filter(function (c) { return c !== trip.title || order.length === 1; }).map(function (c) { return legendItem(cityColor[c], c); }).join('');
+    /* ...but a city a day really names stays, even when it is also the trip's title ("ליסבון" in a trip called "ליסבון": the legend showed only "סינטרה", qa 22.12) */
+    var named = {}; trip.days.forEach(function (d) { if (d.region || d.city) named[d.region || d.city] = 1; });
+    var legend = order.filter(function (c) { return c !== trip.title || named[c] || order.length === 1; }).map(function (c) { return legendItem(cityColor[c], c); }).join('');
     var out = trip.flights.filter(function (f) { return f.dir !== 'back'; })[0], back = trip.flights.filter(function (f) { return f.dir === 'back'; })[0];
     var fo = out ? flightBits(out) : null, fb = back ? flightBits(back) : null;
     if (!fo && trip.program) fo = programBits(trip.program.start); if (!fb && trip.program) fb = programBits(trip.program.end);
@@ -376,6 +407,7 @@
       footer: W().footer + (brand.name ? ' · ' + brand.name : ''),
       flOutDatetime: fo ? fo.when : '', flOutNum: fo ? fo.num : '', flOutRoute: fo ? fo.route : '', flOutLanding: fo ? fo.landing : '', flOutISO: fo ? fo.iso : '', flOutLandingISO: fo ? fo.landIso : '',
       flBackDatetime: fb ? fb.when : '', flBackNum: fb ? fb.num : '', flBackRoute: fb ? fb.route : '', flBackLanding: fb ? fb.landing : '', flBackISO: fb ? fb.iso : '',
+      noFlights: !trip.flights.length,   /* no flight at all (own trips, API trips without flights): no flights row on the home card, the countdown runs to day 1 (qa 22.12: "טיסות · חזור" with no flight) */
       heroBookingRef: '', daysNote: trip.note ? '<div data-noprint data-dir-flip style="background:var(--blue-100);color:var(--blue-600);border-radius:12px;padding:12px 16px;margin:16px 0;font:var(--fw-bold) var(--text-13-5)/1.5 var(--font-ui);text-align:start">' + bold(trip.note) + '</div>' : '',
       pillsHtml: pills, legendHtml: legend, cityMap: cityMap, daysHtml: days, bookingsHtml: bookings,
       weatherHtml: nz(wxPairs.map(function (p) { return weatherCard(p[0], p[1]); }).join('')),
@@ -420,8 +452,10 @@
   if(x.status===0&&kept) x={status:200,responseText:kept};
   if(x.status===410||(x.status===404&&kept)){   /* the trip ended and its data was deleted: the end card, and this trip's saved copy goes (other trips' stay).
      404 with a copy saved under this same key = the agency or Dana deleted the trip: the same end, so the copy and any saved ticket go too */
-    window.__PAB_STOP=true; try{ document.title="Este viaje ha terminado · This trip has ended"; }catch(e){}
-    document.write('<div style="visibility:visible;position:fixed;inset:0;z-index:99999;background:#F7F2E8;color:#1F2A24;font:400 16px/1.6 Heebo,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:40px 16px;text-align:center;overflow:auto"><div style="width:100%;max-width:400px;background:#fff;border:1px solid #E2D9C4;border-radius:20px;padding:32px 24px 24px">'+"<svg viewBox=\"0 0 160 80\" aria-hidden=\"true\" style=\"width:160px;height:80px;display:block;margin:0 auto 14px\"><circle cx=\"80\" cy=\"58\" r=\"24\" fill=\"#EBCB6B\"/><path d=\"M0 80 C30 52 58 52 86 70 C108 56 134 54 160 66 V80 Z\" fill=\"#8FA07A\"/><path d=\"M0 80 C40 64 92 64 160 80 Z\" fill=\"#5F7A45\"/><path d=\"M38 64 C72 70 108 66 138 74\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-dasharray=\"1 6\"/><circle cx=\"36\" cy=\"63.5\" r=\"3.5\" fill=\"#FFFFFF\"/></svg>"+"<div lang=\"es\" dir=\"ltr\"><h1 style=\"margin:6px 0 10px;font:700 24px/1.3 'Miriam Libre',Heebo,system-ui,sans-serif;color:#1F2A24\">Este viaje ha terminado</h1><p style=\"margin:0 0 10px;color:#4B5A51\">Este enlace ya no está activo. Todos los datos y documentos del viaje se han eliminado para proteger tu privacidad.</p><p style=\"margin:0;font-size:14px;color:#5F6B63\">¿Necesitas algo del viaje? Contacta con quien te envió este enlace.</p></div><div lang=\"en\" dir=\"ltr\" style=\"margin-top:22px;padding-top:18px;border-top:1px solid #E2D9C4\"><h1 style=\"margin:6px 0 10px;font:700 24px/1.3 'Miriam Libre',Heebo,system-ui,sans-serif;color:#1F2A24\">This trip has ended</h1><p style=\"margin:0 0 10px;color:#4B5A51\">This link is no longer active. All the trip's details and documents have been deleted to protect your privacy.</p><p style=\"margin:0;font-size:14px;color:#5F6B63\">Need something from the trip? Please contact whoever sent you this link.</p></div>"+'</div></div>');
+    /* a shared trip of my own whose owner stopped sharing (410 "stopped", 22.12): the same card, its own words, in the phone's language */
+    var stp=x.status===410&&/"stopped"/.test(x.responseText||''), sen=!/^he/i.test(navigator.language||'');
+    window.__PAB_STOP=true; try{ document.title=stp?(sen?"This link is no longer active":"הקישור הזה כבר לא פעיל"):"Este viaje ha terminado · This trip has ended"; }catch(e){}
+    document.write('<div style="visibility:visible;position:fixed;inset:0;z-index:99999;background:#F7F2E8;color:#1F2A24;font:400 16px/1.6 Heebo,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:40px 16px;text-align:center;overflow:auto"><div style="width:100%;max-width:400px;background:#fff;border:1px solid #E2D9C4;border-radius:20px;padding:32px 24px 24px">'+"<svg viewBox=\"0 0 160 80\" aria-hidden=\"true\" style=\"width:160px;height:80px;display:block;margin:0 auto 14px\"><circle cx=\"80\" cy=\"58\" r=\"24\" fill=\"#EBCB6B\"/><path d=\"M0 80 C30 52 58 52 86 70 C108 56 134 54 160 66 V80 Z\" fill=\"#8FA07A\"/><path d=\"M0 80 C40 64 92 64 160 80 Z\" fill=\"#5F7A45\"/><path d=\"M38 64 C72 70 108 66 138 74\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-dasharray=\"1 6\"/><circle cx=\"36\" cy=\"63.5\" r=\"3.5\" fill=\"#FFFFFF\"/></svg>"+(stp?(sen?"<div lang=\"en\" dir=\"ltr\"><h1 style=\"margin:6px 0 10px;font:700 24px/1.3 'Miriam Libre',Heebo,system-ui,sans-serif;color:#1F2A24\">This link is no longer active</h1><p style=\"margin:0;color:#4B5A51\">This trip is no longer shared. You can ask whoever sent it for a new link.</p></div>":"<div lang=\"he\" dir=\"rtl\"><h1 style=\"margin:6px 0 10px;font:700 24px/1.3 'Miriam Libre',Heebo,system-ui,sans-serif;color:#1F2A24\">הקישור הזה כבר לא פעיל</h1><p style=\"margin:0;color:#4B5A51\">השיתוף של הטיול הזה הופסק. אפשר לבקש קישור חדש ממי ששלח אותו.</p></div>"):"<div lang=\"es\" dir=\"ltr\"><h1 style=\"margin:6px 0 10px;font:700 24px/1.3 'Miriam Libre',Heebo,system-ui,sans-serif;color:#1F2A24\">Este viaje ha terminado</h1><p style=\"margin:0 0 10px;color:#4B5A51\">Este enlace ya no está activo. Todos los datos y documentos del viaje se han eliminado para proteger tu privacidad.</p><p style=\"margin:0;font-size:14px;color:#5F6B63\">¿Necesitas algo del viaje? Contacta con quien te envió este enlace.</p></div><div lang=\"en\" dir=\"ltr\" style=\"margin-top:22px;padding-top:18px;border-top:1px solid #E2D9C4\"><h1 style=\"margin:6px 0 10px;font:700 24px/1.3 'Miriam Libre',Heebo,system-ui,sans-serif;color:#1F2A24\">This trip has ended</h1><p style=\"margin:0 0 10px;color:#4B5A51\">This link is no longer active. All the trip's details and documents have been deleted to protect your privacy.</p><p style=\"margin:0;font-size:14px;color:#5F6B63\">Need something from the trip? Please contact whoever sent you this link.</p></div>")+'</div></div>');
     var id=m[1];
     try{ caches.keys().then(function(ks){ ks.forEach(function(k){ if(k.indexOf('pab-off:')!==0) return; caches.open(k).then(function(c){ c.keys().then(function(rs){ rs.forEach(function(r){ if(r.url.indexOf('/v1/public/trips/'+id)>-1) c.delete(r); }); }); }); }); }); }catch(e){}
     try{ for(var i=localStorage.length-1;i>=0;i--){ var lk=localStorage.key(i); if(lk&&new RegExp('(^|[^a-z0-9])'+id+'([^a-z0-9]|$)').test(lk)) localStorage.removeItem(lk); } }catch(e){}
@@ -441,7 +475,16 @@
     window.__PAB.docs=Array.isArray(d.documents)?d.documents:[]; window.__PAB.docBase=API+'/v1/public/trips/'+m[1]+'/documents/'; window.__PAB.rk=m[2];
     var tkSaved=false; try{ tkSaved=(localStorage.getItem('packandboard.t.tickets.'+m[1])||'[]')!=='[]'; }catch(e){}
     if(window.__PAB.docs.length || tkSaved || typeof window.__PAB_TKS==='string') document.documentElement.classList.add('pab-has-docs');
-    window.__PAB.api=API; window.__PAB.tid=m[1]; window.__PAB.msgs=Array.isArray(d.messages)?d.messages:[]; window.__PAB.rev=typeof d.rev==='string'?d.rev:''; window.__PAB.raw=d.trip; window.__PAB.office=d.office||{};
+    window.__PAB.api=API; window.__PAB.tid=m[1]; if(d.shared===true){ window.__PAB.shared=true; (function(P,T){ var t=P.trip, E={
+            attractionsHtml:['אין עדיין מקומות לסמן בטיול הזה.','No places to tick off on this trip yet.'],
+            weatherHtml:['אין עדיין תחזית לטיול הזה.','No forecast for this trip yet.'],
+            emergencyHtml:['אין עדיין מספרי חירום לטיול הזה.','No emergency numbers for this trip yet.'],
+            tipsHtml:['אין עדיין טיפים לטיול הזה.','No tips for this trip yet.'],
+            restaurantsHtml:['אין עדיין המלצות אוכל לטיול הזה.','No food tips for this trip yet.'] };
+          var box=function(s){ return '<div style="background:var(--surface-card);border:1px solid var(--border-card);border-radius:16px;padding:18px 22px;font:var(--fw-medium) var(--text-15)/1.5 var(--font-ui);color:var(--ink-6)">'+s+'</div>'; };
+          var none=function(k){ var v=t[k]; return !v || v==='<!-- none -->' || (k==='restaurantsHtml' && !(T.food||[]).length); };
+          Object.keys(E).forEach(function(k){ if(none(k)) t[k]={he:box(E[k][0]),en:box(E[k][1])}; });
+          P.hideTiles=['bookings','packing','apps','budget']; P.ownTiles=true; })(window.__PAB,d.trip); }   /* a shared trip of my own (22.12): no guide, so no messages; the owner's 8 tiles (own_tiles.py) */ window.__PAB.msgs=Array.isArray(d.messages)?d.messages:[]; window.__PAB.rev=typeof d.rev==='string'?d.rev:''; window.__PAB.raw=d.trip; window.__PAB.office=d.office||{};
     if(d.edit&&d.edit.worker&&d.edit.trip&&d.edit.key){ window.PAB_EDIT={worker:d.edit.worker,trip:d.edit.trip,key:d.edit.key,base:'api1'};
       /* the LINK decides who you are (Dana 2026-11-25: a traveller link must never show the guide's screens, even on the guide's phone):
          without ?m= this device is a traveller now, so the remembered manager token is dropped */
@@ -3946,7 +3989,7 @@ window.PabHomeTop=function(o){
   })();</script>
 <script>
 (function(){
-  var P=window.__PAB||{}; if(!P.tid||!P.api) return;
+  var P=window.__PAB||{}; if(!P.tid||!P.api||P.shared) return;   /* a shared trip of my own has no guide: no chat (22.12) */
   var LSK='packandboard.t.chat.'+P.tid;
   function lang(){ return typeof CURRENT_LANG!=='undefined'?CURRENT_LANG:'he'; }
   function tx(he,en,es){ var l=lang(); return l==='es'?(es||en):l==='en'?en:he; }
@@ -5661,5 +5704,22 @@ html.pab-he body *{letter-spacing:normal!important}
   var tl=window.toggleLanguage; if(typeof tl==='function'&&!tl.__pabEv){ window.toggleLanguage=function(){ var r=tl.apply(this,arguments); try{ document.dispatchEvent(new CustomEvent('pab:lang')); }catch(e){ marks(); cdDir(); pillDir(); } return r; }; window.toggleLanguage.__pabEv=1; }
 })();
 </script>
+<!-- pab-own-tiles --><style>html.pab-own-tiles .home-nav .home-tile:not(#tile-days-featured):not([data-own-tile]){display:none!important}
+html.pab-own-tiles .home-nav .home-tile[data-own-tile]{display:flex!important;grid-column:auto!important}
+html.pab-own-tiles [data-screen="converter"].pab-fx-off>*:not(:first-child):not(.pab-fx-note){display:none!important}
+.pab-fx-note .en{display:none}html[lang=en] .pab-fx-note .en{display:inline}html[lang=en] .pab-fx-note .he{display:none}</style>
+<script>(function(){ var P=window.__PAB; if(!window.PAB_OWN && !(P && P.shared)) return; var nav=document.querySelector('.home-nav'); if(!nav) return;
+  var ORDER=['attractions','weather','documents','translate','emergency','restaurants','tips','converter'];
+  var all=[].slice.call(nav.querySelectorAll('.home-tile')), prev=document.getElementById('tile-days-featured');
+  ORDER.forEach(function(s,i){ var b=all.filter(function(x){ return (x.getAttribute('onclick')||'').indexOf("showScreen('"+s+"')")>-1; })[0]; if(!b) return;
+    b.setAttribute('data-own-tile',s); b.classList.remove('pab-wide'); b.removeAttribute('data-pab-even'); b.style.removeProperty('display');
+    b.style.background='var(--tile-'+((i+1)%4+1)+')';   /* the colours run on from the day-by-day banner (tile-1): no two alike side by side or one above the other */
+    if(prev && prev.parentNode===nav) nav.insertBefore(b, prev.nextSibling); else nav.appendChild(b); prev=b; });
+  /* no rate for the trip's currency: the tile stays, its screen says so (never a dollar converter or NaN) */
+  var cur=P&&P.dest&&P.dest.currency, sc=document.querySelector('[data-screen="converter"]');
+  if(cur && cur.off && sc && !sc.querySelector('.pab-fx-note')){ sc.classList.add('pab-fx-off'); var n=document.createElement('div'); n.className='pab-fx-note'; n.setAttribute('data-dir-flip','');
+    n.setAttribute('style','background:var(--surface-card);border:1px solid var(--border-card);border-radius:16px;padding:18px 22px;margin-top:16px;font:var(--fw-medium) var(--text-15)/1.5 var(--font-ui);color:var(--ink-6)');
+    n.innerHTML='<span class="he">אין לנו שער המרה למטבע של היעד הזה.</span><span class="en">We have no exchange rate for this destination\'s currency.</span>'; sc.appendChild(n); }
+  document.documentElement.classList.add('pab-own-tiles'); })();</script><!-- /pab-own-tiles -->
 </body>
 </html>
