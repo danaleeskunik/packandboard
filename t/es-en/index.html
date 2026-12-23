@@ -482,7 +482,7 @@
             tipsHtml:['אין עדיין טיפים לטיול הזה.','No tips for this trip yet.'],
             restaurantsHtml:['אין עדיין המלצות אוכל לטיול הזה.','No food tips for this trip yet.'] };
           var box=function(s){ return '<div style="background:var(--surface-card);border:1px solid var(--border-card);border-radius:16px;padding:18px 22px;font:var(--fw-medium) var(--text-15)/1.5 var(--font-ui);color:var(--ink-6)">'+s+'</div>'; };
-          var none=function(k){ var v=t[k]; return !v || v==='<!-- none -->' || (k==='restaurantsHtml' && !(T.food||[]).length); };
+          var none=function(k){ var v=t[k]; return !v || v==='<!-- none -->' || (k==='restaurantsHtml' && !P.foodPack && !(T.food||[]).length); };
           Object.keys(E).forEach(function(k){ if(none(k)) t[k]={he:box(E[k][0]),en:box(E[k][1])}; });
           P.hideTiles=['bookings','packing','apps','budget']; P.ownTiles=true; })(window.__PAB,d.trip); }   /* a shared trip of my own (22.12): no guide, so no messages; the owner's 8 tiles (own_tiles.py) */ window.__PAB.msgs=Array.isArray(d.messages)?d.messages:[]; window.__PAB.rev=typeof d.rev==='string'?d.rev:''; window.__PAB.raw=d.trip; window.__PAB.office=d.office||{};
     if(d.edit&&d.edit.worker&&d.edit.trip&&d.edit.key){ window.PAB_EDIT={worker:d.edit.worker,trip:d.edit.trip,key:d.edit.key,base:'api1'};
@@ -3190,12 +3190,12 @@ a[style*="text-decoration-color:var(--blue-300)"].pab-nw{white-space:nowrap}
       else url='https://www.google.com/maps/search/?api=1&query='+E(qs[0]||city);
       /* 1c+++ (17.12, geo-vn-2001): a name query draws a pin only for a point place; an area (a lake, a delta, a bay, a city) gets no pin and a random
          centre. A first chip that carries coordinates (data-ll="lat,lng", optional data-z) centres the map on them, which always draws a pin
-         (like the API trips' lat/lng, pab_trip_render.js placeQ). Without data-ll: as before. */
+         (like the API trips' lat/lng, pab_trip_render.js placeQ). Without data-ll: as before. data-z alone (23.12): a wide map of an area, no pin. */
       var a0=card.querySelector('.pab-chip>a[data-pab-nav]'), ll=a0&&(a0.getAttribute('data-ll')||'').replace(/\s/g,'');
       if(ll&&!/^-?\d{1,2}(\.\d+)?,-?\d{1,3}(\.\d+)?$/.test(ll)) ll='';
       var zz=Math.min(17,Math.max(10,parseInt(a0&&a0.getAttribute('data-z'),10)||14));
       if(fr&&ll) fr.setAttribute('src','https://maps.google.com/maps?q='+ll+'&z='+zz+'&output=embed');
-      else if(qs.length&&fr) fr.setAttribute('src','https://maps.google.com/maps?q='+E(qs[0])+'&z=14&output=embed');
+      else if(qs.length&&fr) fr.setAttribute('src','https://maps.google.com/maps?q='+E(qs[0])+'&z='+(Math.min(17,Math.max(6,parseInt(a0&&a0.getAttribute('data-z'),10)||14)))+'&output=embed');
       var L=(typeof CURRENT_LANG!=='undefined'&&CURRENT_LANG)||document.documentElement.lang||'he';
       var lbl=L==='en'?'Open in Maps':L==='es'?'Abrir en el mapa':'פתיחה במפה';
       var esc=function(x){ return String(x).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
@@ -3478,6 +3478,17 @@ a[style*="text-decoration-color:var(--blue-300)"].pab-nw{white-space:nowrap}
   var al0=window.applyLanguage; if(typeof al0==='function') window.applyLanguage=function(){ var r=al0.apply(this,arguments); try{ relabel(); flBar(); }catch(_){} return r; };
   document.addEventListener('pab:lang',function(){ try{ relabel(); }catch(_){} });
   relabel();
+  /* 11. the day-by-day tile during the trip: its second line is today's day title, so it says so ("היום: ...", Dana 23.12) */
+  (function(){
+    var u0=window.updateDaysFeaturedTile, sub=document.getElementById('days-tile-sub'); if(typeof u0!=='function'||!sub) return;
+    function today(){
+      var tx=sub.textContent.trim(); if(!tx||/^(היום|Today|Hoy):/.test(tx)) return;
+      var L=curL(); sub.textContent=(L==='en'?'Today: ':L==='es'?'Hoy: ':'היום: ')+tx;
+    }
+    window.updateDaysFeaturedTile=function(){ var r=u0.apply(this,arguments); try{ today(); }catch(_){} return r; };
+    /* the language pass at load writes the plain "יום אחר יום" (data-i18n) over "יום 4 מתוך 5": draw the tile again after it (Dana 23.12) */
+    window.updateDaysFeaturedTile();
+  })();
   var ss=window.showScreen;
   if(typeof ss==='function') window.showScreen=function(name){ var r=ss.apply(this,arguments); if(name==='emergency'){ addEmergency(); relabel(); } return r; };
 })();
