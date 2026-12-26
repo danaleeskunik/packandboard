@@ -1630,7 +1630,7 @@ function loadFxRates(){
   fetch('https://api.frankfurter.dev/v1/latest?from='+code+'&to='+to.join(',')).then(function(r){return r.json();}).then(function(d){
     if(FX_CURRENCY.code!==code) return;
     var rt=(d&&d.rates)||{}; rateUSD=code==='USD'?1:(fxOk(rt.USD)?rt.USD:rateUSD); rateILS=code==='ILS'?1:(fxOk(rt.ILS)?rt.ILS:rateILS);
-    document.getElementById('fx-ratedate').textContent=UI_STRINGS.converterRateLabel[CURRENT_LANG]+d.date; recalc();
+    /* pab-fx-na */var fxOkD=d&&d.date&&d.rates&&(code==='USD'||isFinite(d.rates.USD))&&(code==='ILS'||isFinite(d.rates.ILS)); document.getElementById('fx-ratedate').textContent=fxOkD?UI_STRINGS.converterRateLabel[CURRENT_LANG]+d.date:(isFinite(rateUSD)&&rateUSD>0&&isFinite(rateILS)&&rateILS>0?(CURRENT_LANG==='en'?'Estimated rate':CURRENT_LANG==='es'?'Tipo de cambio estimado':'שער משוער'):(CURRENT_LANG==='en'?'Rate not available':CURRENT_LANG==='es'?'Tipo de cambio no disponible':'השער לא זמין'));/* pab-fx-est */ recalc();
   }).catch(function(){});
 }
 function renderFxCurrencySwitch(){
