@@ -932,17 +932,17 @@
     </span>
     <span id="days-tile-arrow" style="color:#fff;opacity:.8;font:var(--fw-black) var(--text-19)/1 var(--font-ui);flex-shrink:0">←</span>
   </button>
-  <button type="button" onclick="showScreen('converter')" class="home-tile" style="background:var(--tile-2)">
+  <button type="button" onclick="showScreen('bookings')" class="home-tile" style="background:var(--tile-2)">
+    <span class="tile-icon" style="background:rgba(255,255,255,.24);color:#fff"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg></span>
+    <span class="tile-label" data-i18n="tileBookings" style="color:#fff">פרטי הזמנות</span>
+  </button>
+  <button type="button" onclick="showScreen('converter')" class="home-tile" style="background:var(--tile-3)">
     <span class="tile-icon" style="background:rgba(255,255,255,.24);color:#fff"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="17,3 21,7 17,11"/><line x1="21" y1="7" x2="7" y2="7"/><polyline points="7,13 3,17 7,21"/><line x1="3" y1="17" x2="17" y2="17"/></svg></span>
     <span class="tile-label" data-i18n="tileConverter" style="color:#fff">מחשבון המרה</span>
   </button>
-  <button type="button" onclick="showScreen('weather')" class="home-tile" style="background:var(--tile-3)">
+  <button type="button" onclick="showScreen('weather')" class="home-tile" style="background:var(--tile-4)">
     <span class="tile-icon" style="background:rgba(255,255,255,.24);color:#fff"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M4 18h11a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.5-1.8"/></svg></span>
     <span class="tile-label" data-i18n="tileWeather" style="color:#fff">תחזית מזג אוויר</span>
-  </button>
-  <button type="button" onclick="showScreen('bookings')" class="home-tile" style="background:var(--tile-4)">
-    <span class="tile-icon" style="background:rgba(255,255,255,.24);color:#fff"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg></span>
-    <span class="tile-label" data-i18n="tileBookings" style="color:#fff">פרטי הזמנות</span>
   </button>
   <button type="button" onclick="showScreen('packing')" class="home-tile" style="background:var(--tile-1)">
     <span class="tile-icon" style="background:rgba(255,255,255,.24);color:#fff"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><polyline points="7.5,12 10,14.5 16,8.5"/></svg></span>
@@ -5743,7 +5743,7 @@ html.pab-own-tiles .home-nav .home-tile[data-own-tile]{display:flex!important;gr
 html.pab-own-tiles [data-screen="converter"].pab-fx-off>*:not(:first-child):not(.pab-fx-note){display:none!important}
 .pab-fx-note .en{display:none}html[lang=en] .pab-fx-note .en{display:inline}html[lang=en] .pab-fx-note .he{display:none}</style>
 <script>(function(){ var P=window.__PAB; if(!window.PAB_OWN && !(P && P.shared)) return; var nav=document.querySelector('.home-nav'); if(!nav) return;
-  var ORDER=['weather','bookings','documents','packing','translate','apps','emergency','restaurants','tips','converter'];
+  var ORDER=['bookings','weather','documents','packing','translate','apps','emergency','restaurants','tips','converter'];
   var all=[].slice.call(nav.querySelectorAll('.home-tile')), prev=document.getElementById('tile-days-featured');
   ORDER.forEach(function(s,i){ var b=all.filter(function(x){ return (x.getAttribute('onclick')||'').indexOf("showScreen('"+s+"')")>-1; })[0]; if(!b) return;
     b.setAttribute('data-own-tile',s); b.classList.remove('pab-wide'); b.removeAttribute('data-pab-even'); b.style.removeProperty('display');
