@@ -4218,7 +4218,11 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
       var cur=window.__PAB&&window.__PAB.dest&&window.__PAB.dest.currency; if(cv && cur && cur.code && cur.code!=='ILS' && !cur.off){ cv.style.removeProperty('display'); document.documentElement.setAttribute('data-pab-conv',''); return even(); } }
     if(small.length%2) small[small.length-1].classList.add('pab-wide'); }
   var st=document.createElement('style'); st.textContent='.home-nav .home-tile.pab-wide{grid-column:1 / -1}'; document.head.appendChild(st);
-  even(); setTimeout(even,300);
+  function mix(){ var P=window.__PAB, d=P&&P.dest; if(!d||!d.tileInk) return; var nav=document.querySelector('.home-nav'); if(!nav||!nav.offsetParent) return;
+    var o=[3,4,1,2,4,3,2,1], i=0, n=getComputedStyle(nav).gridTemplateColumns.split(' ').length;
+    [].slice.call(nav.querySelectorAll('.home-tile')).forEach(function(b){ var c=getComputedStyle(b); if(c.display==='none'||b.id==='tile-days-featured') return;
+      var k=n===2 ? o[i%8] : (i%n+Math.floor(i/n)+1)%4+1; i++; var v='var(--tile-'+k+')'; if(b.style.background!==v) b.style.background=v; }); }
+  even(); mix(); setTimeout(function(){ even(); mix(); },300); window.addEventListener('load',function(){ mix(); setTimeout(mix,350); setTimeout(mix,1200); }); window.addEventListener('resize',mix);
 })();
 </script>
 <script>
