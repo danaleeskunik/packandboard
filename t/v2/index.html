@@ -864,7 +864,11 @@ window.PAB_PACKS={"AT":{"code":"AT","currency":"EUR","nameEs":"Austria","nameIn"
     out.emergencyHtml = emergencyHtml(trip, cs);
     out.appsHtml = appsHtml(cs, trip);
     var mt = mealsTile(trip, th.day[0]) || mealsTileIncl(trip, th.day[0]); if (mt && !(trip.food || []).length) out.restaurantsHtml = mt;
-    if (trip.food_pack === true) { var fh = foodHtml(trip, brand, cs, th); if (fh) { out.restaurantsHtml = fh; out.__food = true; } }   /* local food, new trips (23.12) */
+    /* food in place of the attractions on every trip (Dana 29.12), the existing ones too: an agency's trip from before the mark (root.PAB_FOOD_AUTO, set by the
+       web page, never for a trip of my own) gets the food screen, unless it has a meals screen, an attractions list the agency wrote, food_pack false, a hidden
+       food tile, or is in Spanish (the dishes have no Spanish yet). No food at all for the destination: the attractions stay */
+    var auto = root.PAB_FOOD_AUTO === true && trip.food_pack == null && !out.restaurantsHtml && !(trip.checklist || []).length && trip.language !== 'es' && (trip.hide_tiles || []).indexOf('restaurants') < 0;
+    if (trip.food_pack === true || auto) { var fh = foodHtml(trip, brand, cs, th); if (fh) { out.restaurantsHtml = fh; out.__food = true; } }   /* local food, new trips (23.12) */
     if (!(trip.checklist || []).length) { var ck = attractions(trip); out.attractionsHtml = ck.map(function (g, i) { var h = '<div data-dir-flip style="margin-bottom:18px"><div style="font:var(--fw-heavy) var(--text-13-5)/1.2 var(--font-ui);letter-spacing:var(--track-eyebrow);color:var(--blue-600);padding-bottom:10px;border-bottom:1px solid var(--border-rule)">' + esc(g.group) + '</div>';
       g.items.forEach(function (t, k) { h += '<label style="display:flex;align-items:center;gap:11px;min-height:44px;padding:6px 0;cursor:pointer"><input type="checkbox" data-attr="api_c' + i + '_' + (k + 1) + '" onchange="saveAttr()"><span style="font:var(--fw-semibold) var(--text-16)/1.5 var(--font-ui);color:var(--ink-2)">' + esc(t) + '</span></label>'; });
       return h + '</div>'; }).join('') || '<!-- none -->'; out.__attrN = ck.length; }
@@ -1044,6 +1048,7 @@ window.PAB_PACKS={"AT":{"code":"AT","currency":"EUR","nameEs":"Austria","nameIn"
       /* app_v (2026-12-17): the other template's trip goes to the other page, once: a second hop within 8 s (an old offline copy of the other page) draws it here */
       if(Date.now()-hop>8000){ try{ sessionStorage.setItem('pab.appv.hop',String(Date.now())); }catch(e){} window.__PAB_STOP=true; location.replace("/t/"+location.search+location.hash); document.write('<plaintext style="display:none">'); return; } }
     window.__PAB_OFFICE=d.office||null;   /* v2: the office card in bookings (19.12); v1 ignores it */
+    window.PAB_FOOD_AUTO=d.shared!==true;   /* food in place of the attractions on existing agency trips too (29.12, pab_trip_render_v2.js) */
     window.__PAB=PAB_RENDER.build(d.trip,d.brand); if(window.__PAB.theme&&window.__PAB.theme.multi){ var _st=document.createElement('style'); _st.textContent='#tile-days-featured{filter:none!important}html{--blue-300:'+window.__PAB.theme.heroLabel+'!important}'; document.head.appendChild(_st); }   /* an agency's own palette: its exact colours (Dana 2026-12-13) */ window.__PAB.firstLang=d.trip.language; window.PAB_WAZE=d.trip.waze===true; window.__PAB.hasProgram=!!d.trip.program;
     window.__PAB.docs=Array.isArray(d.documents)?d.documents:[]; window.__PAB.docBase=API+'/v1/public/trips/'+m[1]+'/documents/'; window.__PAB.rk=m[2];
     var tkSaved=false; try{ tkSaved=(localStorage.getItem('packandboard.t.tickets.'+m[1])||'[]')!=='[]'; }catch(e){}
@@ -4211,6 +4216,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
   r.setProperty('--orange-50',t.blue100); r.setProperty('--orange-100',t.surfaceMuted); r.setProperty('--orange-500',t.navy700); r.setProperty('--orange-600',t.navy800); r.setProperty('--orange-700',t.navy900); })();</script>
 <script>
 (function(){ var hide=(window.__PAB && window.__PAB.hideTiles) || []; [].forEach.call(document.querySelectorAll('.home-tile'),function(b){ var o=b.getAttribute('onclick')||''; hide.forEach(function(x){ if(o.indexOf("showScreen('"+x+"')")>-1) b.style.setProperty('display','none','important'); }); }); })();
+/* a language switch draws these three again (setTileVisible): a hidden one stays hidden (qa 29.12) */
+(function(){ var hide=((window.__PAB && window.__PAB.hideTiles) || []).filter(function(x){ return /^(attractions|budget|restaurants)$/.test(x); }); if(!hide.length) return;
+  var st=document.createElement('style'); st.textContent=hide.map(function(x){ return '.home-tile#tile-'+x; }).join(',')+'{display:none!important}'; document.head.appendChild(st); })();
 (function(){
   var b=window.__PAB && window.__PAB.brand; if(!b || !b.logo_url) return;
   /* the partner's logo always sits in the top-left corner of the header (Dana, 2026-11-25: "always", so the header stays low):
